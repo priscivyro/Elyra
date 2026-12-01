@@ -2,7 +2,7 @@
 {
 /* ============ CONFIGURATION ============ */
 const CHAT_URL="https://claude.ai/artifact/DQzS1B9ompRWMjSAXfYHuy";
-const APP_VERSION="2.13.1";
+const APP_VERSION="2.14.0";
 const C=window.ELYRA_CONTENT, SND=window.ElyraSons, O=window.ELYRA_OUTILS;
 for(const p of ((window.ELYRA_MUSIQUE||{}).pistes||[]))C.sounds.push(['mu_'+p[0],p[1],(p[3]==='ambient'?'Ambient':'Méditation')+' · '+p[2]+' · '+Math.max(1,Math.round(p[4]/60))+' min','r']);
 
@@ -116,8 +116,8 @@ async function acVoice(url,rate){const my=++VA.n;try{const ac=SND.ctx();if(!ac)r
 function stopVoice(){VA.n++;if(VA.src){try{VA.src.stop()}catch(e){}VA.src=null}if(VO.el){try{VO.el.pause()}catch(e){}}const cap=CapTTS();if(cap){try{cap.stop().catch(()=>{})}catch(e){}}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}SND.duck(false)}
 
 /* ============ NAVIGATION ============ */
-const VIEWS=['relacher','instant','tcc','accueil','elyra','calme','journal','pensee','moi','programme','parcours','sommeil','progres','kit','espace','comprendre','outils','outil','expo','corps','consult'];
-const TABOF={relacher:'moi',instant:'calme',tcc:'moi',outils:'moi',outil:'moi',expo:'moi',corps:'moi',consult:'moi',programme:'moi',parcours:'moi',sommeil:'moi',progres:'moi',kit:'moi',espace:'moi',comprendre:'moi',pensee:'journal'};
+const VIEWS=['sante','relacher','instant','tcc','accueil','elyra','calme','journal','pensee','moi','programme','parcours','sommeil','progres','kit','espace','comprendre','outils','outil','expo','corps','consult'];
+const TABOF={sante:'moi',relacher:'moi',instant:'calme',tcc:'moi',outils:'moi',outil:'moi',expo:'moi',corps:'moi',consult:'moi',programme:'moi',parcours:'moi',sommeil:'moi',progres:'moi',kit:'moi',espace:'moi',comprendre:'moi',pensee:'journal'};
 const TABS=[['accueil','Accueil','<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/>'],['elyra','ELYRA','<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/>'],
  ['calme','Calme','<circle cx="12" cy="12" r="8"/><path d="M8 13c1.5-2 2.5-2 4 0s2.5 2 4 0"/>'],['journal','Journal','<path d="M6 3h12v18H6z"/><path d="M9 8h6M9 12h6M9 16h3"/>'],['moi','Moi','<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>']];
 $('#nav').innerHTML=TABS.map(([k,n,p])=>`<a href="#${k}" data-k="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>${n}</a>`).join('');
@@ -1260,6 +1260,7 @@ function ctxText(){const P=ST.prof;const L=[];if(P.name)L.push('Prénom : '+P.na
   const H=helpTop(1).slice(0,4).map(([id])=>EX[id]);if(H.length)L.push("Ce qui l'aide le plus dans l'appli : "+H.join(', '));
   const bad=Object.entries(helpStats()).filter(([id,h])=>h.n>=2&&h.avg<.6&&EX[id]).map(([id])=>EX[id]).slice(0,3);if(bad.length)L.push("Ce qui l'aide peu : "+bad.join(', '));
   try{const r=window.ElyraRelacher&&window.ElyraRelacher.ctx();if(r)L.push(r)}catch(e){}
+  try{const r=window.ElyraSante&&window.ElyraSante.ctx();if(r)L.push(r)}catch(e){}
   const t=tagM(),cm=TAG.mods.find(m=>m.id===t.cur);if(cm)L.push(`Programme TAG : module « ${cm.n} » en cours, ${TAG.mods.filter(m=>modDone(m.id)).length}/8 terminés`);
   const lm=ST.items.find(x=>x.mood&&Date.now()-x.t<3*DAY);if(lm)L.push('Humeur récente : '+MOODS[lm.mood-1][1].toLowerCase()+(lm.stress!=null?', stress '+lm.stress+'/10':''));
   if(P.kit.phr.length)L.push('Ses phrases rassurantes : '+P.kit.phr.slice(0,3).join(' / '));

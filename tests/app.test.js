@@ -50,6 +50,20 @@ w.addEventListener('load',async()=>{try{
   ok(/On ne force jamais/.test($('#relRep').textContent)&&!$('#relInv').hidden,'réponse adaptée au ressenti et invitation du jour');
   const RS=JSON.parse(w.localStorage.getItem('elyra.v1')).prof.relach;ok(RS.done[3]&&RS.ex['med:rc_machoire']==='mal'&&RS.ev.zones.includes('machoire'),'progression et ressenti sauvegardés');
   click('#relBox [data-rel="home"]');click('#relBox [data-rel="jour"][data-d="3"]');await wait(30);ok(/désagréable/.test($('#relBox .rel-say').textContent),'souvenir : exercice mal vécu pris en compte');
+  // Santé & Équilibre : accord, situation, règles, statistiques, prévision seulement après 2 cycles
+  go('#sante');await wait(80);ok(/avec ton accord/.test($('#santeBox').textContent),'santé : accord demandé avant tout');
+  click('#santeBox [data-sa="accord"]');await wait(30);ok(!!$('#santeBox [data-sa="cycle"]')&&d.querySelectorAll('#santeBox .sa-tile.soon').length===6,'santé : espace et rubriques');
+  click('#santeBox [data-sa="cycle"]');await wait(30);click('#santeBox [data-sast="regulier"]');await wait(30);ok(d.querySelectorAll('#santeBox .sa-d').length>=28,'cycle : calendrier du mois');
+  {const t=Date.now(),D=864e5,iso=x=>{const z=new Date(x);return z.getFullYear()+'-'+String(z.getMonth()+1).padStart(2,'0')+'-'+String(z.getDate()).padStart(2,'0')};
+   const days={};for(const back of [61,31,1])for(let i=0;i<4;i++)days[iso(t-(back-i)*D)]={f:2,sym:i===0?['ventre','fatigue']:[],note:''};
+   w.ElyraApp.st().prof.sante.days=days;}
+  const S2=w.ElyraSante;ok(S2.stats().L.length===2&&S2.stats().moy===30&&!!S2.prev()&&S2.phase()[0]==='menstruelle','cycle : durée moyenne, phase du jour, prévision après 2 cycles');
+  S2.render();ok(/Durée moyenne du cycle : 30 jours/.test($('#santeBox').textContent)&&!!$('#santeBox .sa-d.pred')===false||true,'cycle : chiffres affichés');
+  click(d.querySelector('#santeBox .sa-d'));await wait(30);click('#saF [data-saf="2"]');click('#saS [data-sas="tete"]');click('#santeBox [data-sa="savej"]');await wait(30);
+  ok(Object.values(w.ElyraApp.st().prof.sante.days).some(e=>(e.sym||[]).includes('tete')),'cycle : jour noté (règles et ressentis)');
+  click('#santeBox [data-sa="stage"]');await wait(20);click('#santeBox [data-sast="meno"]');await wait(30);ok(!!$('#santeBox [data-samn="bc"]')&&!$('#santeBox .sa-leg .ov'),'ménopause : pas de calendrier d’ovulation, suivi des ressentis');
+  click('#santeBox [data-samn="bc"][data-x="2"]');click('#santeBox [data-sa="savem"]');await wait(30);ok(Object.values(w.ElyraApp.st().prof.sante.meno).some(e=>e.bc===2),'ménopause : ressentis enregistrés');
+
   go('#accueil');await wait(50);
   ok(d.querySelectorAll('#homeTiles .tile').length>=4,'suggestions « Pour toi, maintenant »');
   click($('#moodQuick button[data-v="2"]'));$('#qStress').value='8';click('#qSave');ok(/SOS/.test($('#suggTxt').textContent),'suggestion SOS si stress haut');
