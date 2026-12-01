@@ -163,7 +163,14 @@ export default {
         const aide = clip(String(b.aide || ''), 200), q = 'Quels aliments vois-tu sur cette photo ? ' + (aide ? `La personne précise qu'il y a : ${aide}. Tiens-en compte et ajoute ce que tu vois d'autre. ` : '') + 'Réponds uniquement avec le JSON demandé.';
         const ask = () => env.AI.run(MODEL_VISION, { messages: [{ role: 'system', content: SCAN }, { role: 'user', content: q }], image: img, max_tokens: 500, temperature: 0.2 });
         let r = null, mod = 'fin';
-        try { r = await env.AI.run(MODEL_VISION2, { messages: [{ role: 'system', content: SCAN }, { role: 'user', content: [{ type: 'text', text: q }, { type: 'image_url', image_url: { url: img } }] }], max_tokens: 600, temperature: 0.1 }); } catch (e) { if (quota(e)) throw e; r = null; }
+        const essais = [
+          () => env.AI.run(MODEL_VISION2, { messages: [{ role: 'system', content: SCAN }, { role: 'user', content: [{ type: 'text', text: q }, { type: 'image_url', image_url: { url: img } }] }], max_tokens: 600, temperature: 0.1 }),
+          () => env.AI.run(MODEL_VISION2, { messages: [{ role: 'system', content: SCAN }, { role: 'user', content: q }], image: img, max_tokens: 600, temperature: 0.1 })];
+        const notes = [];
+        for (const f of essais) {
+          try { r = await f(); if (lire(r).length) break; notes.push('vide:' + clip(String(typeof r.response === 'string' ? r.response : JSON.stringify(r.response || r)), 120)); r = null; }
+          catch (e) { if (quota(e)) throw e; notes.push(clip(String(e && e.message || e), 160)); r = null; }
+        }
         if (!r || !lire(r).length) try { mod = 'secours'; r = await ask(); } catch (e) {
           if (quota(e)) throw e;
           if (/agree/i.test(String(e && e.message))) { try { await env.AI.run(MODEL_VISION, { prompt: 'agree' }); } catch (x) { /* « Thank you for agreeing » arrive comme une erreur */ } r = await ask(); } else throw e;
@@ -176,7 +183,7 @@ export default {
           if (desc) items = lire(await env.AI.run(MODEL_CHAT, { messages: [{ role: 'system', content: SCAN.replace("la photo d'un repas", 'la description d\'un repas') }, { role: 'user', content: desc }], max_tokens: 300, temperature: 0.1 }));
         }
         items = (Array.isArray(items) ? items : []).slice(0, 12).map(x => ({ nom: clip(String(x.nom || x.name || ''), 60), grammes: Math.max(0, Math.min(1500, Math.round(+x.grammes || +x.g || 0))), sur: ['haute', 'moyenne', 'faible'].includes(x.certitude) ? x.certitude : 'faible' })).filter(x => x.nom);
-        return json({ items, desc, mod }, 200, h);
+        return json({ items, desc, mod, notes: mod === 'fin' ? undefined : notes }, 200, h);
       }
       if (url.pathname === '/chat') {
         const b = await req.json();
