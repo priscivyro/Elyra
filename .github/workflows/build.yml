@@ -91,7 +91,7 @@ jobs:
             | sed -n 's/^data: //p' | grep -v DONE | python3 -c "import sys,json;print(''.join((lambda j:j.get('response') or ((j.get('choices') or [{}])[0].get('delta') or {}).get('content') or '')(json.loads(l)) for l in sys.stdin if l.strip()))" | tee rep.txt
           test -s rep.txt
           echo "--- Scanner de repas (photo de test) :"
-          (ffmpeg -v error -y -i www/photos/tisane.webp -vf scale=640:-1 img.jpg || convert www/photos/tisane.webp img.jpg) && python3 -c "import base64;open('img.json','w').write('{\"img\":\"data:image/jpeg;base64,'+base64.b64encode(open('img.jpg','rb').read()).decode()+'\"}')"
+          cp tests/repas-test.jpg img.jpg && python3 -c "import base64;open('img.json','w').write('{\"img\":\"data:image/jpeg;base64,'+base64.b64encode(open('img.jpg','rb').read()).decode()+'\"}')"
           curl -s -X POST "$URL/scan" -H "Origin: https://priscivyro.github.io" -H "Content-Type: application/json" --data-binary @img.json || true; echo
           echo "--- Voix humaine :"
           curl -s "$URL/ping"; echo
