@@ -829,3 +829,31 @@ html[data-theme=dark] .an-e{background:rgba(255,255,255,.06)}
 .bp-t{display:block;font-style:normal;font-size:.74rem;color:var(--soft);margin-top:2px}.bp-t.up{color:#2f6f5f}.bp-t.down{color:#b5643a}
 html[data-theme=dark] .bp-k{background:rgba(255,255,255,.06)}
 .bp-row{display:flex;align-items:center;gap:10px;margin-top:8px}.bp-row small{width:64px;flex:none;color:var(--soft)}.bp-sp{flex:1;height:44px}
+/* Moi : familles et recherche */
+.hub-h{font-size:1.05rem;margin:22px 2px 0}
+.hub.hub3{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.hub.hub3 a{min-height:0;padding:12px 10px;border-radius:18px;gap:4px;grid-column:auto!important;background:var(--card)!important;border:1px solid var(--line)!important}
+.hub.hub3 a svg{width:26px;height:26px}.hub.hub3 a h3{font-size:.86rem;line-height:1.2;margin:2px 0 0}.hub.hub3 a p{font-size:.72rem;line-height:1.25}
+@media (max-width:360px){.hub.hub3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.moi-q{display:flex;align-items:center;gap:8px;margin-top:14px;padding:10px 14px;border-radius:99px;background:var(--card);border:1px solid var(--line);box-shadow:0 2px 10px rgba(80,70,120,.06)}
+.moi-q svg{width:20px;height:20px;flex:none;fill:none;stroke:var(--soft);stroke-width:2;stroke-linecap:round}.moi-q input{flex:1;border:0;background:transparent;font:inherit;color:inherit;outline:none;min-width:0;padding:0}
+.moi-res{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.moi-r{display:block;text-align:left;width:100%;padding:10px 14px;border-radius:16px;background:var(--card);border:1px solid var(--line);color:inherit;font:inherit;cursor:pointer}
+.moi-r small{display:block;font-size:.7rem;color:var(--lavd,#6a5bb0);text-transform:uppercase;letter-spacing:.04em}.moi-r b{display:block}.moi-r span{font-size:.8rem;color:var(--soft)}
+.bes-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.bes{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:12px;border-radius:18px;border:1px solid var(--line);background:linear-gradient(135deg,var(--lavs,#EEEAF8),var(--card));color:inherit;font:inherit;cursor:pointer}
+.bes span{font-size:1.4rem}.bes b{font-size:.92rem;line-height:1.2}.bes small{font-size:.74rem;color:var(--soft);line-height:1.25}
+.bes:nth-child(3n+2){background:linear-gradient(135deg,var(--sages,#E6F0EA),var(--card))}.bes:nth-child(3n){background:linear-gradient(135deg,var(--champs,#F5EDE0),var(--card))}
+.bes-first{border:2px solid var(--lav,#9B8FD1)}.bes-top h2{margin:0}
+.bes-home{display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit;margin-top:12px}.bes-home span{font-size:1.8rem}.bes-home small{display:block;color:var(--soft);font-size:.82rem}
+.bes.ph{position:relative;overflow:hidden;min-height:118px;justify-content:flex-end;color:#fff;border:0;background:var(--bph) center/cover!important;box-shadow:0 4px 14px rgba(60,50,90,.12)}
+.bes.ph::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(40,34,60,.05) 20%,rgba(40,34,60,.72))}
+.bes.ph>*{position:relative}.bes.ph small{color:rgba(255,255,255,.88)}.bes.ph span{font-size:1.5rem;text-shadow:0 1px 4px rgba(0,0,0,.3)}
+.home-bes{margin-top:6px}
+.crise{margin-top:14px;padding:14px;border-radius:22px;background:linear-gradient(135deg,#FBE7E2,#F4EEFA);border:1px solid rgba(232,130,110,.35)}
+html[data-theme=dark] .crise{background:linear-gradient(135deg,rgba(232,130,110,.18),rgba(155,143,209,.12))}
+.crise-h b{display:block;font-size:1.05rem}.crise-h small{color:var(--soft);font-size:.8rem}
+.crise-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.crise-g button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border-radius:16px;border:0;background:rgba(255,255,255,.75);color:inherit;font:inherit;font-size:.78rem;line-height:1.15;cursor:pointer;text-align:center}
+html[data-theme=dark] .crise-g button{background:rgba(255,255,255,.08)}
+.crise-g button span{font-size:1.4rem}.crise-g button:first-child{background:#F08C78;color:#fff;font-weight:600}

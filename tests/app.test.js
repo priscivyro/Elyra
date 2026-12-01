@@ -100,6 +100,12 @@ w.addEventListener('load',async()=>{try{
    ok(d.querySelectorAll('#bilanPlus .bp-k').length>=4&&/moins de 6 h/.test(bx)&&/pas forcément une cause/.test(bx)&&/Énergie/.test(bx),'bilan complet : chiffres, liens sommeil-stress et sommeil-énergie, prudence');
    click('#bilanPlus [data-bp="30"]');await wait(20);ok(/Comparé au mois précédent/.test($('#bilanPlus').textContent),'bilan complet : vue du mois');
    St.items=St.items.filter(x=>!/^t[bh]\d/.test(x.id));}
+  // Trouver facilement : besoins, familles, recherche
+  go('#moi');await wait(40);ok(d.querySelectorAll('#moiBes .bes').length===14&&d.querySelectorAll('#moiHubs .hub-h').length>=5&&d.querySelectorAll('#homeBes .bes').length===13&&d.querySelectorAll('#homeBes .crise [data-go]').length===6,'besoins sur l’accueil (avec espace crise) et dans Moi, familles');
+  click('#moiBes [data-bes="jambes"]');await wait(20);ok(!$('#moiRes').hidden&&/Retrouver la solidité des jambes/.test($('#moiRes').textContent)&&/Relâcher le corps/.test($('#moiRes').textContent)&&/112/.test($('#moiRes').textContent),'besoin : jambes faibles → séances, programme, prudence');
+  click('#moiRes [data-besback]');await wait(10);ok($('#moiRes').hidden&&!$('#moiHubs').hidden,'besoin : retour');
+  {const R=w.ElyraRecherche.chercher('tsh');ok(R[0]&&R[0].t==='Mes analyses','recherche : TSH → Mes analyses');const R2=w.ElyraRecherche.chercher('dormir');ok(R2.some(x=>x.type==='Séance')&&R2.some(x=>/Sommeil|Je dors mal/.test(x.t)),'recherche : dormir → séances et rubrique');}
+  $('#moiQ').value='jambes';$('#moiQ').dispatchEvent(new w.Event('input',{bubbles:true}));await wait(10);ok(d.querySelectorAll('#moiRes .moi-r').length>=2,'recherche : résultats affichés');$('#moiQ').value='';$('#moiQ').dispatchEvent(new w.Event('input',{bubbles:true}));
   // Recettes & menus : filtre allergies, fiche, portions, menu de 7 jours, remplacement, liste de courses
   w.ElyraSante.render('hub');click('#santeBox [data-sa="rec"]');await wait(20);
   ok(d.querySelectorAll('#santeBox .rc-c').length>0&&/masquée/.test($('#santeBox').textContent)&&![...d.querySelectorAll('#santeBox .rc-c b')].some(b=>/Pâtes|Tartines|Wrap/.test(b.textContent)),'recettes : liste filtrée selon les allergies (gluten)');
