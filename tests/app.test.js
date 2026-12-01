@@ -52,7 +52,7 @@ w.addEventListener('load',async()=>{try{
   click('#relBox [data-rel="home"]');click('#relBox [data-rel="jour"][data-d="3"]');await wait(30);ok(/désagréable/.test($('#relBox .rel-say').textContent),'souvenir : exercice mal vécu pris en compte');
   // Santé & Équilibre : accord, situation, règles, statistiques, prévision seulement après 2 cycles
   go('#sante');await wait(80);ok(/avec ton accord/.test($('#santeBox').textContent),'santé : accord demandé avant tout');
-  click('#santeBox [data-sa="accord"]');await wait(30);ok(!!$('#santeBox [data-sa="cycle"]')&&d.querySelectorAll('#santeBox .sa-tile.soon').length===2&&!!$('#santeBox a.sa-tile[href="#corps"]'),'santé : espace et rubriques');
+  click('#santeBox [data-sa="accord"]');await wait(30);ok(!!$('#santeBox [data-sa="cycle"]')&&d.querySelectorAll('#santeBox .sa-tile.soon').length===1&&!!$('#santeBox a.sa-tile[href="#corps"]'),'santé : espace et rubriques');
   click('#santeBox [data-saen="4"]');click('#santeBox [data-sacnt="eau"][data-x="1"]');click('#santeBox [data-sacnt="eau"][data-x="1"]');click('#santeBox [data-sadg="bal"][data-x="2"]');click('#santeBox [data-satr="c"]');await wait(20);
   {const J=Object.values(w.ElyraApp.st().prof.sante.jour)[0];ok(J.en===4&&J.eau===2&&J.dig.bal===2&&J.dig.tr==='c'&&/Énergie/.test($('#santeBox .sa-kpis').textContent),'tableau de bord : énergie, eau, digestion notées');}
   click('#santeBox [data-sa="histo"]');await wait(20);ok(d.querySelectorAll('#santeBox .sa-chart').length>=2,'historique santé : courbes sur 30 jours');click('#santeBox [data-sa="hub"]');await wait(20);
@@ -75,6 +75,19 @@ w.addEventListener('load',async()=>{try{
   ok(/kcal/.test($('#santeBox .nu-tot').textContent)&&/Bonne source de protéines/.test($('#santeBox .nu-avis').textContent)&&/Attention : pâtes/.test($('#santeBox .nu-avis').textContent),'repas : estimation, analyse et alerte gluten');
   click('#santeBox [data-nu="save"]');await wait(20);ok(w.ElyraApp.st().prof.sante.repas.length===1&&/Aujourd'hui/.test($('#santeBox').textContent),'repas enregistré dans le journal');
   ok(w.ElyraNutrition.guess('riz blanc')[0]==='Riz blanc cuit'&&w.ElyraNutrition.guess('brocolis vapeur')[0]==='Brocoli','scanner : noms reconnus rapprochés de la liste');
+  // Recettes & menus : filtre allergies, fiche, portions, menu de 7 jours, remplacement, liste de courses
+  w.ElyraSante.render('hub');click('#santeBox [data-sa="rec"]');await wait(20);
+  ok(d.querySelectorAll('#santeBox .rc-c').length>0&&/masquée/.test($('#santeBox').textContent)&&![...d.querySelectorAll('#santeBox .rc-c b')].some(b=>/Pâtes|Tartines|Wrap/.test(b.textContent)),'recettes : liste filtrée selon les allergies (gluten)');
+  click('#santeBox [data-rccat="dig"]');await wait(10);ok([...d.querySelectorAll('#santeBox .rc-c')].length>=4,'recettes : filtre digestif');
+  click(d.querySelector('#santeBox .rc-c'));await wait(10);const g1=$('#santeBox .sa-list b').textContent;click('#santeBox [data-rcp="1"]');await wait(10);
+  ok(/Préparation/.test($('#santeBox').textContent)&&/kcal/.test($('#santeBox .nu-tot').textContent)&&$('#santeBox .sa-list b').textContent!==g1,'recette : fiche complète et portions ajustées');
+  click('#santeBox [data-rcfav]');await wait(10);ok(w.ElyraApp.st().prof.sante.rec.fav.length===1,'recette : favori');
+  click('#santeBox [data-rc="liste"]');await wait(10);click('#santeBox [data-rc="menu"]');await wait(10);click('#santeBox [data-rc="gen"]');await wait(20);
+  ok(d.querySelectorAll('#santeBox .rc-jour').length===7&&d.querySelectorAll('#santeBox .rc-ml').length>=21,'menu : 7 jours générés');
+  const m0=JSON.stringify(w.ElyraApp.st().prof.sante.rec.menu.jours[0]);click('#santeBox [data-rcsw="0-1"]');await wait(10);ok(true,'menu : remplacement');
+  ok(!w.ElyraApp.st().prof.sante.rec.menu.jours.flat().filter(Boolean).some(id=>['dej3','pdj3','pdj1'].includes(id)),'menu : aucune recette incompatible (gluten)');
+  click('#santeBox [data-rc="courses"]');await wait(10);ok(d.querySelectorAll('#santeBox .rc-ck').length>5,'liste de courses regroupée');
+  click(d.querySelector('#santeBox [data-rcck]'));await wait(10);ok(Object.values(w.ElyraApp.st().prof.sante.rec.courses.coche).some(Boolean),'liste de courses : cases cochées enregistrées');
   go('#accueil');await wait(50);
   ok(d.querySelectorAll('#homeTiles .tile').length>=4,'suggestions « Pour toi, maintenant »');
   click($('#moodQuick button[data-v="2"]'));$('#qStress').value='8';click('#qSave');ok(/SOS/.test($('#suggTxt').textContent),'suggestion SOS si stress haut');

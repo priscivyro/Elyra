@@ -26,6 +26,11 @@ const ALI=[
  ['Beurre de cacahuète',600,25,15,50,6,20,'ar g'],['Huile d\'olive',900,0,0,100,0,10,'g'],['Beurre',740,0.7,0.6,82,0,10,'g la'],
  ['Chocolat noir 70 %',580,8,33,43,11,20,'s g'],['Biscuits',470,6,68,19,2,30,'s gl'],['Céréales sucrées',390,7,80,4,4,40,'s gl'],['Confiture',250,0.4,60,0.1,1,20,'s'],
  ['Pizza',260,11,30,10,2,250,'f gl la'],['Frites',300,3.4,38,15,3.5,150,'f g'],['Soupe de légumes',35,1.2,5,1,1.5,300,'l'],['Houmous',250,8,14,18,6,50,'p fod se'],
+ ['Citron',30,1,3,0.3,2.8,30,'l'],['Gingembre',80,1.8,15,0.8,2,5,'l'],['Herbes et épices',0,0,0,0,0,2,''],['Lait de coco léger',75,0.7,2,7,0,100,'g'],
+ ['Sarrasin cuit',92,3.4,20,0.6,2.7,150,'f'],['Sauce soja',55,8,5,0,0.8,10,'so gl'],['Bouillon de légumes',5,0.2,0.5,0.2,0,250,''],['Courge butternut',45,1,10,0.1,2,200,'l'],
+ ['Chou kale',35,3,4,0.9,4,80,'l ca'],['Fenouil',31,1.2,4,0.2,3,100,'l'],['Fromage de chèvre frais',200,12,2,16,0,40,'p la'],['Pesto',450,5,6,45,2,20,'g nu la'],
+ ['Sirop d\'érable',260,0,67,0.1,0,10,'s'],['Lait sans lactose',46,3.3,4.8,1.6,0,200,'ca'],['Yaourt sans lactose',60,4,5,3,0,125,'p ca'],['Graines de courge',560,30,10,46,6,15,'g fe'],
+ ['Poivron rouge',30,1,6,0.3,2,100,'l'],['Riz basmati cuit',125,3,28,0.4,0.6,150,'f'],['Ciboulette',30,3,4,0.7,2.5,5,'l'],['Maïs',95,3.3,19,1.4,2.7,80,'f'],
  ['Jus d\'orange',45,0.7,10,0.2,0.2,200,'s'],['Soda sucré',42,0,10.6,0,0,330,'s'],['Café, thé (sans sucre)',1,0.1,0,0,0,200,''],['Eau',0,0,0,0,0,250,'']];
 const AL=[['gl','Gluten'],['la','Lactose'],['nu','Fruits à coque'],['ar','Arachide'],['oe','Œuf'],['po','Poisson'],['cr','Crustacés'],['so','Soja'],['se','Sésame']];
 const PAR={
