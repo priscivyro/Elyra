@@ -844,3 +844,100 @@ C.meds.push(
  ["Sens à nouveau tes pieds, le sol, la pièce. Bouge un peu les mains. Et quand tu es prêt{e}, ouvre les yeux. Tu peux être fier{e} d'avoir pris soin de toi.",23]
 ]});
 })();
+
+/* ===== Relâcher le corps anxieux : exercices guidés (3 à 6 minutes), voix C ===== */
+(function(){
+const C=window.ELYRA_CONTENT;
+C.cats.push(['relacher','Relâcher le corps']);
+C.meds.push(
+{k:'rc_etat',c:'relacher',t:'État des lieux du corps',d:"4 minutes pour remarquer, sans rien changer, comment ton corps se tient aujourd'hui.",s:[
+ ["Installe-toi comme tu es, assis{e} ou allongé{e}. Il n'y a rien à réussir, seulement à remarquer.",26],
+ ["Commence par les appuis : ce qui touche la chaise, le lit ou le sol. Sens que tu es porté{e}.",36],
+ ["Ton visage. Le front, les yeux, la mâchoire. Est-ce serré, ou plutôt relâché ? Tu observes, simplement.",40],
+ ["Ton cou et tes épaules. Sont-elles remontées vers les oreilles ? Si oui, tu le notes, sans te le reprocher.",40],
+ ["Ton dos, entre les omoplates, puis le bas du dos. Peut-être une zone qui tire, peut-être rien de particulier.",40],
+ ["Ta respiration. Haute dans la poitrine, ou plus bas dans le ventre ? Tu ne la changes pas.",40],
+ ["Tes jambes et tes pieds. Lourds, légers, tranquilles ? Toutes les sensations ont le droit d'être là.",40],
+ ["Choisis maintenant la zone la plus tendue. Pose simplement ton attention dessus, avec douceur, comme une main chaude.",49],
+ ["Remarquer ses tensions, c'est déjà le premier pas pour les relâcher. Tu peux revenir doucement.",22]
+]},
+{k:'rc_contract',c:'relacher',t:'Sentir la différence',d:"4 minutes pour apprendre à reconnaître une tension… et ce que fait le relâchement.",s:[
+ ["Installe-toi confortablement. Nous allons contracter très légèrement, puis relâcher. Jamais jusqu'à la douleur, à peine un tiers de ta force.",26],
+ ["Ferme doucement les poings, à moitié. Sens la tension qui apparaît dans les mains et les avant-bras.",22],
+ ["Et relâche. Laisse les doigts s'ouvrir. Remarque la différence : la chaleur, le poids, peut-être un picotement.",36],
+ ["Monte légèrement les épaules, juste un peu. Sens ce que ça fait.",18],
+ ["Et laisse-les redescendre. Encore un peu plus bas. Observe ce qui change.",36],
+ ["Serre doucement les dents, très peu.",15],
+ ["Et desserre. La langue se pose, les dents se séparent. Cette sensation de relâché, c'est ton repère.",36],
+ ["Beaucoup de personnes anxieuses gardent ces tensions toute la journée sans les sentir. Maintenant, tu sais à quoi elles ressemblent.",31],
+ ["Dans la journée, tu pourras te demander : est-ce que je serre, là, maintenant ? Et relâcher un tout petit peu.",26]
+]},
+{k:'rc_machoire',c:'relacher',t:'Détendre la mâchoire',d:"4 minutes pour desserrer la mâchoire, souvent crispée par le stress.",s:[
+ ["Installe-toi, le visage tourné vers l'avant, la tête posée.",18],
+ ["Remarque ta mâchoire. Les dents se touchent-elles ? La plupart du temps, elles ne devraient pas se toucher.",31],
+ ["Laisse les dents se séparer légèrement, les lèvres restant fermées ou entrouvertes. La langue repose derrière les dents du bas.",36],
+ ["Pose le bout des doigts juste devant les oreilles, là où la mâchoire s'articule. Masse en petits cercles très doux.",58],
+ ["Descends le long des joues, toujours en petits cercles, comme si tu faisais fondre la tension.",49],
+ ["Ouvre doucement la bouche, à peine, puis referme sans serrer. Encore une fois, lentement. Sans forcer, jamais.",40],
+ ["Laisse maintenant tes mains se reposer. Sens le visage plus doux, plus lourd.",40],
+ ["Dans la journée, quand tu y penses : dents séparées, langue posée. C'est un petit geste qui calme tout le visage.",26]
+]},
+{k:'rc_souffle',c:'relacher',t:'Retrouver un souffle naturel',d:"4 minutes pour laisser la respiration redescendre d'elle-même, sans rien imposer.",s:[
+ ["Installe-toi. Pendant cet exercice, tu ne vas pas respirer profondément. Tu vas seulement laisser faire.",26],
+ ["Pose une main sur ta poitrine et l'autre sur ton ventre, si c'est confortable. Sinon, laisse tes mains sur tes cuisses.",26],
+ ["Observe quelle main bouge le plus. Il n'y a pas de bonne réponse. Quand on est stressé, le souffle monte souvent dans la poitrine.",40],
+ ["Laisse ton ventre se relâcher, comme si tu n'avais plus besoin de le tenir. Le souffle peut descendre tout seul, un peu plus bas.",49],
+ ["Remarque juste l'air qui sort, doucement, sans pousser. Et la petite pause naturelle avant que l'air revienne.",49],
+ ["Si à un moment tu te sens gêné{e}, arrête d'observer le souffle et regarde simplement autour de toi. C'est tout aussi utile.",31],
+ ["Ton corps sait respirer. Tu n'as pas à le contrôler. Laisse-le faire encore un moment.",58],
+ ["Doucement, reviens. Le souffle continue de lui-même, comme il l'a toujours fait.",22]
+]},
+{k:'rc_lacher',c:'relacher',t:"Le relâchement sans effort",d:"5 minutes pour découvrir qu'on peut se détendre sans forcer, simplement en laissant faire.",s:[
+ ["Installe-toi. Aujourd'hui, l'idée n'est pas de « réussir à se détendre ». C'est de laisser le corps faire ce qu'il sait faire.",26],
+ ["Sens le poids de ton corps. Imagine que chaque partie s'appuie un peu plus sur ce qui la porte.",40],
+ ["Les bras deviennent lourds. Les mains se posent. Tu n'as plus besoin de les tenir.",40],
+ ["Les épaules descendent toutes seules, d'un millimètre. Juste ce qu'elles veulent bien.",40],
+ ["Le visage s'adoucit. Le front se lisse. Tu n'as rien à faire de plus.",40],
+ ["Si une tension reste, laisse-la tranquille. Le relâchement ne se force pas : il vient quand on arrête de lutter.",49],
+ ["Reste dans ce poids, dans ce calme, quelques respirations.",76],
+ ["Ce relâchement est toujours en toi. Tu pourras le retrouver, même pour quelques secondes, n'importe quand.",22]
+]},
+{k:'rc_trapezes',c:'relacher',t:'Détendre les trapèzes',d:"5 minutes de gestes très doux pour le haut des épaules et la nuque.",s:[
+ ["Assieds-toi le dos droit mais pas raide, les pieds à plat. Tous les mouvements sont lents et sans douleur.",22],
+ ["Laisse tes bras pendre le long du corps, ou tes mains sur les cuisses. Sens le poids des bras qui tire doucement les épaules vers le bas.",40],
+ ["Fais rouler lentement les épaules vers l'arrière, en grands cercles. Trois fois, à ton rythme.",40],
+ ["Puis vers l'avant, trois fois. Si une zone tire, fais des cercles plus petits.",40],
+ ["Incline doucement la tête vers l'épaule droite, sans la forcer. Laisse le poids de la tête faire le travail. Reste là le temps de quelques respirations.",49],
+ ["Reviens au centre, lentement. Puis de l'autre côté, vers l'épaule gauche. Toujours sans forcer.",49],
+ ["Reviens au centre. Pose une main sur l'épaule opposée et masse doucement le haut du trapèze. Puis change de côté.",58],
+ ["Laisse les bras redescendre. Sens la chaleur dans le haut du dos. Tes épaules ont le droit de se reposer.",31]
+]},
+{k:'rc_omoplates',c:'relacher',t:'Entre les omoplates',d:"5 minutes pour relâcher cette zone souvent douloureuse quand on est tendu{e}.",s:[
+ ["Assieds-toi confortablement. Si un geste fait mal, tu le fais plus petit ou tu le sautes.",22],
+ ["Croise les bras devant toi, comme si tu te prenais dans les bras. Pose les mains sur tes épaules.",31],
+ ["Arrondis doucement le haut du dos, en laissant la tête s'incliner un peu. Sens l'espace qui s'ouvre entre les omoplates.",49],
+ ["Respire tranquillement dans cette position. L'air peut venir gonfler le dos, là où ça tire.",49],
+ ["Relâche les bras. Maintenant, rapproche très doucement les omoplates l'une de l'autre, puis relâche. Trois fois, lentement.",49],
+ ["Laisse les épaules retrouver leur place. Imagine une main chaude posée entre tes omoplates.",49],
+ ["Remarque comment cette zone se sent maintenant. Peut-être un peu plus d'espace, peut-être pareil. Les deux sont normaux.",31]
+]},
+{k:'rc_basdos',c:'relacher',t:'Apaiser le bas du dos',d:"5 minutes de mouvements doux, assis{e} ou allongé{e}, pour le bas du dos.",s:[
+ ["Si une douleur au dos est nouvelle, forte ou persistante, parle-en d'abord à un médecin. Sinon, installe-toi assis{e} au bord d'une chaise, ou allongé{e} les genoux pliés.",31],
+ ["Pose les mains sur le bas du dos, ou sur le ventre. Sens leur chaleur.",31],
+ ["Très doucement, bascule le bassin vers l'avant, puis vers l'arrière. Un petit mouvement de berceau. Plusieurs fois, lentement.",58],
+ ["Fais maintenant de petits cercles avec le bassin, comme pour dessiner un rond. Dans un sens, puis dans l'autre.",58],
+ ["Reviens au calme. Laisse le bas du dos se poser, se déposer, comme du sable qui s'étale.",49],
+ ["Si tu es allongé{e}, tu peux ramener doucement un genou vers toi, puis l'autre. Seulement si c'est confortable.",49],
+ ["Reste encore un moment immobile. Ton dos est soutenu.",40]
+]},
+{k:'rc_recup',c:'relacher',t:'Apprendre à récupérer',d:"5 minutes pour offrir au corps une vraie pause après une journée tendue.",s:[
+ ["Après le stress, le corps a besoin de récupérer, comme après un effort. Aujourd'hui, tu lui offres ce temps.",26],
+ ["Installe-toi dans la position la plus confortable possible. Tu peux même t'allonger.",31],
+ ["Pense à ce que ton corps a porté aujourd'hui. Les tensions, les efforts, les inquiétudes. Il a fait de son mieux.",40],
+ ["Imagine que tu déposes ce poids, comme on pose un sac lourd après une longue marche.",49],
+ ["Laisse venir la fatigue si elle est là. Elle n'est pas un problème : c'est le signe que le corps relâche.",49],
+ ["Sens tes muscles devenir plus mous, plus lourds, plus chauds.",58],
+ ["Reste dans ce repos. Tu n'as rien à faire de plus.",76],
+ ["Quand tu seras prêt{e}, bouge doucement. Ce moment de récupération, tu peux le refaire chaque soir.",22]
+]});
+})();

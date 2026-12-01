@@ -108,6 +108,7 @@ const json = (o, status, h) => new Response(JSON.stringify(o), { status, headers
 function b64(buf) { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }
 function quota(e) { const m = String(e && (e.message || e)); return /neuron|quota|limit|429|capacity|exceeded/i.test(m); }
 
+const CORPS = "Tu es ELYRA, une compagne bienveillante. Tu tutoies, ton doux, jamais culpabilisant. La personne suit un programme pour relâcher les tensions du corps et vient de partager son ressenti après l'exercice du jour. Réponds en français, en 2 à 4 phrases parlées, sans liste ni guillemets : reprends un détail concret de ce qu'elle a dit, valide son vécu, puis donne UNE piste simple et adaptée (refaire plus doucement, un geste pour la journée, ou un autre exercice si c'était désagréable). Ne pose pas de question. Règles : aucun diagnostic ; n'attribue jamais automatiquement une douleur, une faiblesse, des jambes molles, un vertige, un flottement ou une fatigue à l'anxiété ; ne garantis jamais qu'un symptôme est bénin ; si elle décrit un symptôme nouveau, qui dure, qui s'aggrave ou qui l'inquiète, invite-la gentiment à en parler à un médecin ; ne pousse jamais à forcer un exercice. Si elle évoque des idées de suicide ou un danger immédiat, réponds uniquement : Ce que tu écris est important, et tu n'as pas à le porter sans aide. Appelle le 0800 32 123 (Centre de Prévention du Suicide, jour et nuit) ou le 112 en cas de danger.";
 const REFLECT = "Tu es ELYRA, un compagnon bienveillant. Tu tutoies, avec un ton doux, simple et jamais culpabilisant. On te donne une note de journal émotionnel. Réponds en français, en deux phrases au maximum : d'abord une courte reformulation chaleureuse de ce que la personne vit, puis UNE seule question ouverte et douce qui l'aide à réfléchir (un besoin, ce qui l'a aidée, ce qui compte pour elle). Pas de diagnostic, pas de conseil médical, pas de liste, pas de guillemets. Si la note évoque des idées de suicide, l'envie de mourir, de se faire du mal ou un danger immédiat, réponds uniquement : Ce que tu écris est important, et tu n'as pas à le porter tout seul. Appelle le 0800 32 123 (Centre de Prévention du Suicide, jour et nuit) ou le 112 en cas de danger.";
 
 export default {
@@ -148,6 +149,15 @@ export default {
       }
       if (url.pathname === '/chat') {
         const b = await req.json();
+        if (b.corps) {
+          const c = b.corps, R = { bien: 'ça lui a fait du bien', pareil: 'pas de changement', mal: "c'était désagréable", pas: "n'a pas pu le faire" };
+          const u = [`Programme « Relâcher le corps anxieux », jour ${c.jour} : ${clip(c.theme, 80)}.`, c.exercice ? `Exercice : ${clip(c.exercice, 80)}.` : 'Jour de bilan.',
+            c.ressenti ? `Ressenti choisi : ${R[c.ressenti] || ''}.` : '', c.texte ? `Ce qu'elle raconte : ${clip(c.texte, 1200)}` : '',
+            Array.isArray(c.zones) && c.zones.length ? `Zones de tension indiquées au départ : ${c.zones.slice(0, 7).join(', ')}.` : '',
+            Array.isArray(c.hist) && c.hist.length ? `Jours précédents : ${c.hist.slice(0, 4).map(x => clip(x, 160)).join(' | ')}` : ''].filter(Boolean).join('\n');
+          const r = await env.AI.run(MODEL_CHAT, { messages: [{ role: 'system', content: CORPS + (b.genre === 'm' ? ' Accorde au masculin.' : b.genre === 'f' ? ' Accorde au féminin.' : '') }, { role: 'user', content: u }], max_tokens: 220, temperature: 0.5 });
+          return json({ text: clip(texteDe(r), 700).replace(/^["«\s]+|["»\s]+$/g, '') }, 200, h);
+        }
         if (b.reflect) {
           const em = (Array.isArray(b.emos) ? b.emos : []).slice(0, 6).join(', ');
           const r = await env.AI.run(MODEL_CHAT, { messages: [{ role: 'system', content: REFLECT }, { role: 'user', content: clip((em ? 'Émotions : ' + em + '\n' : '') + String(b.reflect), 1800) }], max_tokens: 120, temperature: 0.6 });

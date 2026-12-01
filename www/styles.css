@@ -716,3 +716,17 @@ html[data-theme=dark] .ip-card{background:rgba(28,34,31,.88);color:#eef0ec}
 .ip-ctl{display:flex;gap:8px;margin-left:auto}.ip-b{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:9px 14px;backdrop-filter:blur(6px)}
 html[data-anim=off] .ip-bg.live,html[data-anim=off] .ip-mist,html[data-anim=off] .ip-light{animation:none}
 @media(prefers-reduced-motion:reduce){.ip-bg.live,.ip-mist,.ip-light{animation:none}}
+
+/* ===== Relâcher le corps anxieux ===== */
+:is(.item,.tool,.tile):has(.cov[data-c=relacher]){--cat:#3FA796}#medCats [data-cat=relacher][aria-pressed=true]{background:#3FA796;border-color:#3FA796;color:#fff}.cov[data-c=relacher]{--c1:#BFE8DF;--c2:#3FA796;--c3:#7CCABB}
+.rel-m{flex:none;width:76px;height:84px}
+.rel-top{background:linear-gradient(135deg,var(--sages,#E3F1EC),var(--lavs,#ECE8F8));border:0}
+.rel-say{font-size:1.08rem;line-height:1.55}
+.rel-days{display:grid;gap:8px;margin-top:10px}
+.rel-day{display:flex;gap:12px;align-items:center;text-align:left;padding:10px 12px;border-radius:16px;border:1px solid var(--line,#e6e1ea);background:var(--card,#fff);color:inherit}
+.rel-day small{display:block;color:var(--soft)}.rel-day.soon{opacity:.55}
+.rel-n{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#BFE8DF;color:#1f5c52;font-weight:600}
+.rel-day.done .rel-n{background:#3FA796;color:#fff}
+.rel-rep{background:var(--lavs,#ECE8F8);border-radius:16px;padding:12px 14px;line-height:1.5}
+html[data-theme=dark] .rel-rep{background:rgba(255,255,255,.07)}
+.rel-inv{border-left:4px solid #3FA796}

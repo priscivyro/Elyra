@@ -36,4 +36,6 @@ ok(!/MEMOIRE/.test(systemPrompt({ memOn: false }).replace("N'écris jamais de li
 const envF = { AI: { run: async (model, input) => { last = { model, input }; if (model === MODEL_SMART) throw new Error('indisponible'); return env.AI.run(model, input) } } };
 r = await W.fetch(rq('/chat', { messages: [{ role: 'user', content: 'a' }] }), envF); ok(/Je suis là/.test(await r.text()) && last.model === MODEL_CHAT, 'secours : modèle léger si le principal échoue');
 ok(uneQuestion('Ok. A ? B ? VISAGE: doux') === 'Ok. A ?\nVISAGE: doux' && uneQuestion('Ok. A ? B ?') === 'Ok. A ?' && uneQuestion('Seule ?') === 'Seule ?', 'une seule question');
+r = await W.fetch(rq('/chat', { genre: 'f', corps: { jour: 3, theme: 'Détendre la mâchoire', exercice: 'Détendre la mâchoire', ressenti: 'mal', texte: 'ça tirait', zones: ['machoire'] } }), { AI: { run: async (m, i) => { last = { m, i }; return { response: 'Merci.' } } } });
+ok((await r.json()).text === 'Merci.' && /aucun diagnostic/.test(last.i.messages[0].content) && /mâchoire/.test(last.i.messages[1].content) && /désagréable/.test(last.i.messages[1].content), 'programme corps : réponse adaptée au ressenti, consignes de prudence');
 console.log(errors.length ? '\n' + errors.join('\n') : '\nTOUT EST OK'); process.exit(errors.length ? 1 : 0);

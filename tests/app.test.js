@@ -39,6 +39,17 @@ w.addEventListener('load',async()=>{try{
   ok(!$('#ipOv')&&/1<\/b><small>séance/.test($('#instBox').innerHTML)&&/apaisée/.test($('#instBox .ip-feels').textContent),'évolution : séance et ressenti enregistrés');
   click('#instBox [data-ipd="libre"]');click('#instBox [data-ipp="mer"]');await wait(30);ok($('#instBox [data-ipd="libre"]').getAttribute('aria-pressed')==='true'&&$('#instBox [data-ipp="mer"]').getAttribute('aria-pressed')==='true','sanctuaire : sans objectif, bord de mer');
   click('#instBox [data-ip="sanctuaire"]');await wait(1200);ok(/^0:0/.test($('#ipTime').textContent),'sans objectif : le temps monte');click('#ipStop');await wait(1700);click('#ipSkip');await wait(800);
+  // Relâcher le corps anxieux : évaluation, jour guidé, ressenti, réponse, progression
+  go('#relacher');await wait(80);ok($('#v-relacher').classList.contains('on')&&d.querySelectorAll('#relBox [data-relq]').length===18,'Relâcher le corps : évaluation de départ');
+  click('#relBox [data-rel="evalok"]');ok(/reste 6 questions/.test($('#relEvMsg').textContent),'évaluation : questions manquantes signalées');
+  click('#relBox [data-relz="machoire"]');click('#relBox [data-relz="nuque"]');d.querySelectorAll('#relBox [data-relq][data-v="parfois"]').forEach(b=>click(b));click('#relBox [data-rel="evalok"]');await wait(30);
+  ok(d.querySelectorAll('#relBox .rel-day').length>=30&&d.querySelectorAll('#relBox .rel-day.soon').length===16,'programme de 30 jours affiché');
+  click('#relBox [data-rel="jour"][data-d="3"]');await wait(30);ok(/mâchoire se tend souvent/.test($('#relBox').textContent)&&!!$('#relBox [data-ex="med:rc_machoire"]')&&!!$('#relBox [data-ex="med:ancragepieds"]'),'jour 3 personnalisé (zone, exercice, proposition en plus)');
+  click('#relBox [data-ex="med:rc_machoire"]');await wait(80);ok($('#player').classList.contains('on')&&/mâchoire/i.test($('#plT').textContent),'exercice guidé lancé dans le lecteur');click('#plClose');
+  click('#relF [data-relf="mal"]');click('#relBox [data-rel="envoi"]');await wait(80);
+  ok(/On ne force jamais/.test($('#relRep').textContent)&&!$('#relInv').hidden,'réponse adaptée au ressenti et invitation du jour');
+  const RS=JSON.parse(w.localStorage.getItem('elyra.v1')).prof.relach;ok(RS.done[3]&&RS.ex['med:rc_machoire']==='mal'&&RS.ev.zones.includes('machoire'),'progression et ressenti sauvegardés');
+  click('#relBox [data-rel="home"]');click('#relBox [data-rel="jour"][data-d="3"]');await wait(30);ok(/désagréable/.test($('#relBox .rel-say').textContent),'souvenir : exercice mal vécu pris en compte');
   go('#accueil');await wait(50);
   ok(d.querySelectorAll('#homeTiles .tile').length>=4,'suggestions « Pour toi, maintenant »');
   click($('#moodQuick button[data-v="2"]'));$('#qStress').value='8';click('#qSave');ok(/SOS/.test($('#suggTxt').textContent),'suggestion SOS si stress haut');
@@ -60,13 +71,13 @@ w.addEventListener('load',async()=>{try{
   // Calme
   go('calme');click($('#presets [data-k="vague"]'));click('#brBtn');ok($('#brBtn').textContent==='Arrêter','respiration démarre');click('#brBtn');
   click('#brFav');ok(/Vague/.test($('#favBox').textContent),'favori affiché');
-  click($('#calTabs [data-t="mediter"]'));ok(d.querySelectorAll('#meds .item').length===79,'79 séances');
+  click($('#calTabs [data-t="mediter"]'));ok(d.querySelectorAll('#meds .item').length===88,'88 séances');
   ok(d.querySelectorAll('#medSits .sitc .cov.art').length===14,'situations illustrées');ok(!!$('#meds .cov.art'),'couvertures illustrées');
   click($('#medCats [data-cat="eft"]'));ok(!$('#eftBox').hidden&&d.querySelectorAll('#meds .item').length===6,'catégorie EFT');click($('#eftChips [data-pt="CO"]'));ok(/Coin de l/.test($('#eftView').textContent)&&!!$('#eftView .ep.on[data-pt="CO"]'),'point EFT affiché');
   click($('#meds [data-ex="med:eftstress"]'));await wait(400);ok(!$('#plEft').hidden&&!!$('#plEft .ep.on[data-pt="MK"]'),'ronde EFT : point dans le lecteur');click('#plNext');click('#plNext');click('#plNext');click('#plNext');click('#plNext');click('#plNext');click('#plNext');click('#plNext');await wait(350);ok(!!$('#plEft .ep.on[data-pt="ST"]'),'ronde EFT : point suivant');click('#plClose');
   click($('#medCats [data-cat="tout"]'));
   click($('#medSits [data-sit="avant"]'));ok(d.querySelectorAll('#meds .item').length===5&&/examen/.test($('#meds').textContent),'séances par situation');
-  click($('#medSits [data-sit="avant"]'));ok(d.querySelectorAll('#meds .item').length===79,'situation désélectionnée');
+  click($('#medSits [data-sit="avant"]'));ok(d.querySelectorAll('#meds .item').length===88,'situation désélectionnée');
   click($('#lbMin [data-m="5"]'));click('#lbGo');ok(/En cours/.test($('#libre').textContent),'méditation libre démarre');click('#lbStop');ok(!!$('#lbGo'),'méditation libre arrêtée');
   click($('#medCats [data-cat="sommeil"]'));ok(d.querySelectorAll('#meds .item').length===5,'filtre sommeil');
   click($('#meds [data-ex="med:scandodo"]'));ok($('#player').classList.contains('on'),'lecteur ouvert');
