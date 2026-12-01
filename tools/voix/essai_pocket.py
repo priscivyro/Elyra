@@ -8,14 +8,21 @@ from rythme import phrases, pause_apres, assemble, FILTRE
 out = sys.argv[1]; os.makedirs(out, exist_ok=True)
 TEXTE = ("Installe-toi confortablement. Tu n'as rien à réussir, rien à prouver. "
          "Laisse ta respiration trouver son rythme, tranquillement. Je suis là, avec toi.")
-M, sr = [], 24000
-ps = phrases(TEXTE)
-for i, p in enumerate(ps):
-    if os.path.exists('tts_output.wav'): os.remove('tts_output.wav')
-    subprocess.run(['pocket-tts', 'generate', '--language', 'french_24l', '--voice', 'estelle', '--text', p], check=True, capture_output=True)
-    a, sr = sf.read('tts_output.wav', dtype='float32')
-    M.append((a if a.ndim == 1 else a.mean(1), pause_apres(p, i == len(ps) - 1)))
-a = assemble(M, sr); sf.write('posee.wav', a, sr)
-for nom, tempo in [('estelle-un-peu-plus-lente', 0.88), ('estelle-plus-lente', 0.80)]:
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', 'posee.wav', '-af', f'atempo={tempo},' + FILTRE, '-ac', '1', '-ar', '24000', '-b:a', '80k', os.path.join(out, nom + '.mp3')], check=True)
+def dire(temp):
+    M, sr = [], 24000
+    ps = phrases(TEXTE)
+    for i, p in enumerate(ps):
+        if os.path.exists('tts_output.wav'): os.remove('tts_output.wav')
+        cmd = ['pocket-tts', 'generate', '--language', 'french_24l', '--voice', 'estelle', '--text', p]
+        if temp: cmd += ['--temperature', str(temp)]
+        subprocess.run(cmd, check=True, capture_output=True)
+        a, sr = sf.read('tts_output.wav', dtype='float32')
+        M.append((a if a.ndim == 1 else a.mean(1), pause_apres(p, i == len(ps) - 1)))
+    return assemble(M, sr), sr
+
+
+# Plus la « température » est haute, plus l'intonation varie (plus d'émotion, mais un peu moins régulier).
+for nom, temp in [('estelle-1-posee', None), ('estelle-2-plus-expressive', 0.9), ('estelle-3-tres-expressive', 1.1)]:
+    a, sr = dire(temp); sf.write('posee.wav', a, sr)
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', 'posee.wav', '-af', 'atempo=0.88,' + FILTRE, '-ac', '1', '-ar', '24000', '-b:a', '80k', os.path.join(out, nom + '.mp3')], check=True)
     print('ok', nom, flush=True)
