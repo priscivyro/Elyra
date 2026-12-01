@@ -75,6 +75,20 @@ w.addEventListener('load',async()=>{try{
   ok(d.querySelectorAll('#santeBox .nu-n').length>=1&&d.querySelector('#nuHint')&&d.querySelectorAll('#santeBox .nu-b').length>=3&&/Assiette/.test($('#santeBox .nu-pf').textContent)&&/kcal/.test($('#santeBox .nu-tot').textContent)&&/Bonne source de protéines/.test($('#santeBox .nu-avis').textContent)&&/Attention : pâtes/.test($('#santeBox .nu-avis').textContent),'repas : estimation, analyse et alerte gluten');
   click('#santeBox [data-nu="save"]');await wait(20);ok(w.ElyraApp.st().prof.sante.repas.length===1&&/Aujourd'hui/.test($('#santeBox').textContent),'repas enregistré dans le journal');
   ok(w.ElyraNutrition.guess('riz blanc')[0]==='Riz blanc cuit'&&w.ElyraNutrition.guess('brocolis vapeur')[0]==='Brocoli','scanner : noms reconnus rapprochés de la liste');
+  // Mes analyses : saisie vérifiée, repère du labo (pas d'interprétation), évolution, glycémie, consultation
+  w.ElyraSante.render('hub');click('#santeBox [data-sa="ana"]');await wait(20);ok(!!$('#anPdf')&&!!$('#anPhoto')&&/seul ton médecin/.test($('#santeBox').textContent),'analyses : import PDF, photo, et rappel du rôle du médecin');
+  {const ent=async(date,rows)=>{click('#santeBox [data-an="manuel"]');await wait(15);for(let i=1;i<rows.length;i++){click('#santeBox [data-an="ligne"]');await wait(10)}
+     $('#anDate').value=date;rows.forEach((r,i)=>['n','v','u','min','max'].forEach((f,k)=>{const el=d.querySelector(`#santeBox [data-anf="${f}"][data-ani="${i}"]`);el.value=r[k]}));click('#santeBox [data-an="garde"]');await wait(20)};
+   await ent('2026-06-10',[['TSH','3,1','mUI/L','0,27','4,2'],['Glycémie à jeun','92','mg/dL','70','99'],['Insuline','10','µU/mL','',''] ]);
+   await ent('2026-11-20',[['tsh','4,9','mUI/L','0,27','4,2'],['Ferritine','35','µg/L','15','150']]);
+   const A2=w.ElyraAnalyses,S=w.ElyraApp.st().prof.sante;
+   ok(S.labo.length===2&&A2.serie('TSH').length===2&&A2.serie('TSH')[1].v===4.9&&A2.serie('Glucose à jeun')[0].v===92,'analyses : deux bilans, noms rapprochés (tsh → TSH), virgules lues');
+   ok(/au-dessus de l'intervalle du labo/.test($('#santeBox').textContent)&&/Thyroïde/.test($('#santeBox').textContent)&&!/hypothyro|anormal|maladie/i.test($('#santeBox').textContent),'analyses : comparaison au labo, sans diagnostic');
+   ok(Math.abs(A2.homa()[0].v-92*10/405)<.01&&/HOMA-IR/.test($('#santeBox').textContent),'analyses : HOMA-IR calculé par la formule standard');
+   click('#santeBox [data-ansu="TSH"]');await wait(15);ok(!!$('#santeBox .an-ch polyline')&&d.querySelectorAll('#santeBox .an-list li').length===2,'analyses : courbe d’évolution avec la bande du labo');click('#santeBox [data-an="retour"]');await wait(15);
+   $('#anGv').value='5,4';$('#anGu').value='mmol/L';click('#santeBox [data-an="gly"]');await wait(15);$('#anGv').value='110';$('#anGu').value='mg/dL';d.querySelector('#anGu').dispatchEvent(new w.Event('change',{bubbles:true}));await wait(10);
+   $('#anGv').value='110';click('#santeBox [data-an="gly"]');await wait(15);ok(S.gly.length===2&&S.gly[0].u==='mmol/L'&&/moyenne sur 7 jours/.test($('#santeBox .an-gly').textContent),'glycémie : mesures notées, deux unités, moyenne');
+   ok(w.ElyraAnalyses.texte().some(x=>/TSH : 4,9/.test(x)&&/avant : 3,1/.test(x)),'analyses : résumé pour le médecin avec l’évolution');}
   // Recettes & menus : filtre allergies, fiche, portions, menu de 7 jours, remplacement, liste de courses
   w.ElyraSante.render('hub');click('#santeBox [data-sa="rec"]');await wait(20);
   ok(d.querySelectorAll('#santeBox .rc-c').length>0&&/masquée/.test($('#santeBox').textContent)&&![...d.querySelectorAll('#santeBox .rc-c b')].some(b=>/Pâtes|Tartines|Wrap/.test(b.textContent)),'recettes : liste filtrée selon les allergies (gluten)');

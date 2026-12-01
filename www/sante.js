@@ -35,6 +35,7 @@ function phase(date){const s=stats(),p=prev(),k=date||iso(Date.now());if(!s.P.le
 /* ---------- écrans ---------- */
 function render(v){const box=$('#santeBox');if(!box)return;const S=H();if(typeof v==='string')ui={v,mois:null,jour:null};
   if(!S.ok)return consent(box);
+  if(ui.v==='ana'&&window.ElyraAnalyses)return window.ElyraAnalyses.render('ana');
   if((ui.v==='nut'||ui.v==='repas')&&window.ElyraNutrition)return window.ElyraNutrition.render(ui.v);
   if(ui.v==='rec'&&window.ElyraRecettes)return window.ElyraRecettes.render('liste');
   if(ui.v==='prog'&&window.ElyraProgrammes)return window.ElyraProgrammes.render(null);
@@ -45,6 +46,7 @@ function render(v){const box=$('#santeBox');if(!box)return;const S=H();if(typeof
     <button class="sa-tile on" data-sa="cycle"><b>Mon cycle & mes hormones</b><small>Calendrier, phases, symptômes, ménopause</small></button>
     <a class="sa-tile" href="#corps"><b>Mon corps & mes symptômes</b><small>Silhouette, sensations, historique</small></a>
     <button class="sa-tile" data-sa="histo"><b>Mon historique santé</b><small>Tes évolutions sur 30 jours</small></button>
+    <button class="sa-tile" data-sa="ana"><b>Mes analyses</b><small>Prises de sang, glycémie, thyroïde, évolution</small></button>
     <button class="sa-tile" data-sa="nut"><b>Ma nutrition</b><small>Insuline, Hashimoto, FODMAP, équilibre féminin</small></button>
     <button class="sa-tile" data-sa="repas"><b>Scanner mes repas</b><small>Photo, estimation, journal alimentaire</small></button>
     <button class="sa-tile" data-sa="rec"><b>Recettes & menus</b><small>25 recettes, menus de la semaine, courses</small></button>
@@ -172,7 +174,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('#santeBox [data-
   if(a==='accord'){save(S=>{S.ok={t:Date.now(),share:$('#saShare0').checked,hist:[{t:Date.now(),share:$('#saShare0').checked}]}});render()}
   else if(a==='cycle'){ui.v='cycle';render();window.scrollTo(0,0)}
   else if(a==='histo'){ui.v='histo';render();window.scrollTo(0,0)}
-  else if(a==='nut'||a==='repas'||a==='rec'||a==='prog'){ui.v=a;render();window.scrollTo(0,0)}
+  else if(a==='nut'||a==='repas'||a==='rec'||a==='prog'||a==='ana'){ui.v=a;render();window.scrollTo(0,0)}
   else if(a==='hub'){ui={v:'hub',mois:null,jour:null};render();window.scrollTo(0,0)}
   else if(a==='stage'){save(S=>{S.stage=''});render()}
   else if(a==='closej'){ui.jour=null;render()}

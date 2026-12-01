@@ -799,3 +799,25 @@ html[data-theme=dark] .nu-b{background:rgba(255,255,255,.06)}
 .rc-cov.ph{background-size:cover;background-position:center}.rc-cov.ph::after{display:none}
 .rc-cov.big.ph{height:200px}
 .rc-cred{font-size:.7rem;color:var(--soft);margin:4px 2px 0}.rc-cred a{color:inherit}
+/* Mes analyses */
+.an-btns{flex-wrap:wrap;gap:8px}.an-ch{width:100%;height:auto;margin-top:10px}
+.an-rows{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.an-row{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px;border-radius:14px;background:var(--bg2,#F6F2EA);position:relative}
+.an-row input{width:100%;box-sizing:border-box;min-width:0}.an-row input[data-anf=n]{grid-column:1/-1;font-weight:600}
+.an-ref{grid-column:1/-1;display:flex;align-items:center;gap:6px}.an-ref input{flex:1}
+.an-row .del{position:absolute;top:6px;right:6px}.an-row input[data-anf=n]{padding-right:34px}
+.an-fam{margin:14px 0 4px;font-size:.85rem;color:var(--soft);text-transform:uppercase;letter-spacing:.04em}
+.an-v{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:10px 4px;border:0;border-bottom:1px solid var(--line,#eee);background:none;color:inherit;font:inherit;cursor:pointer}
+.an-v small{display:block;color:var(--soft);font-size:.78rem}.an-val{text-align:right}
+.an-p{display:block;font-style:normal;font-size:.72rem;margin-top:2px;padding:2px 8px;border-radius:99px;background:#EEF7F2;color:#2f6f5f}
+.an-p.haut,.an-p.bas{background:#FCEFE6;color:#b5643a}
+html[data-theme=dark] .an-p{background:rgba(255,255,255,.08)}
+html[data-theme=dark] .an-row{background:rgba(255,255,255,.05)}
+.an-list{list-style:none;padding:0;margin:8px 0 0}.an-list li{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--line,#eee)}
+.an-list li span{flex:1;min-width:150px}.an-list li small{color:var(--soft)}
+.an-bil{padding:8px 0;border-bottom:1px solid var(--line,#eee)}.an-bil summary{cursor:pointer}.an-bil small{color:var(--soft)}.an-bil ul{padding-left:18px}
+.an-gin{gap:6px;align-items:center}.an-gin input{flex:1;min-width:0}
+.an-gly .an-gin{flex-wrap:nowrap}.an-gin select{width:auto;flex:none}.an-gin .main,.an-gin .ghost{flex:none}
+.an-row input,.an-gin input,#anDate{border:1px solid var(--line,#E6E1D8);border-radius:10px;padding:9px 10px;background:var(--card,#fff);color:inherit;font:inherit}
+html[data-theme=dark] .an-row input,html[data-theme=dark] .an-gin input{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12)}
+.an-v{border-radius:0;box-shadow:none}

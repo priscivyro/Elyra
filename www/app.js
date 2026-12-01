@@ -2,7 +2,7 @@
 {
 /* ============ CONFIGURATION ============ */
 const CHAT_URL="https://claude.ai/artifact/DQzS1B9ompRWMjSAXfYHuy";
-const APP_VERSION="2.19.0";
+const APP_VERSION="2.20.0";
 const C=window.ELYRA_CONTENT, SND=window.ElyraSons, O=window.ELYRA_OUTILS;
 for(const p of ((window.ELYRA_MUSIQUE||{}).pistes||[]))C.sounds.push(['mu_'+p[0],p[1],(p[3]==='ambient'?'Ambient':'Méditation')+' · '+p[2]+' · '+Math.max(1,Math.round(p[4]/60))+' min','r']);
 
@@ -1195,6 +1195,7 @@ function consultSections(days){const now=Date.now(),from=dstart(now)-(days-1)*DA
   const pe=I.filter(x=>x.kind==='pensee');if(pe.length)L5.push(`Pensées démêlées : ${pe.length}.`);
   const tg=TAG.mods.filter(m=>modDone(m.id)).length;if(tg)L5.push(`Programme TAG : ${tg} module(s) sur 8 terminé(s).`);
   const xs=ST.prof.expo.steps;if(xs.length){const tr=xs.reduce((a,s)=>a+s.tries.filter(t=>t.t>=from).length,0);L5.push(`Exposition progressive : ${xs.filter(s=>s.done).length}/${xs.length} marche(s) apprivoisée(s)${tr?`, ${tr} essai(s) sur la période`:''}.`)}
+  try{const an=window.ElyraAnalyses&&ST.prof.sante&&ST.prof.sante.ok?window.ElyraAnalyses.texte():[];if(an.length)out.push(['Mes analyses (valeurs recopiées de mes bilans)',an])}catch(e){}
   out.push(['Ce que je fais pour aller mieux',L5.length?L5:['Rien de noté sur cette période.']]);
   return{from,out}}
 function consultText(){const {from,out}=consultSections(conDays);const P=ST.prof;
@@ -1279,6 +1280,7 @@ function ctxText(){const P=ST.prof;const L=[];if(P.name)L.push('Prénom : '+P.na
   try{const r=window.ElyraRelacher&&window.ElyraRelacher.ctx();if(r)L.push(r)}catch(e){}
   try{const r=window.ElyraSante&&window.ElyraSante.ctx();if(r)L.push(r)}catch(e){}
   try{const r=window.ElyraNutrition&&window.ElyraNutrition.ctx();if(r)L.push(r)}catch(e){}
+  try{const r=window.ElyraAnalyses&&window.ElyraAnalyses.ctx();if(r)L.push(r)}catch(e){}
   const t=tagM(),cm=TAG.mods.find(m=>m.id===t.cur);if(cm)L.push(`Programme TAG : module « ${cm.n} » en cours, ${TAG.mods.filter(m=>modDone(m.id)).length}/8 terminés`);
   const lm=ST.items.find(x=>x.mood&&Date.now()-x.t<3*DAY);if(lm)L.push('Humeur récente : '+MOODS[lm.mood-1][1].toLowerCase()+(lm.stress!=null?', stress '+lm.stress+'/10':''));
   if(P.kit.phr.length)L.push('Ses phrases rassurantes : '+P.kit.phr.slice(0,3).join(' / '));
