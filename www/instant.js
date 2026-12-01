@@ -80,16 +80,19 @@ function prep(lines,go){const c=$('#ipOv .ip-card');let i=0;
 const M={t0:0,paused:0,acc:0,min:0,d:0,end:null,iv:null,son:false,libre:false};
 function seance(o){const P=I();const ov0=ov();M.min=o.min||0;M.libre=!!o.libre;M.d=o.d||0;M.acc=0;M.paused=0;M.t0=Date.now();M.son=!!o.son;
   ov0.className='ip-ov on immersive';
-  ov0.innerHTML=`<div class="ip-bg live" style="--ip:url(${photo(P.pays)})"></div><div class="ip-mist"></div><div class="ip-light"></div>
+  const V=window.ELYRA_VIDEOS||{keys:[]},vid=V.keys.includes(P.pays)&&document.documentElement.dataset.anim!=='off';
+  ov0.innerHTML=`<div class="ip-bg live" style="--ip:url(${photo(P.pays)})"></div>${vid?`<video class="ip-vid" src="videos/${P.pays}.mp4" autoplay muted loop playsinline preload="auto" poster="${photo(P.pays)}" aria-hidden="true"></video>`:''}<div class="ip-mist"${vid?' hidden':''}></div><div class="ip-light"></div>
    <div class="ip-hud"><span class="ip-tim" id="ipTime" ${P.timer?'':'hidden'}></span>
     <div class="ip-ctl"><button class="ip-b" id="ipPause" aria-label="Pause">❚❚</button><button class="ip-b" id="ipTog" aria-label="Afficher ou masquer le minuteur">⏱</button><button class="ip-b" id="ipStop" aria-label="Terminer">Terminer</button></div></div>`;
+  // Vraie vidéo de nature si elle est là ; sinon (ou en cas de souci) la photo animée prend le relais.
+  const vv=ov0.querySelector('.ip-vid');if(vv){vv.addEventListener('error',()=>{vv.remove();const m=ov0.querySelector('.ip-mist');if(m)m.hidden=false});const pl=vv.play&&vv.play();if(pl&&pl.catch)pl.catch(()=>{})}
   try{SND.ctx();SND.bell()}catch(e){}
   if(M.son){try{SND.only(({lac:'ruisseau',foret:'foret',mer:'vagues',prairie:'cigales',montagne:'vent',aube:'matin'})[P.pays]||'vagues')}catch(e){}}
   if(P.awake)wakeOn();
   // Les commandes s'effacent pour laisser toute la place au paysage ; un toucher les fait revenir.
   let hide;const hud=$('#ipOv .ip-hud');const wake=()=>{hud.classList.remove('off');clearTimeout(hide);hide=setTimeout(()=>hud.classList.add('off'),4000)};
   ov0.onclick=e=>{if(!e.target.closest('button'))wake()};wake();
-  $('#ipPause').onclick=()=>{if(M.paused){M.t0=Date.now();M.paused=0;$('#ipPause').textContent='❚❚';ov0.classList.remove('paused')}else{M.acc+=Date.now()-M.t0;M.paused=1;$('#ipPause').textContent='▶';ov0.classList.add('paused')}wake()};
+  $('#ipPause').onclick=()=>{const vv=ov0.querySelector('.ip-vid');if(M.paused){if(vv)vv.play().catch(()=>{});M.t0=Date.now();M.paused=0;$('#ipPause').textContent='❚❚';ov0.classList.remove('paused')}else{if(vv)vv.pause();M.acc+=Date.now()-M.t0;M.paused=1;$('#ipPause').textContent='▶';ov0.classList.add('paused')}wake()};
   $('#ipTog').onclick=()=>{setP(p=>{I().timer=!I().timer});$('#ipTime').hidden=!I().timer;wake()};
   $('#ipStop').onclick=()=>fin(true);
   clearInterval(M.iv);M.iv=setInterval(tickM,500);tickM()}
