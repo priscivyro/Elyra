@@ -1,0 +1,31 @@
+name: Essai voix (Kyutai)
+# Essai ponctuel : voix françaises natives (Kyutai Pocket TTS). Rien n'est modifié dans l'appli.
+on:
+  push:
+    paths: ['tools/voix/essai_pocket.py', '.github/workflows/essai-pocket.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  essai:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Installer (gratuit et open source)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q pocket-tts remotezip librosa soundfile --extra-index-url https://download.pytorch.org/whl/cpu
+      - name: Voix SIWIS
+        run: python tools/voix/reference_siwis.py ref.wav
+      - name: Essais
+        run: python tools/voix/essai_pocket.py ref.wav essai
+      - name: Ranger dans la branche « essai-pocket »
+        run: |
+          mkdir -p /tmp/out && cp essai/* /tmp/out/ && ls -la /tmp/out
+          git config user.name "ELYRA" && git config user.email "elyra@users.noreply.github.com"
+          git checkout --orphan essai-pocket && git rm -rfq . && cp /tmp/out/* . && git add -A
+          git commit -qm "Essai voix : Kyutai" && git push -f origin essai-pocket
