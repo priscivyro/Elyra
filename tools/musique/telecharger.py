@@ -1,6 +1,7 @@
-"""Télécharge les musiques apaisantes (Mixkit, licence gratuite Mixkit) : méditation et ambient.
+"""Télécharge les musiques apaisantes : méditation et ambient. Sources gratuites : Mixkit (licence Mixkit)
+et Kevin MacLeod / incompetech.com (licence CC BY 4.0, crédit dans Mon espace).
 Volume homogène, fondus doux, MP3 léger. Résultat : www/musique/<clé>.mp3 + www/musique/index.js."""
-import json, os, re, subprocess, sys, urllib.request
+import json, os, re, subprocess, sys, urllib.request, urllib.parse
 CH = json.load(open('tools/musique/choix.json', encoding='utf-8'))
 OUT = 'www/musique'; os.makedirs(OUT, exist_ok=True)
 UA = {'User-Agent': 'Mozilla/5.0 (ELYRA, appli personnelle)'}
@@ -13,7 +14,10 @@ ids = {}
 for p in PAGES:
     try:
         h = get(p).decode('utf-8', 'replace')
-        for slug, i in re.findall(r'/free-stock-music/([a-z0-9-]+)-(\d+)/', h): ids.setdefault(slug, i)
+        n0 = len(ids)
+        for slug, i in re.findall(r'free-stock-music/([a-z0-9-]+)-(\d+)', h): ids.setdefault(slug, i)
+        for slug, i in re.findall(r'mixkit-([a-z0-9-]+)-(\d+)\.mp3', h): ids.setdefault(slug, i)
+        print('page', p, len(h), 'octets,', len(ids) - n0, 'nouveaux', re.findall(r'https?://[^"\s]*mixkit[^"\s]*\.mp3', h)[:2])
     except Exception as e: print('… page', p, e)
 print(len(ids), 'morceaux repérés sur Mixkit')
 slugify = lambda t: re.sub(r'-+', '-', re.sub(r'[^a-z0-9]+', '-', t.lower().replace('&', 'and'))).strip('-')
@@ -37,6 +41,23 @@ for k, titre, auteur, genre in CH:
                         '-ar', '44100', '-ac', '2', '-c:a', 'libmp3lame', '-b:a', '80k', dst], check=True)
     pistes.append([k, titre, auteur, genre, round(duree(dst))])
     credits.append([f'« {titre} », {auteur} (Mixkit)', f'https://mixkit.co/free-stock-music/{s}-{i or ""}/'])
+KM = [['km_med1', 'Meditation Impromptu 01'], ['km_med2', 'Meditation Impromptu 02'], ['km_med3', 'Meditation Impromptu 03'], ['km_ether', 'Ethereal Relaxation'],
+      ['km_dreamy', 'Dreamy Flashback'], ['km_clean', 'Clean Soul'], ['km_float', 'Floating Cities'], ['km_peace', 'Peaceful Desolation'], ['km_heal', 'Healing'], ['km_hope', 'Eternal Hope']]
+for k, titre in KM:
+    if len(pistes) >= 14: break
+    dst = f'{OUT}/{k}.mp3'
+    if not (os.path.exists(dst) and os.path.getsize(dst) > 100000):
+        raw = f'/tmp/{k}.mp3'
+        try:
+            open(raw, 'wb').write(get('https://incompetech.com/music/royalty-free/mp3-royaltyfree/' + urllib.parse.quote(titre) + '.mp3'))
+            if os.path.getsize(raw) < 100000: raise ValueError('trop petit')
+            print('✓', titre, '(incompetech)')
+        except Exception as e: print('…', titre, e); continue
+        d = duree(raw)
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', raw, '-af', f'loudnorm=I=-22:TP=-2:LRA=9,afade=t=in:d=2,afade=t=out:st={max(0, d - 3):.2f}:d=3',
+                        '-ar', '44100', '-ac', '2', '-c:a', 'libmp3lame', '-b:a', '80k', dst], check=True)
+    pistes.append([k, titre, 'Kevin MacLeod', 'méditation' if 'Meditation' in titre or 'Healing' in titre else 'ambient', round(duree(dst))])
+    credits.append([f'« {titre} », Kevin MacLeod (incompetech.com), licence CC BY 4.0', 'https://incompetech.com'])
 open(f'{OUT}/index.js', 'w', encoding='utf-8').write('window.ELYRA_MUSIQUE=' + json.dumps({'pistes': pistes, 'credits': credits}, ensure_ascii=False) + ';\n')
 print(len(pistes), 'musiques prêtes')
 if not pistes: sys.exit(1)
