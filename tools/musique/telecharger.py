@@ -11,22 +11,32 @@ PAGES = ['https://mixkit.co/free-stock-music/mood/meditative/', 'https://mixkit.
 def get(u):
     with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=90) as r: return r.read()
 ids = {}
+HT = []
 for p in PAGES:
     try:
-        h = get(p).decode('utf-8', 'replace')
+        h = get(p).decode('utf-8', 'replace'); HT.append(h)
         n0 = len(ids)
         for slug, i in re.findall(r'free-stock-music/([a-z0-9-]+)-(\d+)', h): ids.setdefault(slug, i)
         for slug, i in re.findall(r'mixkit-([a-z0-9-]+)-(\d+)\.mp3', h): ids.setdefault(slug, i)
         print('page', p, len(h), 'octets,', len(ids) - n0, 'nouveaux', re.findall(r'https?://[^"\s]*mixkit[^"\s]*\.mp3', h)[:2])
     except Exception as e: print('… page', p, e)
 print(len(ids), 'morceaux repérés sur Mixkit')
+def proche(titre):
+    # Le fichier audio le plus proche du titre dans la page (les pages listent titre et lecteur côte à côte).
+    best = None
+    for h in HT:
+        for m in re.finditer('>\\s*' + re.escape(titre) + '\\s*<', h):
+            for u in re.finditer(r'https://assets\.mixkit\.co/music/(\d+)/\1\.mp3', h):
+                d = abs(u.start() - m.start())
+                if d < 4000 and (best is None or d < best[0]): best = (d, u.group(1))
+    return best and best[1]
 slugify = lambda t: re.sub(r'-+', '-', re.sub(r'[^a-z0-9]+', '-', t.lower().replace('&', 'and'))).strip('-')
 def duree(f):
     r = subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f], capture_output=True, text=True)
     return float(r.stdout.strip() or 0)
 pistes, credits = [], []
 for k, titre, auteur, genre in CH:
-    dst = f'{OUT}/{k}.mp3'; s = slugify(titre); i = ids.get(s)
+    dst = f'{OUT}/{k}.mp3'; s = slugify(titre); i = ids.get(s) or proche(titre)
     if not (os.path.exists(dst) and os.path.getsize(dst) > 100000):
         if not i: print('✗ introuvable :', titre, s); continue
         raw = f'/tmp/{k}.mp3'; ok = False
@@ -37,12 +47,12 @@ for k, titre, auteur, genre in CH:
             except Exception as e: print('…', titre, u, e)
         if not ok: continue
         d = duree(raw)
-        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', raw, '-af', f'loudnorm=I=-22:TP=-2:LRA=9,afade=t=in:d=2,afade=t=out:st={max(0, d - 3):.2f}:d=3',
-                        '-ar', '44100', '-ac', '2', '-c:a', 'libmp3lame', '-b:a', '80k', dst], check=True)
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', raw, '-t', '420', '-af', f'loudnorm=I=-22:TP=-2:LRA=9,afade=t=in:d=2,afade=t=out:st={max(0, min(d, 420) - 3):.2f}:d=3',
+                        '-ar', '44100', '-ac', '2', '-c:a', 'libmp3lame', '-b:a', '64k', dst], check=True)
     pistes.append([k, titre, auteur, genre, round(duree(dst))])
     credits.append([f'« {titre} », {auteur} (Mixkit)', f'https://mixkit.co/free-stock-music/{s}-{i or ""}/'])
 KM = [['km_med1', 'Meditation Impromptu 01'], ['km_med2', 'Meditation Impromptu 02'], ['km_med3', 'Meditation Impromptu 03'], ['km_ether', 'Ethereal Relaxation'],
-      ['km_dreamy', 'Dreamy Flashback'], ['km_clean', 'Clean Soul'], ['km_float', 'Floating Cities'], ['km_peace', 'Peaceful Desolation'], ['km_heal', 'Healing'], ['km_hope', 'Eternal Hope']]
+      ['km_dreamy', 'Dreamy Flashback'], ['km_clean', 'Clean Soul'], ['km_heal', 'Healing'], ['km_hope', 'Eternal Hope']]
 for k, titre in KM:
     if len(pistes) >= 14: break
     dst = f'{OUT}/{k}.mp3'
@@ -54,8 +64,8 @@ for k, titre in KM:
             print('✓', titre, '(incompetech)')
         except Exception as e: print('…', titre, e); continue
         d = duree(raw)
-        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', raw, '-af', f'loudnorm=I=-22:TP=-2:LRA=9,afade=t=in:d=2,afade=t=out:st={max(0, d - 3):.2f}:d=3',
-                        '-ar', '44100', '-ac', '2', '-c:a', 'libmp3lame', '-b:a', '80k', dst], check=True)
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', raw, '-t', '420', '-af', f'loudnorm=I=-22:TP=-2:LRA=9,afade=t=in:d=2,afade=t=out:st={max(0, min(d, 420) - 3):.2f}:d=3',
+                        '-ar', '44100', '-ac', '2', '-c:a', 'libmp3lame', '-b:a', '64k', dst], check=True)
     pistes.append([k, titre, 'Kevin MacLeod', 'méditation' if 'Meditation' in titre or 'Healing' in titre else 'ambient', round(duree(dst))])
     credits.append([f'« {titre} », Kevin MacLeod (incompetech.com), licence CC BY 4.0', 'https://incompetech.com'])
 open(f'{OUT}/index.js', 'w', encoding='utf-8').write('window.ELYRA_MUSIQUE=' + json.dumps({'pistes': pistes, 'credits': credits}, ensure_ascii=False) + ';\n')
