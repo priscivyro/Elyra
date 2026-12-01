@@ -940,4 +940,198 @@ C.meds.push(
  ["Reste dans ce repos. Tu n'as rien à faire de plus.",76],
  ["Quand tu seras prêt{e}, bouge doucement. Ce moment de récupération, tu peux le refaire chaque soir.",22]
 ]});
+C.meds.push(
+{k:'rc_alarme',c:'relacher',t:"Observer l'alarme sans y obéir",d:"5 minutes pour comprendre la surveillance du corps et la regarder passer.",s:[
+ ["Aujourd'hui, on regarde de près une habitude très courante quand on est anxieux : surveiller son corps.",22],
+ ["Installe-toi confortablement. Laisse ton regard se poser quelque part, ou ferme les yeux si tu préfères.",26],
+ ["Ton cerveau a un système d'alarme. Son travail est de repérer ce qui pourrait être un danger. Il est un peu trop zélé, c'est tout.",34],
+ ["Quand une sensation apparaît, un battement de cœur, une légèreté dans la tête, l'alarme se demande : est-ce grave ? Et elle te pousse à vérifier.",38],
+ ["Pendant quelques respirations, remarque simplement : y a-t-il, là, une envie de vérifier quelque chose dans ton corps ?",40],
+ ["Si oui, ne la combats pas. Dis-toi doucement : tiens, voilà l'alarme. Elle fait son travail.",36],
+ ["Tu n'es pas obligé{e} de répondre à chaque alarme. Tu peux la remarquer, la remercier, et revenir à ce que tu faisais.",38],
+ ["Pose maintenant ton attention sur un son autour de toi. N'importe lequel. Écoute-le quelques instants.",40],
+ ["Voilà : tu viens de laisser l'alarme sonner sans lui obéir. C'est exactement ce qu'on va apprendre cette semaine.",24]
+]},
+{k:'rc_sortir',c:'relacher',t:"Sortir de l'observation permanente",d:"4 minutes pour donner à ton attention une autre occupation que ton corps.",s:[
+ ["Quand on surveille son corps, l'attention reste collée à l'intérieur, comme une loupe. Aujourd'hui, on apprend à la décoller.",28],
+ ["Prends un objet à portée de main. Une tasse, un stylo, une clé. N'importe quoi.",30],
+ ["Regarde-le comme si tu le voyais pour la première fois. Sa couleur. Ses reflets. Ses petites imperfections.",42],
+ ["Touche-le. Est-il froid, tiède, lisse, rugueux ? Prends ton temps.",40],
+ ["Si ton attention repart vers une sensation du corps, c'est normal. Remarque-le, sans te le reprocher, et reviens à l'objet.",40],
+ ["Décris-le dans ta tête avec trois mots, comme si tu le présentais à quelqu'un.",36],
+ ["Tu vois : ton attention peut aller ailleurs. Elle n'a pas besoin de monter la garde en permanence.",28],
+ ["Chaque fois que tu remarques que tu surveilles ton corps aujourd'hui, choisis un objet, et pose ton attention dessus quelques secondes.",22]
+]},
+{k:'rc_dehors',c:'relacher',t:"Tourner son attention vers l'extérieur",d:"5 minutes pour ouvrir l'attention aux sons, aux couleurs et à l'espace autour de toi.",s:[
+ ["Aujourd'hui, on ouvre les fenêtres de l'attention vers le monde extérieur.",20],
+ ["Commence par les sons. Écoute le plus lointain que tu puisses entendre.",40],
+ ["Puis un son plus proche. Puis le son le plus proche de toi.",40],
+ ["Maintenant, regarde autour de toi. Trouve trois choses de la même couleur.",42],
+ ["Remarque l'espace de la pièce. La distance entre toi et le mur, la hauteur du plafond, la lumière.",40],
+ ["Ton corps est là, quelque part dans ce grand espace. Il n'est qu'une petite partie de ce que tu peux percevoir.",36],
+ ["Sens l'air sur ta peau, la température de la pièce. C'est le monde qui te touche.",36],
+ ["Quand l'attention se ressert sur une sensation, élargis-la à nouveau, comme on ouvre les bras.",34],
+ ["Ce geste d'ouverture, tu peux le faire partout : dans la rue, au travail, dans une file d'attente.",22]
+]},
+{k:'rc_accueil',c:'relacher',t:'Accueillir une sensation',d:"6 minutes pour laisser une sensation être là, sans lutter contre elle.",s:[
+ ["Aujourd'hui, on essaie quelque chose de différent : au lieu de chasser une sensation désagréable, on lui fait un peu de place.",28],
+ ["Installe-toi. Prends quelques respirations à ton rythme, sans les forcer.",34],
+ ["Repère une sensation un peu présente dans ton corps. Pas la plus forte : une sensation légère, pour commencer.",40],
+ ["Observe-la comme un scientifique curieux. Où est-elle exactement ? Quelle est sa taille ? A-t-elle une forme, une température ?",48],
+ ["Est-ce qu'elle bouge, ou est-ce qu'elle reste fixe ? Est-elle la même à chaque seconde ?",44],
+ ["Imagine que tu respires autour d'elle, comme si tu lui donnais un peu plus d'espace.",44],
+ ["Tu n'as pas besoin de l'aimer. Juste de la laisser être là, quelques instants, sans te battre.",40],
+ ["Souvent, une sensation qu'on accueille change d'elle-même : elle diminue, elle se déplace, ou elle devient moins importante.",36],
+ ["Et si elle reste, ce n'est pas un échec. Tu as appris qu'elle peut être là sans que tu sois en danger.",26]
+]},
+{k:'rc_controle',c:'relacher',t:'Quand la peur de perdre le contrôle arrive',d:"5 minutes pour regarder cette peur avec un peu de recul.",s:[
+ ["La peur de perdre le contrôle est l'une des peurs les plus fréquentes dans l'anxiété. Tu n'es pas seul{e} à la ressentir.",28],
+ ["Installe-toi, les pieds bien posés au sol. Sens leur appui.",30],
+ ["Rappelle-toi un moment où cette peur est venue. Pas le pire : un moment moyen.",36],
+ ["Qu'est-ce que ta tête te disait, à ce moment-là ? Peut-être : je vais m'évanouir, je vais devenir fou, je vais faire quelque chose de bizarre.",40],
+ ["Maintenant, ajoute devant cette phrase : je remarque que j'ai la pensée que… Et répète-la ainsi dans ta tête.",44],
+ ["Sens la différence. La pensée est là, mais tu la regardes, au lieu d'être dedans.",36],
+ ["Ce que tu ressens dans ces moments, c'est l'intensité de l'anxiété. C'est très désagréable, mais ressentir cette peur ne veut pas dire que tu perds le contrôle.",40],
+ ["Reviens à tes pieds. Ils sont toujours là. Toi aussi.",30],
+ ["La prochaine fois que cette peur arrive, essaie : je remarque que j'ai la pensée que je vais perdre le contrôle. Et laisse-la passer.",22]
+]},
+{k:'rc_differer',c:'relacher',t:'Différer une vérification',d:"4 minutes pour apprendre à repousser doucement l'envie de vérifier.",s:[
+ ["Prendre son pouls, se toucher la gorge, chercher sur internet, tester son équilibre : ces vérifications rassurent un instant, puis l'inquiétude revient.",34],
+ ["Aujourd'hui, on n'interdit rien. On apprend simplement à différer.",24],
+ ["Pense à la vérification que tu fais le plus souvent. Juste y penser.",34],
+ ["Remarque l'envie qui monte. Où est-elle dans ton corps ? Une pression, une agitation, une urgence ?",40],
+ ["Dis-toi : je vais vérifier, mais pas tout de suite. Dans cinq minutes.",30],
+ ["Pendant ce temps, respire à ton rythme, et observe ce que fait l'envie. Elle monte, elle plafonne, puis souvent elle redescend, comme une vague.",54],
+ ["Si au bout de cinq minutes tu as encore besoin de vérifier, tu peux le faire. Sans culpabilité.",30],
+ ["Chaque fois que tu diffères, ton cerveau apprend que la sensation peut rester là sans danger. Ce sont de petits pas, et ils comptent.",22]
+]},
+{k:'rc_marche',c:'relacher',t:'Marcher en confiance',d:"5 minutes de marche lente pour sentir à nouveau la solidité de tes jambes.",s:[
+ ["Aujourd'hui, on marche. Lentement, dans une pièce, un couloir ou dehors. Si tu as besoin d'un appui, garde-le à portée de main.",30],
+ ["Debout, sens le poids de ton corps descendre dans tes jambes, jusqu'aux pieds.",34],
+ ["Fais un premier pas très lent. Sens le talon se poser, puis la plante, puis les orteils.",40],
+ ["Continue à marcher ainsi. Chaque pied qui se pose est un appui solide, qui t'a porté{e} des milliers de fois.",48],
+ ["Si tes jambes te semblent molles ou cotonneuses, remarque-le, et regarde ce qu'elles font malgré tout : elles te portent.",44],
+ ["Accélère un tout petit peu, juste à ton allure normale. Laisse les bras se balancer.",44],
+ ["Remarque ce qui t'entoure pendant que tu marches. Ton corps sait marcher tout seul, sans que tu le surveilles.",44],
+ ["Arrête-toi doucement. Sens tes deux pieds bien posés. Tes jambes ont fait leur travail.",26]
+]},
+{k:'rc_ordinaire',c:'relacher',t:'Les sensations ordinaires',d:"5 minutes pour reconnaître les sensations normales d'un corps vivant.",s:[
+ ["Un corps vivant produit sans arrêt des sensations : des battements, des fourmillements, des tiraillements, des petites légèretés. La plupart sont ordinaires.",34],
+ ["Installe-toi, et passe en revue ton corps, en commençant par les mains. Qu'y sens-tu ? Peut-être de la chaleur, un léger picotement.",44],
+ ["Les pieds maintenant. Un contact, une pression, une température.",36],
+ ["Le cœur. Parfois on le sent battre, parfois non. Les deux sont normaux.",38],
+ ["La tête. Une légère sensation de flottement, de lourdeur ou de vide peut arriver quand on est fatigué ou tendu. Remarque-la simplement.",44],
+ ["Pour chaque sensation, essaie de la nommer de façon neutre : chaleur, pression, picotement, plutôt que : il y a quelque chose qui ne va pas.",44],
+ ["Une sensation n'est pas un message d'alarme. C'est souvent juste ton corps qui vit.",30],
+ ["Et si une sensation est nouvelle, dure, ou t'inquiète vraiment, la bonne réponse est d'en parler à ton médecin, pas de la surveiller seul{e}.",24]
+]},
+{k:'rc_anticip',c:'relacher',t:"Désamorcer l'anticipation",d:"5 minutes pour préparer une situation qui t'inquiète, avec un corps plus calme.",s:[
+ ["Souvent, l'angoisse commence avant la situation : on imagine déjà le malaise, et le corps se tend à l'avance.",28],
+ ["Installe-toi. Pense à une situation à venir qui t'inquiète un peu. Une situation moyenne, pas la pire.",38],
+ ["Remarque ce que ton corps fait rien qu'en y pensant. Peut-être que les épaules montent, ou que le ventre se serre.",42],
+ ["Relâche ce que tu peux : les épaules, la mâchoire, les mains. Une zone à la fois.",44],
+ ["Maintenant, imagine-toi dans cette situation, et imagine aussi que des sensations arrivent. Et que tu fais avec : tu respires, tu poses tes pieds, tu continues.",54],
+ ["Imagine la fin de la situation. Tu en sors. Peut-être pas parfaitement, mais tu en sors.",40],
+ ["L'anticipation te raconte souvent le pire. La réalité est presque toujours plus supportable que le film dans ta tête.",34],
+ ["Avant la vraie situation, tu pourras refaire ce petit exercice, en quelques respirations.",22]
+]},
+{k:'rc_repos',c:'relacher',t:'Se reposer sans se surveiller',d:"6 minutes de repos, l'attention posée sur les sons plutôt que sur le corps.",s:[
+ ["Se reposer est parfois difficile quand on est anxieux : dès qu'on s'arrête, on entend mieux son corps, et on se met à le surveiller.",30],
+ ["Aujourd'hui, on se repose autrement. Allonge-toi ou installe-toi confortablement.",30],
+ ["Plutôt que d'écouter ton corps, écoute les sons. Laisse-les venir à toi, sans les chercher.",50],
+ ["Il y en a peut-être un qui se répète, un autre qui passe. Tu n'as rien à en faire.",56],
+ ["Si ton attention retourne vers le corps, accueille-le, puis reviens aux sons, comme on revient à une musique de fond.",56],
+ ["Laisse ton corps se reposer tout seul. Il sait le faire. Il n'a pas besoin de surveillance pour respirer, pour digérer, pour se détendre.",60],
+ ["Reste dans ce repos encore un moment.",70],
+ ["Quand tu seras prêt{e}, bouge doucement les mains, les pieds, et reviens.",22]
+]},
+{k:'rc_plaisir',c:'relacher',t:'Savourer un moment',d:"4 minutes pour réapprendre à goûter les petits plaisirs avec ton corps.",s:[
+ ["L'anxiété prend beaucoup de place. Elle peut faire oublier que le corps sert aussi à ressentir du plaisir.",26],
+ ["Choisis quelque chose d'agréable à portée de main : une boisson chaude, un fruit, une crème pour les mains, un tissu doux.",34],
+ ["Prends le temps de le regarder, de le sentir. Remarque son parfum, sa couleur.",40],
+ ["Goûte-le, touche-le, très lentement. Où, dans ton corps, sens-tu que c'est agréable ?",46],
+ ["Laisse ce plaisir durer quelques secondes de plus que d'habitude.",36],
+ ["Remarque que ton corps peut aussi t'envoyer de bonnes nouvelles. Pas seulement des alarmes.",30],
+ ["Aujourd'hui, essaie de savourer trois petits moments de cette façon : un repas, une douche, un rayon de soleil.",22]
+]},
+{k:'rc_rituel',c:'relacher',t:'Mon rituel du corps',d:"5 minutes qui rassemblent ce que tu as appris : relâcher, respirer, s'ancrer, s'ouvrir.",s:[
+ ["Voici un petit rituel qui rassemble ce que tu as appris. Tu pourras le garder tel quel, ou l'adapter.",24],
+ ["Un : remarquer. Où suis-je tendu{e}, là, maintenant ? Pas besoin de changer, juste remarquer.",36],
+ ["Deux : relâcher. La mâchoire, les épaules, les mains. Laisse le poids s'appuyer.",42],
+ ["Trois : respirer à ton rythme. Une expiration un peu plus longue que l'inspiration, si c'est confortable.",42],
+ ["Quatre : s'ancrer. Sens tes pieds, ou ce qui te porte.",34],
+ ["Cinq : s'ouvrir. Un son, une couleur, quelque chose autour de toi.",36],
+ ["Et pour finir : une phrase gentille pour toi. Par exemple : mon corps fait de son mieux, et moi aussi.",34],
+ ["Ce rituel prend une minute quand tu le connais. Tu peux le faire le matin, avant une situation difficile, ou le soir.",22]
+]});
+C.meds.push(
+{k:'act_pensee',c:'pensees',t:"Je remarque que j'ai la pensée…",d:"5 minutes pour prendre du recul sur une pensée qui accroche (défusion, ACT).",s:[
+ ["Certaines pensées collent à nous comme de la glu. Aujourd'hui, on apprend à les décoller un peu, sans se battre avec elles.",26],
+ ["Pense à une phrase qui revient souvent dans ta tête quand tu es anxieux{e}. Par exemple : je n'y arriverai pas, ou : il va m'arriver quelque chose.",40],
+ ["Répète-la dans ta tête, telle quelle, pendant quelques secondes. Remarque l'effet qu'elle te fait.",36],
+ ["Maintenant, ajoute devant : j'ai la pensée que… Et répète-la ainsi.",34],
+ ["Puis ajoute encore : je remarque que j'ai la pensée que… Et répète-la une dernière fois.",36],
+ ["Sens-tu une petite distance ? La pensée est toujours là, mais tu n'es plus tout à fait dedans. Tu la regardes.",36],
+ ["Tu peux aussi la remercier, comme on remercie un ami trop prudent : merci, mon esprit, je sais que tu veux me protéger.",34],
+ ["Une pensée n'est pas un fait. C'est un événement mental, qui vient et qui repart. Tu n'as pas besoin de lui obéir ni de la chasser.",22]
+]},
+{k:'act_place',c:'pensees',t:"Faire de la place à l'inconfort",d:"6 minutes pour respirer autour d'une émotion difficile au lieu de lutter (ACT).",s:[
+ ["Quand une émotion difficile arrive, notre premier réflexe est de la repousser. Aujourd'hui, on essaie de lui faire de la place.",26],
+ ["Installe-toi. Repère où l'émotion se loge dans ton corps : la gorge, la poitrine, le ventre.",40],
+ ["Observe-la avec curiosité. Ses contours, son poids, son mouvement.",40],
+ ["Imagine que ta respiration arrive tout autour d'elle, et crée de l'espace, comme si l'intérieur de toi s'agrandissait.",44],
+ ["Tu n'as pas besoin de l'aimer, ni de vouloir qu'elle reste. Juste de la laisser être là, pour l'instant.",40],
+ ["Si tu veux, pose une main sur l'endroit où tu la sens, avec douceur, comme on pose la main sur l'épaule d'un ami.",40],
+ ["Remarque que tu es plus grand{e} que cette émotion. Elle est en toi, mais elle n'est pas tout toi.",36],
+ ["Faire de la place à l'inconfort, c'est souvent ce qui lui permet de passer plus vite.",22]
+]},
+{k:'act_ciel',c:'pensees',t:'Le ciel et la météo',d:"6 minutes pour découvrir la partie de toi qui observe, toujours calme (ACT).",s:[
+ ["Imagine un grand ciel. Les pensées, les émotions, les sensations sont comme la météo : des nuages, de la pluie, parfois un orage.",30],
+ ["Installe-toi et laisse venir ce qui est là aujourd'hui. Une pensée, une émotion, une sensation.",40],
+ ["Remarque-les comme des nuages qui passent. Certains sont légers, d'autres sombres.",44],
+ ["Maintenant, remarque qui observe ces nuages. Il y a une partie de toi qui voit, qui remarque, sans être emportée.",44],
+ ["Cette partie de toi, c'est le ciel. Le ciel n'est jamais abîmé par la météo. Même au-dessus de l'orage, il reste bleu.",44],
+ ["Quand une tempête intérieure arrive, tu peux te rappeler : je suis le ciel, pas la météo.",36],
+ ["Reste encore un moment à observer, depuis cet endroit calme.",40],
+ ["Tu peux revenir à ce ciel chaque fois que tu en as besoin.",20]
+]},
+{k:'act_valeurs',c:'pensees',t:'Ce qui compte pour moi',d:"6 minutes pour retrouver ce qui est important pour toi, au-delà de l'anxiété (ACT).",s:[
+ ["L'anxiété prend souvent toute la place, au point de faire oublier ce qui compte vraiment. Aujourd'hui, on va le retrouver.",26],
+ ["Imagine que tu as quatre-vingts ans, et que tu repenses à ta vie. Qu'aimerais-tu qu'elle ait représenté ?",48],
+ ["Pense à tes proches. Quel genre de mère, d'amie, de collègue as-tu envie d'être ? Pas parfaite : simplement fidèle à ce qui compte.",48],
+ ["Pense à toi. Qu'aimerais-tu apprendre, découvrir, savourer ?",44],
+ ["Choisis un ou deux mots qui résument ces valeurs. Par exemple : la tendresse, la curiosité, le courage, la joie.",40],
+ ["Ces valeurs sont comme une boussole. Elles ne disent pas où tu dois arriver, mais dans quelle direction marcher, même avec l'anxiété dans le sac.",36],
+ ["Tu peux noter ces mots dans ton journal ou dans ton kit de secours.",22]
+]},
+{k:'act_pas',c:'pensees',t:'Un petit pas vers ce qui compte',d:"5 minutes pour choisir une action, même petite, guidée par tes valeurs (ACT).",s:[
+ ["Aujourd'hui, on transforme une valeur en un tout petit pas concret.",20],
+ ["Rappelle-toi une chose qui compte pour toi. Par exemple : être proche des gens que j'aime, ou prendre soin de moi.",40],
+ ["Quelle petite action, faisable aujourd'hui ou demain, irait dans cette direction ? Un message, une promenade, un appel, dix minutes pour toi.",48],
+ ["Choisis-la vraiment petite. Si l'anxiété dit : c'est trop, rends-la encore plus petite.",36],
+ ["Imagine-toi en train de la faire. L'anxiété viendra peut-être avec toi. Ce n'est pas grave : elle peut être passagère du bus, tant que c'est toi qui conduis.",44],
+ ["Décide du moment. Quand vas-tu le faire ?",34],
+ ["Chaque petit pas compte, même imparfait. C'est comme ça qu'on reprend de la place dans sa vie.",20]
+]});
+C.meds.push(
+{k:'flotte',c:'corps',t:'Quand le sol semble bouger',d:"5 minutes pour les sensations de flottement ou de tête légère, en s'appuyant sur le sol.",s:[
+ ["Une sensation de flottement, comme sur un bateau, ou de tête légère, est très désagréable. Si elle est nouvelle ou forte, parles-en à ton médecin. Si elle t'est familière, cet exercice peut aider.",34],
+ ["Assieds-toi, le dos appuyé, les deux pieds bien à plat sur le sol.",30],
+ ["Appuie doucement tes pieds dans le sol, comme pour sentir qu'il te porte. Relâche. Recommence deux ou trois fois.",40],
+ ["Pose tes mains sur tes cuisses. Sens leur poids, leur chaleur.",30],
+ ["Pose ton regard sur un point fixe, devant toi, à hauteur des yeux. Une poignée de porte, un coin de cadre. Garde-le quelques instants.",40],
+ ["Le flottement peut rester un moment. Laisse-le être là, pendant que ton corps sent ses appuis : les pieds, le dos, les mains.",44],
+ ["Respire tranquillement, sans forcer. Ton corps est posé, bien tenu par la chaise et le sol.",40],
+ ["Quand tu te sens prêt{e}, lève-toi lentement, en gardant les yeux sur un point fixe quelques secondes.",20]
+]},
+{k:'jambes',c:'corps',t:'Retrouver la solidité des jambes',d:"5 minutes pour les sensations de jambes molles ou cotonneuses.",s:[
+ ["Quand on est anxieux, les jambes peuvent sembler molles, faibles ou cotonneuses. Si une vraie faiblesse est nouvelle ou s'aggrave, il faut en parler à un médecin. Si cette sensation t'est familière, on va aider tes jambes à se sentir à nouveau solides.",36],
+ ["Assis{e}, pose tes deux pieds bien à plat. Appuie tes talons dans le sol, puis relâche.",36],
+ ["Appuie maintenant la pointe des pieds. Puis relâche. Sens les muscles des mollets travailler.",36],
+ ["Tends doucement une jambe devant toi, quelques secondes, puis repose-la. Puis l'autre.",40],
+ ["Si tu le peux, lève-toi en t'aidant d'un appui. Sens ton poids descendre dans tes jambes.",36],
+ ["Transfère doucement ton poids d'une jambe à l'autre, comme un balancier, lentement.",40],
+ ["Remarque : malgré la sensation, tes jambes te portent. Elles font leur travail.",30],
+ ["Tu peux refaire ces petits gestes chaque fois que la sensation revient. Ils redonnent au corps une information claire : je suis solide.",20]
+]});
 })();

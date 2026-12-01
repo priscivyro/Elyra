@@ -2,7 +2,7 @@
 {
 /* ============ CONFIGURATION ============ */
 const CHAT_URL="https://claude.ai/artifact/DQzS1B9ompRWMjSAXfYHuy";
-const APP_VERSION="2.21.0";
+const APP_VERSION="2.22.0";
 const C=window.ELYRA_CONTENT, SND=window.ElyraSons, O=window.ELYRA_OUTILS;
 for(const p of ((window.ELYRA_MUSIQUE||{}).pistes||[]))C.sounds.push(['mu_'+p[0],p[1],(p[3]==='ambient'?'Ambient':'Méditation')+' · '+p[2]+' · '+Math.max(1,Math.round(p[4]/60))+' min','r']);
 
@@ -638,7 +638,7 @@ function summary(c,p,label){if(!c.days)return `<p class="sub">Rien de noté ${la
   if(c.st!=null&&p.st!=null){const d=c.st-p.st;o.push(Math.abs(d)<.5?`Ton stress déclaré est stable (${c.st.toFixed(1)}/10).`:d<0?`Ton stress déclaré a baissé : ${c.st.toFixed(1)}/10 contre ${p.st.toFixed(1)} avant.`:G(`Ton stress déclaré est un peu plus haut (${c.st.toFixed(1)}/10). Une période plus chargée, peut-être : sois {doux|douce} avec toi.`))}
   else if(c.st!=null)o.push(`Stress déclaré moyen : ${c.st.toFixed(1)}/10.`);
   if(c.wins)o.push(`${c.wins} petite(s) victoire(s) notée(s). Bravo.`);return o.map(x=>`<p>${esc(x)}</p>`).join('')}
-function renderProgres(){renderBilan($('#bilan'));const now=Date.now();const I30=ST.items.filter(x=>now-x.t<30*DAY);
+function renderProgres(){renderBilan($('#bilan'));try{window.ElyraBilans&&window.ElyraBilans.render()}catch(e){}const now=Date.now();const I30=ST.items.filter(x=>now-x.t<30*DAY);
   $('#p30ex').textContent=I30.filter(x=>isPrat(x)&&x.min>0).length;$('#p30min').textContent=I30.filter(isPrat).reduce((a,x)=>a+(+x.min||0),0);
   $('#p30days').textContent=new Set(I30.map(x=>dkey(x.t))).size;bars($('#chMood'),30,'mood');bars($('#chStress'),30,'stress');
   const t0=dstart(now)+DAY;$('#week').innerHTML=summary(period(t0-7*DAY,t0),period(t0-14*DAY,t0-7*DAY),'ces 7 derniers jours');

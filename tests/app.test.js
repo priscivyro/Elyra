@@ -43,8 +43,8 @@ w.addEventListener('load',async()=>{try{
   go('#relacher');await wait(80);ok($('#v-relacher').classList.contains('on')&&d.querySelectorAll('#relBox [data-relq]').length===18,'Relâcher le corps : évaluation de départ');
   click('#relBox [data-rel="evalok"]');ok(/reste 6 questions/.test($('#relEvMsg').textContent),'évaluation : questions manquantes signalées');
   click('#relBox [data-relz="machoire"]');click('#relBox [data-relz="nuque"]');d.querySelectorAll('#relBox [data-relq][data-v="parfois"]').forEach(b=>click(b));click('#relBox [data-rel="evalok"]');await wait(30);
-  ok(d.querySelectorAll('#relBox .rel-day').length>=30&&d.querySelectorAll('#relBox .rel-day.soon').length===16,'programme de 30 jours affiché');
-  click('#relBox [data-rel="jour"][data-d="3"]');await wait(30);ok(/mâchoire se tend souvent/.test($('#relBox').textContent)&&!!$('#relBox [data-ex="med:rc_machoire"]')&&!!$('#relBox [data-ex="med:ancragepieds"]'),'jour 3 personnalisé (zone, exercice, proposition en plus)');
+  ok(d.querySelectorAll('#relBox .rel-day').length>=30&&d.querySelectorAll('#relBox .rel-day.soon').length===0&&/Bilan final/.test($('#relBox').textContent),'programme de 30 jours affiché, semaines 3 et 4 comprises');
+  click('#relBox [data-rel="jour"][data-d="3"]');await wait(30);ok(/mâchoire se tend souvent/.test($('#relBox').textContent)&&!!$('#relBox [data-ex="med:rc_machoire"]')&&!!$('#relBox [data-ex="med:jambes"],#relBox [data-ex="med:flotte"],#relBox [data-ex="med:ancragepieds"]'),'jour 3 personnalisé (zone, exercice, proposition en plus)');
   click('#relBox [data-ex="med:rc_machoire"]');await wait(80);ok($('#player').classList.contains('on')&&/mâchoire/i.test($('#plT').textContent),'exercice guidé lancé dans le lecteur');click('#plClose');
   click('#relF [data-relf="mal"]');click('#relBox [data-rel="envoi"]');await wait(80);
   ok(/On ne force jamais/.test($('#relRep').textContent)&&!$('#relInv').hidden,'réponse adaptée au ressenti et invitation du jour');
@@ -92,6 +92,14 @@ w.addEventListener('load',async()=>{try{
    $('#anGv').value='5,4';$('#anGu').value='mmol/L';click('#santeBox [data-an="gly"]');await wait(15);$('#anGv').value='110';$('#anGu').value='mg/dL';d.querySelector('#anGu').dispatchEvent(new w.Event('change',{bubbles:true}));await wait(10);
    $('#anGv').value='110';click('#santeBox [data-an="gly"]');await wait(15);ok(S.gly.length===2&&S.gly[0].u==='mmol/L'&&/moyenne sur 7 jours/.test($('#santeBox .an-gly').textContent),'glycémie : mesures notées, deux unités, moyenne');
    ok(w.ElyraAnalyses.texte().some(x=>/TSH : 3,8/.test(x)&&/avant : 4,9/.test(x)),'analyses : résumé pour le médecin avec l’évolution');}
+  // Mon bilan complet : chiffres de la période, liens possibles (association, jamais une cause)
+  {const St=w.ElyraApp.st(),D=864e5,k=t=>{const x=new Date(t);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+   for(let i=1;i<=12;i++){const t=Date.now()-i*D,court=i%2===0;St.items.unshift({id:'tb'+i,t,kind:'sommeil',night:k(t),bed:court?'01:30':'23:00',wake:court?'06:30':'07:00',q:court?2:4},{id:'th'+i,t:t+3600e3,kind:'humeur',mood:court?2:4,stress:court?8:4});
+     St.prof.sante.jour[k(t)]=Object.assign(St.prof.sante.jour[k(t)]||{},{en:court?3:7})}
+   go('#progres');await wait(60);w.ElyraBilans.render();const bx=$('#bilanPlus').textContent;
+   ok(d.querySelectorAll('#bilanPlus .bp-k').length>=4&&/moins de 6 h/.test(bx)&&/pas forcément une cause/.test(bx)&&/Énergie/.test(bx),'bilan complet : chiffres, liens sommeil-stress et sommeil-énergie, prudence');
+   click('#bilanPlus [data-bp="30"]');await wait(20);ok(/Comparé au mois précédent/.test($('#bilanPlus').textContent),'bilan complet : vue du mois');
+   St.items=St.items.filter(x=>!/^t[bh]\d/.test(x.id));}
   // Recettes & menus : filtre allergies, fiche, portions, menu de 7 jours, remplacement, liste de courses
   w.ElyraSante.render('hub');click('#santeBox [data-sa="rec"]');await wait(20);
   ok(d.querySelectorAll('#santeBox .rc-c').length>0&&/masquée/.test($('#santeBox').textContent)&&![...d.querySelectorAll('#santeBox .rc-c b')].some(b=>/Pâtes|Tartines|Wrap/.test(b.textContent)),'recettes : liste filtrée selon les allergies (gluten)');
@@ -106,7 +114,7 @@ w.addEventListener('load',async()=>{try{
   click('#santeBox [data-rc="courses"]');await wait(10);ok(d.querySelectorAll('#santeBox .rc-ck').length>5,'liste de courses regroupée');
   click(d.querySelector('#santeBox [data-rcck]'));await wait(10);ok(Object.values(w.ElyraApp.st().prof.sante.rec.courses.coche).some(Boolean),'liste de courses : cases cochées enregistrées');
   // Programmes bien-être
-  w.ElyraSante.render('hub');click('#santeBox [data-sa="prog"]');await wait(20);ok(d.querySelectorAll('#santeBox [data-pgk]').length===9,'programmes : 9 programmes');
+  w.ElyraSante.render('hub');click('#santeBox [data-sa="prog"]');await wait(20);ok(d.querySelectorAll('#santeBox [data-pgk]').length===11,'programmes : 11 programmes (dont 14 et 30 jours)');
   click('#santeBox [data-pgk="dormir"]');await wait(10);ok(d.querySelectorAll('#santeBox .pg-j').length===7&&!!$('#santeBox [data-pgex="med:scandodo"]'),'programme : 7 jours avec exercices');
   click('#santeBox [data-pgr="1"][data-v="bien"]');await wait(10);ok(w.ElyraApp.st().prof.sante.prog.dormir.done[1].r==='bien'&&/1 jour sur 7/.test($('#santeBox').textContent),'programme : progression enregistrée');
   $('#pgBilan').value='La tisane m’aide';click('#santeBox [data-pg="bilan"]');await wait(10);ok(/tisane/.test(w.ElyraApp.st().prof.sante.prog.dormir.bilan),'programme : bilan');
@@ -131,13 +139,13 @@ w.addEventListener('load',async()=>{try{
   // Calme
   go('calme');click($('#presets [data-k="vague"]'));click('#brBtn');ok($('#brBtn').textContent==='Arrêter','respiration démarre');click('#brBtn');
   click('#brFav');ok(/Vague/.test($('#favBox').textContent),'favori affiché');
-  click($('#calTabs [data-t="mediter"]'));ok(d.querySelectorAll('#meds .item').length===88,'88 séances');
+  click($('#calTabs [data-t="mediter"]'));ok(d.querySelectorAll('#meds .item').length===107,'107 séances');
   ok(d.querySelectorAll('#medSits .sitc .cov.art').length===14,'situations illustrées');ok(!!$('#meds .cov.art'),'couvertures illustrées');
   click($('#medCats [data-cat="eft"]'));ok(!$('#eftBox').hidden&&d.querySelectorAll('#meds .item').length===6,'catégorie EFT');click($('#eftChips [data-pt="CO"]'));ok(/Coin de l/.test($('#eftView').textContent)&&!!$('#eftView .ep.on[data-pt="CO"]'),'point EFT affiché');
   click($('#meds [data-ex="med:eftstress"]'));await wait(400);ok(!$('#plEft').hidden&&!!$('#plEft .ep.on[data-pt="MK"]'),'ronde EFT : point dans le lecteur');click('#plNext');click('#plNext');click('#plNext');click('#plNext');click('#plNext');click('#plNext');click('#plNext');click('#plNext');await wait(350);ok(!!$('#plEft .ep.on[data-pt="ST"]'),'ronde EFT : point suivant');click('#plClose');
   click($('#medCats [data-cat="tout"]'));
   click($('#medSits [data-sit="avant"]'));ok(d.querySelectorAll('#meds .item').length===5&&/examen/.test($('#meds').textContent),'séances par situation');
-  click($('#medSits [data-sit="avant"]'));ok(d.querySelectorAll('#meds .item').length===88,'situation désélectionnée');
+  click($('#medSits [data-sit="avant"]'));ok(d.querySelectorAll('#meds .item').length===107,'situation désélectionnée');
   click($('#lbMin [data-m="5"]'));click('#lbGo');ok(/En cours/.test($('#libre').textContent),'méditation libre démarre');click('#lbStop');ok(!!$('#lbGo'),'méditation libre arrêtée');
   click($('#medCats [data-cat="sommeil"]'));ok(d.querySelectorAll('#meds .item').length===5,'filtre sommeil');
   click($('#meds [data-ex="med:scandodo"]'));ok($('#player').classList.contains('on'),'lecteur ouvert');

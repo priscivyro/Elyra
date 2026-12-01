@@ -823,3 +823,9 @@ html[data-theme=dark] .an-row input,html[data-theme=dark] .an-gin input{backgrou
 .an-v{border-radius:0;box-shadow:none}
 .an-e{margin:6px 0;padding:9px 12px;border-radius:12px;background:#EEF7F2;font-size:.92rem}.an-e.att{background:#FCEFE6}.an-e.ok{background:#F4F1FA}
 html[data-theme=dark] .an-e{background:rgba(255,255,255,.06)}
+/* Mon bilan complet */
+.bp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.bp-k{padding:10px 12px;border-radius:14px;background:var(--bg2,#F6F2EA)}.bp-k small{display:block;color:var(--soft);font-size:.78rem}.bp-k b{font-size:1.3rem}.bp-k b span{font-size:.8rem;font-weight:400;color:var(--soft)}
+.bp-t{display:block;font-style:normal;font-size:.74rem;color:var(--soft);margin-top:2px}.bp-t.up{color:#2f6f5f}.bp-t.down{color:#b5643a}
+html[data-theme=dark] .bp-k{background:rgba(255,255,255,.06)}
+.bp-row{display:flex;align-items:center;gap:10px;margin-top:8px}.bp-row small{width:64px;flex:none;color:var(--soft)}.bp-sp{flex:1;height:44px}

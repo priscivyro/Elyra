@@ -1,4 +1,4 @@
-/* ELYRA — Santé & Équilibre : Mes programmes bien-être (7 jours chacun), qui s'appuient sur les exercices existants.
+/* ELYRA — Santé & Équilibre : Mes programmes bien-être (7, 14 ou 30 jours), qui s'appuient sur les exercices existants.
    Chaque jour : une action simple, un exercice de l'appli, une case « fait », un mot sur le ressenti. Bilan à la fin.
    Données : ST.prof.sante.prog = {k:{done:{jour:{t,r}}, bilan}} */
 (function(){
@@ -75,21 +75,67 @@ const P=[
   ['Ton kit',"Complète ton kit de secours personnel (Moi › Kit).",''],
   ['Les personnes ressources',"Ajoute une ou deux personnes de confiance à ton kit.",''],
   ['La respiration douce',"Essaie l'expiration prolongée, sans forcer.",'med:expiration'],
-  ['Bilan',"Quel appui veux-tu garder pour les jours difficiles ?",'']]]];
+  ['Bilan',"Quel appui veux-tu garder pour les jours difficiles ?",'']]],
+ ['act14','Vivre avec l\'anxiété autrement (14 jours)',"Deux semaines inspirées de la thérapie d'acceptation et d'engagement (ACT) : moins lutter contre l'anxiété, et reprendre de la place pour ce qui compte.","Apprendre à prendre du recul sur les pensées, à faire de la place aux émotions, et à agir selon tes valeurs.",[
+  ['La lutte',"Remarque aujourd'hui tout ce que tu fais pour éviter ou chasser l'anxiété. Juste remarquer.",'med:stop'],
+  ['Les pensées collantes',"Essaie : « je remarque que j'ai la pensée que… ».",'med:act_pensee'],
+  ['La rivière',"Regarde tes pensées passer comme des feuilles sur l'eau.",'med:riviere'],
+  ['Faire de la place',"Respire autour d'une émotion difficile au lieu de la repousser.",'med:act_place'],
+  ['Le ciel et la météo',"Découvre la partie de toi qui observe, toujours calme.",'med:act_ciel'],
+  ['Accueillir une sensation',"Observe une sensation du corps comme un scientifique curieux.",'med:rc_accueil'],
+  ['Bilan de la semaine',"Qu'est-ce qui change quand tu luttes un peu moins ?",''],
+  ['Ce qui compte',"Retrouve tes valeurs, au-delà de l'anxiété.",'med:act_valeurs'],
+  ['Un petit pas',"Choisis une petite action guidée par une valeur, et fais-la.",'med:act_pas'],
+  ['Le moment présent',"Reviens trois fois aujourd'hui à tes cinq sens.",'med:ancrage54321'],
+  ['La bienveillance',"Parle-toi comme tu parlerais à une amie qui a peur.",'med:douceur'],
+  ['Encore un pas',"Choisis une action un peu plus grande vers ce qui compte, avec l'anxiété dans le sac si elle est là.",'med:act_pas'],
+  ['Ta boussole',"Note dans ton journal tes valeurs et un pas pour la semaine prochaine.",''],
+  ['Bilan',"Qu'est-ce que tu gardes de ces deux semaines ?",'']]],
+ ['serenite30','30 jours pour apprivoiser l\'anxiété',"Un mois, un petit pas par jour : apaiser le corps, prendre du recul sur les pensées, retrouver confiance et élan.","Construire, jour après jour, une boîte à outils solide contre l'anxiété, à ton rythme.",[
+  ['Faire le point',"Note ton niveau de stress aujourd'hui, sans le juger.",'med:minute'],
+  ['Respirer doucement',"Essaie l'expiration prolongée, sans forcer.",'med:expiration'],
+  ['Les appuis',"Fais l'ancrage par les pieds.",'med:ancragepieds'],
+  ['Relâcher',"Repère et relâche tes tensions.",'med:rc_lacher'],
+  ['Les cinq sens',"Essaie l'ancrage 5-4-3-2-1.",'med:ancrage54321'],
+  ['La pause STOP',"Fais une pause STOP au milieu de ta journée.",'med:stop'],
+  ['Bilan de la semaine 1',"Quel outil t'a le plus aidé{e} ?",''],
+  ['L\'alarme',"Comprends ton alarme intérieure.",'med:rc_alarme'],
+  ['Les pensées collantes',"Prends du recul sur une pensée qui revient.",'med:act_pensee'],
+  ['La rivière',"Laisse passer tes pensées.",'med:riviere'],
+  ['Faire de la place',"Respire autour d'une émotion difficile.",'med:act_place'],
+  ['La peur de perdre le contrôle',"Regarde cette peur avec un peu de recul.",'med:rc_controle'],
+  ['Différer',"Repousse une vérification de cinq minutes.",'med:rc_differer'],
+  ['Bilan de la semaine 2',"Qu'est-ce qui a changé dans ta façon de vivre l'anxiété ?",''],
+  ['Le flottement',"Si tu connais la sensation de flottement, entraîne-toi à t'appuyer sur le sol.",'med:flotte'],
+  ['Des jambes solides',"Fais les petits gestes pour des jambes solides.",'med:jambes'],
+  ['Marcher en confiance',"Marche lentement en sentant tes appuis.",'med:rc_marche'],
+  ['Les sensations ordinaires',"Nomme tes sensations de façon neutre.",'med:rc_ordinaire'],
+  ['L\'anticipation',"Prépare une situation qui t'inquiète, avec un corps plus calme.",'med:rc_anticip'],
+  ['Le ciel et la météo',"Retrouve la partie de toi qui observe.",'med:act_ciel'],
+  ['Bilan de la semaine 3',"De quoi es-tu fier{e} cette semaine ?",''],
+  ['Ce qui compte',"Retrouve tes valeurs.",'med:act_valeurs'],
+  ['Un petit pas',"Fais une petite action vers ce qui compte.",'med:act_pas'],
+  ['Savourer',"Savoure trois petits moments aujourd'hui.",'med:rc_plaisir'],
+  ['Le repos',"Repose-toi sans surveiller ton corps.",'med:rc_repos'],
+  ['Ta sécurité intérieure',"Écoute « Ma sécurité intérieure ».",'med:longsecu'],
+  ['Ton kit',"Complète ton kit de secours avec tes meilleurs outils.",''],
+  ['Ton rituel',"Fais ton rituel du corps.",'med:rc_rituel'],
+  ['Être douce avec soi',"Offre-toi un moment de bienveillance.",'med:douceur'],
+  ['Bilan',"Qu'est-ce que tu retiens de ce mois ? Qu'est-ce que tu veux garder ?",'']]]];
 const RS=[['bien','Ça m\'a fait du bien'],['pareil','Neutre'],['dur','C\'était difficile']];
 const S=()=>{const s=A.st().prof.sante;if(!s.prog)s.prog={};return s};
 let ui={k:null};
 function exLink(x){if(!x)return '';if(x.startsWith('rec:'))return `<button class="ghost mt" data-pgrec="${x.slice(4)}">Voir la recette</button>`;if(x==='snd')return `<a class="btn ghost mt" href="#calme">Ouvrir les sons et musiques</a>`;if(x==='col4')return `<button class="ghost mt" data-pgrec="col4">Voir l'idée gourmande</button>`;return `<button class="ghost mt" data-pgex="${x}">Faire l'exercice</button>`}
 function render(){const box=$('#santeBox');if(!box)return;const s=S();
-  if(!ui.k){box.innerHTML=`<button class="ghost" data-pg="hub">← Santé & Équilibre</button><div class="card mt nu-top"><h2>Mes programmes</h2><p class="sub">7 jours chacun, à ton rythme. Tu peux en suivre plusieurs, faire une pause et reprendre.</p></div>
+  if(!ui.k){box.innerHTML=`<button class="ghost" data-pg="hub">← Santé & Équilibre</button><div class="card mt nu-top"><h2>Mes programmes</h2><p class="sub">De 7 à 30 jours, à ton rythme. Tu peux en suivre plusieurs, faire une pause et reprendre.</p></div>
     <div class="rc-list">${P.map(p=>{const n=Object.keys((s.prog[p[0]]||{}).done||{}).length;return `<button class="rc-c" data-pgk="${p[0]}"><span class="rc-cov rc-${['dej','din','pdj','col'][P.indexOf(p)%4]}" aria-hidden="true"></span><span><b>${esc(p[1])}</b><small>${n?n+' jour'+(n>1?'s':'')+' sur 7':'7 jours'} · ${esc(G(p[2])).slice(0,70)}…</small></span></button>`}).join('')}</div>
     <p class="note">Le programme « Relâcher le corps anxieux » (30 jours) reste dans Moi, et les programmes anxiété dans « Apprivoiser l'anxiété ».</p>`;return}
   const p=P.find(x=>x[0]===ui.k),st=s.prog[p[0]]||{done:{}},nd=Object.keys(st.done).length;
   box.innerHTML=`<button class="ghost" data-pg="liste">← Mes programmes</button>
    <div class="card mt nu-top"><h2>${esc(p[1])}</h2><p>${esc(G(p[2]))}</p><p class="mt"><b>Objectif :</b> ${esc(G(p[3]))}</p>
-    <div class="pg-bar mt" aria-label="${nd} jours sur 7"><i style="width:${Math.round(nd/7*100)}%"></i></div><p class="sub">${nd} jour${nd>1?'s':''} sur 7</p></div>
+    <div class="pg-bar mt" aria-label="${nd} jours sur ${p[4].length}"><i style="width:${Math.round(nd/p[4].length*100)}%"></i></div><p class="sub">${nd} jour${nd>1?'s':''} sur ${p[4].length}</p></div>
    ${p[4].map(([t,a,x],i)=>{const d=st.done[i+1];return `<div class="card pg-j${d?' fait':''}"><span class="tag lav">Jour ${i+1}</span><h3 class="mt">${esc(G(t))}</h3><p>${esc(G(a))}</p>${exLink(x)}
-     ${i<6?`<div class="row chips mt">${RS.map(([k,n])=>`<button data-pgr="${i+1}" data-v="${k}" aria-pressed="${d&&d.r===k}">${n}</button>`).join('')}</div>`
+     ${i<p[4].length-1?`<div class="row chips mt">${RS.map(([k,n])=>`<button data-pgr="${i+1}" data-v="${k}" aria-pressed="${d&&d.r===k}">${n}</button>`).join('')}</div>`
       :`<textarea class="mt" id="pgBilan" maxlength="800" placeholder="Ton bilan, en quelques mots…">${esc(st.bilan||'')}</textarea><button class="main mt" data-pg="bilan">Enregistrer mon bilan</button>`}
      ${d?'<p class="sub mt">✓ Fait</p>':''}</div>`}).join('')}`}
 document.addEventListener('click',e=>{const b=e.target.closest('#santeBox [data-pg],#santeBox [data-pgk],#santeBox [data-pgr],#santeBox [data-pgex],#santeBox [data-pgrec]');if(!b)return;const d=b.dataset;
@@ -98,6 +144,6 @@ document.addEventListener('click',e=>{const b=e.target.closest('#santeBox [data-
   if(d.pgrec){window.ElyraSante&&window.ElyraSante.render('rec');const r=window.ElyraRecettes;r&&r.open(d.pgrec);return}
   if(d.pgr){setP(()=>{const s=S(),k=ui.k;s.prog[k]=s.prog[k]||{done:{}};s.prog[k].done[d.pgr]={t:Date.now(),r:d.v}});A.addItem({kind:'pratique',ex:'sprog:'+ui.k,label:'Programme : '+P.find(x=>x[0]===ui.k)[1],min:5});render();return}
   const a=d.pg;if(a==='hub'){ui.k=null;window.ElyraSante&&window.ElyraSante.render('hub')}else if(a==='liste'){ui.k=null;render()}
-  else if(a==='bilan'){const t=$('#pgBilan').value.trim();setP(()=>{const s=S(),k=ui.k;s.prog[k]=s.prog[k]||{done:{}};s.prog[k].bilan=t.slice(0,800);s.prog[k].done[7]={t:Date.now(),r:'bilan'}});render()}});
+  else if(a==='bilan'){const t=$('#pgBilan').value.trim();setP(()=>{const s=S(),k=ui.k;s.prog[k]=s.prog[k]||{done:{}};s.prog[k].bilan=t.slice(0,800);s.prog[k].done[P.find(x=>x[0]===k)[4].length]={t:Date.now(),r:'bilan'}});render()}});
 window.ElyraProgrammes={render:k=>{if(k!==undefined)ui.k=k;render()},P};
 })();

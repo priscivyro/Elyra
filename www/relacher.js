@@ -73,10 +73,73 @@ const J=[
  {w:1,n:'Bilan de la deuxième semaine',ex:'',bilan:true,z:'',
   intro:"Deux semaines. Tu as appris à reconnaître et à apaiser tes tensions. Regardons ce qui bouge.",
   why:"Les changements dans le corps sont souvent lents et discrets. Un peu moins de tension certains jours, un geste qui devient automatique : ce sont de vrais progrès.",
-  q:"Par rapport au début, qu'est-ce qui a changé, même un tout petit peu ?",inv:"Note un geste que tu veux garder pour la suite : il fera partie de ton rituel personnel."}
+  q:"Par rapport au début, qu'est-ce qui a changé, même un tout petit peu ?",inv:"Note un geste que tu veux garder pour la suite : il fera partie de ton rituel personnel."},
+ {w:2,n:'Comprendre pourquoi on surveille son corps',ex:'med:rc_alarme',z:'',
+  intro:"Bienvenue dans la troisième semaine. Tu as appris à relâcher tes tensions. Maintenant, on s'occupe de quelque chose de plus subtil : l'attention que tu portes à ton corps.",
+  why:"Quand on a eu peur de ses sensations, le cerveau se met à les guetter, pour être sûr de ne rien rater. Le problème, c'est que plus on guette, plus on remarque de sensations, et plus on s'inquiète. Ce n'est pas un défaut : c'est un système d'alarme trop zélé. On va apprendre à le calmer, pas à le faire taire de force.",
+  q:"As-tu remarqué une envie de vérifier ton corps pendant l'exercice ? Qu'as-tu fait avec ?",inv:"Aujourd'hui, chaque fois que tu remarques que tu surveilles ton corps, dis-toi simplement : tiens, voilà l'alarme. Rien de plus."},
+ {w:2,n:'Sortir de l\'observation permanente',ex:'med:rc_sortir',z:'',
+  intro:"Hier, tu as rencontré ton alarme intérieure. Aujourd'hui, on apprend à donner une autre occupation à ton attention.",
+  why:"L'attention est comme un projecteur : là où elle se pose, tout devient plus net et plus fort. Si elle reste braquée sur le corps, la moindre sensation prend beaucoup de place. En la posant volontairement ailleurs, même quelques secondes, tu apprends à ton cerveau que la surveillance n'est pas indispensable.",
+  q:"Ton attention a-t-elle réussi à rester un peu sur l'objet ? Est-elle souvent repartie vers ton corps ?",inv:"Choisis un objet que tu vois souvent, ta tasse ou ton téléphone, et fais-en ton rappel : quand tu le vois, pose ton attention dessus trois secondes."},
+ {w:2,n:'Déplacer son attention vers l\'extérieur',ex:'med:rc_dehors',z:'',
+  intro:"On continue à entraîner ton attention, cette fois vers le monde qui t'entoure.",
+  why:"Les sons, les couleurs, l'espace autour de toi sont toujours disponibles. Ce sont des points d'appui neutres, qui ne t'inquiètent pas. Plus tu t'entraînes à y aller, plus ce chemin devient facile, même dans un moment d'angoisse.",
+  q:"Qu'as-tu remarqué autour de toi que tu n'avais pas vu ou entendu avant ?",inv:"Pendant un trajet ou une marche aujourd'hui, compte cinq sons différents."},
+ {w:2,n:'Accueillir les sensations',ex:'med:rc_accueil',z:'',
+  intro:"Aujourd'hui, on fait quelque chose d'étonnant : au lieu de fuir une sensation, on la regarde de près, avec curiosité.",
+  why:"Lutter contre une sensation la rend souvent plus présente, comme quand on essaie de ne pas penser à un éléphant rose. Lui faire de la place, l'observer sans la juger, enlève une partie de la peur qui l'entoure. Cette approche vient des thérapies d'acceptation (ACT), qui ont beaucoup aidé les personnes anxieuses.",
+  q:"Qu'est-il arrivé à la sensation pendant que tu l'observais ?",inv:"Si une sensation un peu désagréable arrive aujourd'hui, essaie de la décrire comme un scientifique : où, quelle taille, quelle température."},
+ {w:2,n:'Comprendre la peur de perdre le contrôle',ex:'med:rc_controle',z:'',
+  intro:"Aujourd'hui, on parle d'une peur que beaucoup gardent pour eux : celle de perdre le contrôle.",
+  why:"Dans les moments d'angoisse, l'esprit fabrique des scénarios effrayants : m'évanouir, devenir fou, faire quelque chose de grave. Ces pensées font très peur, mais ce sont des pensées, pas des prédictions. Apprendre à les regarder avec un peu de recul leur enlève beaucoup de leur pouvoir. Si ces peurs sont très présentes, en parler avec un psychologue aide vraiment.",
+  q:"Comment as-tu vécu le fait d'ajouter : je remarque que j'ai la pensée que… ?",inv:"Note dans ton journal une pensée qui t'a fait peur cette semaine, en commençant par : j'ai remarqué la pensée que…"},
+ {w:2,n:'Réduire les vérifications corporelles',ex:'med:rc_differer',z:'',
+  intro:"Aujourd'hui, on s'occupe des petites vérifications : prendre son pouls, tester son équilibre, chercher ses symptômes sur internet.",
+  why:"Vérifier rassure quelques minutes, puis le doute revient, souvent plus fort. Chaque vérification apprend au cerveau qu'il y avait peut-être un danger. En différant, sans s'interdire, on lui montre peu à peu que la sensation peut rester là sans que rien de grave n'arrive. Bien sûr, une vraie question de santé se pose à ton médecin : c'est différent d'une vérification répétée.",
+  q:"As-tu réussi à différer une vérification ? Que s'est-il passé pendant l'attente ?",inv:"Choisis une vérification que tu fais souvent, et aujourd'hui, essaie de la repousser de cinq minutes à chaque fois."},
+ {w:2,n:'Bilan de la troisième semaine',ex:'',bilan:true,z:'',
+  intro:"Trois semaines. Cette semaine était sans doute la plus délicate : on a touché à la peur elle-même. Bravo d'être là.",
+  why:"Diminuer l'hypervigilance prend du temps. Le cerveau a appris à surveiller pour te protéger : il lui faut de nombreuses expériences rassurantes pour lâcher prise. Chaque fois que tu as laissé une alarme sonner sans lui obéir, tu as fait un pas.",
+  q:"Est-ce que tu surveilles ton corps un peu moins, ou autrement, qu'au début ?",inv:"Garde l'exercice de cette semaine qui t'a le plus aidé{e}. On le retrouvera dans ta boîte à outils."},
+ {w:3,n:'Retrouver confiance dans ses mouvements',ex:'med:rc_marche',z:'jambes',
+  intro:"Dernière semaine. Après avoir relâché et apaisé, on reconstruit quelque chose : la confiance dans ton corps.",
+  why:"Quand on a eu des sensations de jambes molles ou de déséquilibre, on se met parfois à bouger avec prudence, à éviter de marcher seul ou longtemps. Le corps perd alors l'habitude de se sentir solide. Marcher lentement, en sentant chaque appui, aide à retrouver ce sentiment de solidité. Si une faiblesse est nouvelle ou s'aggrave, parles-en d'abord à ton médecin.",
+  q:"Comment se sont senties tes jambes pendant la marche ?",inv:"Aujourd'hui, fais une petite marche de cinq minutes, en remarquant tes appuis plutôt que tes sensations."},
+ {w:3,n:'Accepter les sensations ordinaires',ex:'med:rc_ordinaire',z:'',
+  intro:"Aujourd'hui, on fait la paix avec les sensations ordinaires d'un corps vivant.",
+  why:"Un cœur qui bat plus fort après un escalier, une tête un peu légère quand on se lève vite, des fourmillements quand on reste assis : ces sensations existent chez tout le monde. L'anxiété les met en avant et les colore de danger. Les nommer de façon neutre aide à les remettre à leur juste place.",
+  q:"Quelle sensation as-tu réussi à nommer de façon neutre ?",inv:"Aujourd'hui, quand une sensation attire ton attention, donne-lui un nom neutre : chaleur, pression, picotement."},
+ {w:3,n:'Diminuer l\'anticipation anxieuse',ex:'med:rc_anticip',z:'',
+  intro:"Aujourd'hui, on s'occupe de l'angoisse qui arrive avant les situations.",
+  why:"Imaginer à l'avance ce qui pourrait mal se passer met le corps en tension bien avant le moment venu. Parfois, l'anticipation est même plus pénible que la situation elle-même. Se préparer avec un corps plus détendu, et en imaginant qu'on fait face, change souvent la façon dont on vit le moment.",
+  q:"Qu'est-ce qui a changé dans ton corps entre le début et la fin de l'exercice ?",inv:"Avant une situation qui t'inquiète cette semaine, prends une minute pour relâcher les épaules et la mâchoire."},
+ {w:3,n:'Se reposer sans surveiller son corps',ex:'med:rc_repos',z:'',
+  intro:"Aujourd'hui, on apprend à se reposer pour de vrai.",
+  why:"Pour beaucoup de personnes anxieuses, le repos est piégé : dès qu'on s'arrête, on entend son cœur, sa respiration, et on se met à surveiller. Poser l'attention sur les sons, comme une musique de fond, permet au corps de se détendre sans être observé.",
+  q:"As-tu pu te reposer sans trop surveiller ton corps ?",inv:"Ce soir, au coucher, écoute les sons autour de toi pendant une minute avant de dormir."},
+ {w:3,n:'Retrouver du plaisir au quotidien',ex:'med:rc_plaisir',z:'',
+  intro:"Aujourd'hui, une journée douce : on rappelle à ton corps qu'il peut aussi ressentir du plaisir.",
+  why:"Quand le corps devient une source d'inquiétude, on oublie qu'il est aussi la porte de nos plaisirs : le goût, la chaleur, le toucher, le mouvement. Savourer volontairement de petits moments rééquilibre la relation avec ton corps.",
+  q:"Qu'as-tu savouré ? Où l'as-tu senti dans ton corps ?",inv:"Note dans ton journal trois petits plaisirs de ta journée."},
+ {w:3,n:'Construire son rituel personnel',ex:'med:rc_rituel',z:'',
+  intro:"Aujourd'hui, tu rassembles ce que tu as appris dans un rituel qui t'appartient.",
+  why:"Un rituel court, toujours le même, devient un réflexe. Dans un moment difficile, on n'a pas besoin de réfléchir : le corps sait déjà quoi faire. Tu peux garder ce rituel tel quel, ou remplacer une étape par l'exercice qui t'a le plus aidé{e}.",
+  q:"Quelle étape du rituel te parle le plus ? Laquelle voudrais-tu changer ?",inv:"Fais ton rituel demain matin, avant de commencer ta journée."},
+ {w:3,n:'Bilan final',ex:'',bilan:true,z:'',
+  intro:"Quatre semaines. Tu es allé{e} au bout de ce programme, à ton rythme. C'est une vraie réussite, quels que soient les résultats.",
+  why:"Regarder le chemin parcouru aide à voir ce qui a changé, même quand c'est discret. Peut-être des tensions un peu moins fortes, une alarme un peu moins écoutée, un geste devenu naturel. Et ce qui n'a pas changé t'indique ce que tu peux continuer à travailler, seul{e} ou accompagné{e}.",
+  q:"Qu'est-ce que tu retiens de ces quatre semaines ? Qu'est-ce qui a changé pour toi ?",inv:"Écris une phrase pour toi-même dans un mois : ce que tu veux continuer, ce dont tu es fier{e}."},
+ {w:3,n:'Ma boîte à outils du corps',ex:'',boite:true,z:'',
+  intro:"Aujourd'hui, on range tes meilleurs outils au même endroit, pour les retrouver facilement.",
+  why:"Tous les exercices ne conviennent pas à tout le monde. Ceux qui t'ont fait du bien sont les plus précieux : ce sont eux qu'il vaut la peine de garder. Tu peux aussi les ajouter à ton kit de secours, pour les avoir sous la main dans les moments difficiles.",
+  q:"Quels sont les deux ou trois outils que tu veux garder ?",inv:"Ajoute ton outil préféré à ton kit de secours, pour l'avoir à portée de main."},
+ {w:3,n:'Continuer seul{e}',ex:'med:rc_etat',z:'',
+  intro:"Dernier jour. Pour terminer, on refait le tout premier exercice : l'état des lieux du corps. Compare avec ce que tu avais remarqué au jour 1.",
+  why:"Le programme s'arrête, mais ce que tu as appris reste. Le corps a besoin de répétition : quelques minutes par jour de ton rituel ou de ton exercice préféré entretiennent les progrès. Et si les difficultés reviennent ou restent fortes, se faire accompagner par un médecin, un kinésithérapeute ou un psychologue n'est pas un échec : c'est une ressource de plus.",
+  q:"Qu'est-ce qui est différent dans ton corps aujourd'hui, par rapport au premier jour ?",inv:"Choisis le moment de ta journée où tu feras ton rituel. Tu peux revenir à n'importe quel jour de ce programme quand tu veux."}
 ];
-const PLUS=[[2,'Comprendre pourquoi on surveille son corps'],[2,'Sortir de l\'observation permanente'],[2,'Déplacer son attention vers l\'extérieur'],[2,'Accueillir les sensations'],[2,'Comprendre la peur de perdre le contrôle'],[2,'Réduire les vérifications corporelles'],[2,'Bilan'],
- [3,'Retrouver confiance dans ses mouvements'],[3,'Accepter les sensations ordinaires'],[3,'Diminuer l\'anticipation anxieuse'],[3,'Se reposer sans surveiller son corps'],[3,'Retrouver du plaisir au quotidien'],[3,'Construire son rituel personnel'],[3,'Bilan final'],[3,'Ma boîte à outils du corps'],[3,'Continuer seul{e}']];
+const PLUS=[];
 const EXN=k=>{const m=(window.ELYRA_CONTENT.meds||[]).find(m=>'med:'+m.k===k);return m?G(m.t):''};
 
 const R=()=>{const P=A.st().prof;if(!P.relach)P.relach={ev:null,cur:1,done:{},fb:{},ex:{}};return P.relach};
@@ -92,6 +155,8 @@ function perso(d){const ev=R().ev;if(!ev)return '';const j=J[d-1];const L=[];
 function bonus(d){const ev=R().ev;if(!ev)return [];const B=[];const z=ev.zones;
   if((z.includes('nuque')||z.includes('epaules'))&&d>=4)B.push(['med:rc_trapezes','Pour tes trapèzes']);
   if(ev.surveille==='oui'&&d>=3)B.push(['med:ancrage54321','Pour sortir un moment de la surveillance du corps']);
+  if(ev.jambes!=='non')B.push(['med:jambes','Pour des jambes plus solides']);
+  if(ev.flotte!=='non')B.push(['med:flotte','Si tu ressens du flottement']);
   if(ev.jambes!=='non'||ev.flotte!=='non')B.push(['med:ancragepieds','Pour te sentir plus stable, par les pieds']);
   if(ev.detente==='oui')B.push(['med:rc_lacher','Pour te détendre sans effort']);
   if(ev.controle==='oui'&&d>=5)B.push(['med:longsecu','Pour retrouver une sécurité intérieure']);
@@ -122,6 +187,10 @@ function renderEval(box){const ans=st.ans;
   <button class="main" data-rel="evalok">Commencer le programme</button><p class="sub mt" id="relEvMsg" role="status"></p>`;
   mascot('#relM','ecoute')}
 
+function boite(){const E=R().ex,ok=Object.keys(E).filter(k=>E[k]==='bien'),tous=[...new Set(J.map(j=>j.ex).filter(Boolean))];
+  return `<div class="card"><h3>Ce qui t'a fait du bien</h3>${ok.length?`<div class="row chips mt">${ok.map(e=>`<button data-rel="ex" data-ex="${e}">${esc(EXN(e))}</button>`).join('')}</div>`:`<p class="sub">Tu n'as encore noté aucun exercice comme « ça m'a fait du bien ». Tu peux les retrouver tous ci-dessous.</p>`}
+   <details class="mt"><summary>Tous les exercices du programme</summary><div class="row chips mt">${tous.map(e=>`<button data-rel="ex" data-ex="${e}">${esc(EXN(e))}</button>`).join('')}</div></details>
+   <a class="btn ghost mt" href="#kit">Ouvrir mon kit de secours</a></div>`}
 function renderJour(box,d){const j=J[d-1],S=R(),fb=S.fb[d];const p=perso(d),B=bonus(d);
   box.innerHTML=`<button class="ghost" data-rel="home">← Le programme</button>
   <div class="card rel-top mt"><div class="row" style="gap:14px;flex-wrap:nowrap;align-items:center"><div class="rel-m" id="relM"></div><div><span class="tag lav">Jour ${d} · Semaine ${j.w+1}</span><h2 class="mt">${esc(G(j.n))}</h2></div></div>
@@ -130,6 +199,7 @@ function renderJour(box,d){const j=J[d-1],S=R(),fb=S.fb[d];const p=perso(d),B=bo
   ${j.ex?`<div class="card"><h3>L'exercice du jour</h3><p class="sub">${esc(EXN(j.ex))}. Tu peux le mettre en pause, l'arrêter ou le recommencer quand tu veux. Ne force jamais : si un geste est inconfortable, fais-le plus petit ou passe-le.</p>
     <button class="main mt" data-rel="ex" data-ex="${j.ex}">Faire l'exercice</button>
     ${B.length?`<p class="sub mt2">En plus, si tu veux :</p><div class="row chips mt">${B.map(([e,n])=>`<button data-rel="ex" data-ex="${e}">${esc(G(n))}</button>`).join('')}</div>`:''}</div>`:''}
+  ${j.boite?boite():''}
   <div class="card" id="relFb"><h3>${esc(G(j.q))}</h3>
    ${j.ex?`<div class="row chips mt" id="relF">${[['bien',"Ça m'a fait du bien"],['pareil','Pas de changement'],['mal',"C'était désagréable"],['pas',"Je n'ai pas pu le faire"]].map(([k,n])=>`<button data-relf="${k}" aria-pressed="${fb&&fb.f===k}">${esc(n)}</button>`).join('')}</div>`:''}
    <textarea id="relTxt" class="mt" maxlength="1200" placeholder="${esc(G('Raconte avec tes mots, si tu veux…'))}">${esc(fb&&fb.txt||'')}</textarea>
