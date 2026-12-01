@@ -782,3 +782,5 @@ a.sa-tile{text-decoration:none}
 .rc-ml{display:grid;grid-template-columns:92px 1fr 40px;gap:6px;align-items:center;padding:4px 0}.rc-ml small{color:var(--soft)}.rc-lk{background:none;border:0;text-align:left;color:inherit;text-decoration:underline;text-decoration-color:var(--line,#ccc);padding:4px 0}
 .rc-ck{display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line,#eee)}.rc-ck input:checked+span{text-decoration:line-through;opacity:.55}
 .rc-q{width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--line,#e6e1ea);background:var(--card,#fff);color:inherit;font:inherit}
+.pg-bar{height:10px;border-radius:6px;background:rgba(0,0,0,.08);overflow:hidden}.pg-bar i{display:block;height:100%;background:linear-gradient(90deg,#7CCABB,#42BFB0)}
+.pg-j.fait{border-left:4px solid #42BFB0}

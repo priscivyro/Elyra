@@ -52,7 +52,7 @@ w.addEventListener('load',async()=>{try{
   click('#relBox [data-rel="home"]');click('#relBox [data-rel="jour"][data-d="3"]');await wait(30);ok(/désagréable/.test($('#relBox .rel-say').textContent),'souvenir : exercice mal vécu pris en compte');
   // Santé & Équilibre : accord, situation, règles, statistiques, prévision seulement après 2 cycles
   go('#sante');await wait(80);ok(/avec ton accord/.test($('#santeBox').textContent),'santé : accord demandé avant tout');
-  click('#santeBox [data-sa="accord"]');await wait(30);ok(!!$('#santeBox [data-sa="cycle"]')&&d.querySelectorAll('#santeBox .sa-tile.soon').length===1&&!!$('#santeBox a.sa-tile[href="#corps"]'),'santé : espace et rubriques');
+  click('#santeBox [data-sa="accord"]');await wait(30);ok(!!$('#santeBox [data-sa="cycle"]')&&d.querySelectorAll('#santeBox .sa-tile.soon').length===0&&!!$('#santeBox a.sa-tile[href="#corps"]'),'santé : espace et rubriques');
   click('#santeBox [data-saen="4"]');click('#santeBox [data-sacnt="eau"][data-x="1"]');click('#santeBox [data-sacnt="eau"][data-x="1"]');click('#santeBox [data-sadg="bal"][data-x="2"]');click('#santeBox [data-satr="c"]');await wait(20);
   {const J=Object.values(w.ElyraApp.st().prof.sante.jour)[0];ok(J.en===4&&J.eau===2&&J.dig.bal===2&&J.dig.tr==='c'&&/Énergie/.test($('#santeBox .sa-kpis').textContent),'tableau de bord : énergie, eau, digestion notées');}
   click('#santeBox [data-sa="histo"]');await wait(20);ok(d.querySelectorAll('#santeBox .sa-chart').length>=2,'historique santé : courbes sur 30 jours');click('#santeBox [data-sa="hub"]');await wait(20);
@@ -88,6 +88,11 @@ w.addEventListener('load',async()=>{try{
   ok(!w.ElyraApp.st().prof.sante.rec.menu.jours.flat().filter(Boolean).some(id=>['dej3','pdj3','pdj1'].includes(id)),'menu : aucune recette incompatible (gluten)');
   click('#santeBox [data-rc="courses"]');await wait(10);ok(d.querySelectorAll('#santeBox .rc-ck').length>5,'liste de courses regroupée');
   click(d.querySelector('#santeBox [data-rcck]'));await wait(10);ok(Object.values(w.ElyraApp.st().prof.sante.rec.courses.coche).some(Boolean),'liste de courses : cases cochées enregistrées');
+  // Programmes bien-être
+  w.ElyraSante.render('hub');click('#santeBox [data-sa="prog"]');await wait(20);ok(d.querySelectorAll('#santeBox [data-pgk]').length===9,'programmes : 9 programmes');
+  click('#santeBox [data-pgk="dormir"]');await wait(10);ok(d.querySelectorAll('#santeBox .pg-j').length===7&&!!$('#santeBox [data-pgex="med:scandodo"]'),'programme : 7 jours avec exercices');
+  click('#santeBox [data-pgr="1"][data-v="bien"]');await wait(10);ok(w.ElyraApp.st().prof.sante.prog.dormir.done[1].r==='bien'&&/1 jour sur 7/.test($('#santeBox').textContent),'programme : progression enregistrée');
+  $('#pgBilan').value='La tisane m’aide';click('#santeBox [data-pg="bilan"]');await wait(10);ok(/tisane/.test(w.ElyraApp.st().prof.sante.prog.dormir.bilan),'programme : bilan');
   go('#accueil');await wait(50);
   ok(d.querySelectorAll('#homeTiles .tile').length>=4,'suggestions « Pour toi, maintenant »');
   click($('#moodQuick button[data-v="2"]'));$('#qStress').value='8';click('#qSave');ok(/SOS/.test($('#suggTxt').textContent),'suggestion SOS si stress haut');

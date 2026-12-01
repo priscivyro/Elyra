@@ -116,5 +116,5 @@ document.addEventListener('click',e=>{const b=e.target.closest('#santeBox [data-
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='rcCol'){setP(()=>{S().rec.opts.col=t.checked});render()}
   else if(t.dataset&&t.dataset.rcck!=null){setP(()=>{S().rec.courses.coche[t.dataset.rcck]=t.checked})}});
 document.addEventListener('input',e=>{if(e.target.id==='rcQ'){ui.q=e.target.value;const pos=e.target.selectionStart;render();const q=$('#rcQ');if(q){q.focus();q.setSelectionRange(pos,pos)}}});
-window.ElyraRecettes={render,R,gen,macro};
+window.ElyraRecettes={render,R,gen,macro,open:id=>{ui.id=id;ui.pers=null;render('recette')}};
 })();

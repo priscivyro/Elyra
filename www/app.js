@@ -2,7 +2,7 @@
 {
 /* ============ CONFIGURATION ============ */
 const CHAT_URL="https://claude.ai/artifact/DQzS1B9ompRWMjSAXfYHuy";
-const APP_VERSION="2.17.0";
+const APP_VERSION="2.18.0";
 const C=window.ELYRA_CONTENT, SND=window.ElyraSons, O=window.ELYRA_OUTILS;
 for(const p of ((window.ELYRA_MUSIQUE||{}).pistes||[]))C.sounds.push(['mu_'+p[0],p[1],(p[3]==='ambient'?'Ambient':'Méditation')+' · '+p[2]+' · '+Math.max(1,Math.round(p[4]/60))+' min','r']);
 
