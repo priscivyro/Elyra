@@ -93,7 +93,7 @@ jobs:
           echo "--- Scanner de repas (photo de test) :"
           cp tests/repas-test.jpg img.jpg && python3 -c "import base64;open('img.json','w').write('{\"img\":\"data:image/jpeg;base64,'+base64.b64encode(open('img.jpg','rb').read()).decode()+'\"}')"
           curl -s -X POST "$URL/scan" -H "Origin: https://priscivyro.github.io" -H "Content-Type: application/json" --data-binary @img.json || true; echo
-          echo "--- Analyses de sang (texte d'un PDF) :"
+          echo "--- Analyses de sang (texte d'un PDF) :"; sleep 20
           curl -s -X POST "$URL/labo" -H "Origin: https://priscivyro.github.io" -H "Content-Type: application/json" --data '{"texte":"Laboratoire\nPrélèvement du 20/11/2026\nTSH  4,90  mUI/L  0,27 - 4,20\nT4 libre  14,2  pmol/L  12,0 - 22,0\nFerritine  35  µg/L  15 - 150"}' || true; echo
           echo "--- Voix humaine :"
           curl -s "$URL/ping"; echo

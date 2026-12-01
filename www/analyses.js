@@ -44,7 +44,7 @@ function chart(P,band,w=320,h=120){if(P.length<1)return '';const vs=P.map(p=>p.y
    ${P.map((p,i)=>`<circle cx="${X(i)}" cy="${Y(p.y)}" r="3.5" fill="var(--lav,#9B8FD1)"><title>${esc(p.l||'')} : ${nf(p.y)}</title></circle>`).join('')}</svg>`}
 
 /* ---------- Lecture d'un PDF ou d'une photo ---------- */
-async function pdfjs(){const m=await import(new URL('vendor/pdfjs/pdf.min.js',location.href).href);m.GlobalWorkerOptions.workerSrc=new URL('vendor/pdfjs/pdf.worker.min.js',location.href).href;return m}
+async function pdfjs(){const m=await import(new URL('lib/pdfjs/pdf.min.js',location.href).href);m.GlobalWorkerOptions.workerSrc=new URL('lib/pdfjs/pdf.worker.min.js',location.href).href;return m}
 async function lirePdf(file){const P=await pdfjs(),doc=await P.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise,n=Math.min(doc.numPages,8);let txt='';
   for(let i=1;i<=n;i++){const pg=await doc.getPage(i),tc=await pg.getTextContent(),L={};for(const it of tc.items){if(!it.str||!it.str.trim())continue;const y=Math.round(it.transform[5]/3);(L[y]=L[y]||[]).push([it.transform[4],it.str])}
     txt+=Object.keys(L).sort((a,b)=>b-a).map(y=>L[y].sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('  ')).join('\n')+'\n'}
