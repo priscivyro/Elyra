@@ -34,7 +34,7 @@ for k, v in C.items():
     # Boucle douce : la fin (fondu) rejoint exactement le début.
     fc = (f"[0:v]trim=0:{L},setpts=PTS-STARTPTS,scale=-2:720,fps=24,format=yuv420p,split[a][b];"
           f"[a]trim={X}:{L},setpts=PTS-STARTPTS[m];[b]trim=0:{X},setpts=PTS-STARTPTS[h];"
-          f"[m][h]xfade=transition=fade:duration={X}:offset={L - 2 * X}[v]")
+          f"[m][h]xfade=transition=fade:duration={X}:offset={L - 2 * X},format=yuv420p[v]")
     r = subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', raw, '-filter_complex', fc, '-map', '[v]', '-an',
                         '-c:v', 'libx264', '-preset', 'slow', '-crf', '28', '-profile:v', 'main', '-movflags', '+faststart', dst])
     if r.returncode or not os.path.exists(dst):
