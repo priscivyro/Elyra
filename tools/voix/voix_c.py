@@ -26,7 +26,7 @@ TONS_K = {
     'calme':      dict(temp=0.50, cfg=2.0, tempo=0.88, cps=12.5),
     'doux':       dict(temp=0.55, cfg=2.0, tempo=0.84, cps=11.5),
     'chaleureux': dict(temp=0.65, cfg=2.0, tempo=0.91, cps=13.0),
-    'lumineux':   dict(temp=0.75, cfg=2.3, tempo=0.96, cps=14.0),
+    'lumineux':   dict(temp=0.75, cfg=2.5, tempo=0.96, cps=14.0),
 }
 if MOTEUR == 'kyutai':
     VITESSE = 4.0
