@@ -33,8 +33,9 @@ function phase(date){const s=stats(),p=prev(),k=date||iso(Date.now());if(!s.P.le
   return[j<ovj-2?'folliculaire':j<=ovj+1?'ovulatoire':'luteale',j]}
 
 /* ---------- écrans ---------- */
-function render(){const box=$('#santeBox');if(!box)return;const S=H();
+function render(v){const box=$('#santeBox');if(!box)return;const S=H();if(typeof v==='string')ui={v,mois:null,jour:null};
   if(!S.ok)return consent(box);
+  if((ui.v==='nut'||ui.v==='repas')&&window.ElyraNutrition)return window.ElyraNutrition.render(ui.v);
   if(ui.v==='cycle')return cycle(box);
   if(ui.v==='histo')return histo(box);
   box.innerHTML=dash()+`
@@ -42,7 +43,9 @@ function render(){const box=$('#santeBox');if(!box)return;const S=H();
     <button class="sa-tile on" data-sa="cycle"><b>Mon cycle & mes hormones</b><small>Calendrier, phases, symptômes, ménopause</small></button>
     <a class="sa-tile" href="#corps"><b>Mon corps & mes symptômes</b><small>Silhouette, sensations, historique</small></a>
     <button class="sa-tile" data-sa="histo"><b>Mon historique santé</b><small>Tes évolutions sur 30 jours</small></button>
-    ${[['Ma nutrition','Parcours personnalisés'],['Scanner mes repas','Photo, estimation, journal'],['Recettes & menus','Recettes, menus, courses'],['Mes programmes','Énergie, sommeil, digestion…']].map(([n,d])=>`<div class="sa-tile soon"><b>${n}</b><small>${d} · bientôt</small></div>`).join('')}
+    <button class="sa-tile" data-sa="nut"><b>Ma nutrition</b><small>Insuline, Hashimoto, FODMAP, équilibre féminin</small></button>
+    <button class="sa-tile" data-sa="repas"><b>Scanner mes repas</b><small>Photo, estimation, journal alimentaire</small></button>
+    ${[['Recettes & menus','Recettes, menus, courses'],['Mes programmes','Énergie, sommeil, digestion…']].map(([n,d])=>`<div class="sa-tile soon"><b>${n}</b><small>${d} · bientôt</small></div>`).join('')}
    </div>
    ${dashLog()}
    <div class="card"><h3>Mes données de santé</h3><p class="sub">Elles restent sur ce téléphone. ${S.ok.share?'Tu as accepté qu\'ELYRA en utilise un court résumé dans vos conversations.':'ELYRA ne les utilise pas dans vos conversations.'}</p>
@@ -166,6 +169,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('#santeBox [data-
   if(a==='accord'){save(S=>{S.ok={t:Date.now(),share:$('#saShare0').checked,hist:[{t:Date.now(),share:$('#saShare0').checked}]}});render()}
   else if(a==='cycle'){ui.v='cycle';render();window.scrollTo(0,0)}
   else if(a==='histo'){ui.v='histo';render();window.scrollTo(0,0)}
+  else if(a==='nut'||a==='repas'){ui.v=a;render();window.scrollTo(0,0)}
   else if(a==='hub'){ui={v:'hub',mois:null,jour:null};render();window.scrollTo(0,0)}
   else if(a==='stage'){save(S=>{S.stage=''});render()}
   else if(a==='closej'){ui.jour=null;render()}
@@ -174,7 +178,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('#santeBox [data-
   else if(a==='savem'){const k=b.dataset.k,e={};for(const [v] of MENO){const x=$(`#santeBox [data-samn="${v}"][aria-pressed="true"]`);e[v]=x?+x.dataset.x:0}const sg=$('#saSg');if(sg&&sg.checked)e.sg=1;
     save(S=>{S.meno[k]=e});render();const m=$('#saMsgM');if(m)m.textContent=e.sg?"Enregistré. Un saignement après la ménopause doit toujours être montré à un médecin, même s'il est léger.":'Enregistré.'}
   else if(a==='export'){const blob=new Blob([JSON.stringify({exporte:new Date().toISOString(),sante:H()},null,1)],{type:'application/json'});const u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download='elyra-sante.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
-  else if(a==='efface'){if(window.confirm&&!window.confirm('Effacer toutes tes données santé de ce téléphone ? Cette action est définitive.'))return;setP(p=>{p.sante={ok:null,stage:'',days:{},meno:{},jour:{}}});ui={v:'hub',mois:null,jour:null};render()}});
+  else if(a==='efface'){if(window.confirm&&!window.confirm('Effacer toutes tes données santé de ce téléphone ? Cette action est définitive.'))return;setP(p=>{p.sante={ok:null,stage:'',days:{},meno:{},jour:{},nut:null,repas:[]}});ui={v:'hub',mois:null,jour:null};render()}});
 document.addEventListener('change',e=>{if(e.target.id==='saShare'){save(S=>{S.ok.share=e.target.checked;(S.ok.hist=S.ok.hist||[]).push({t:Date.now(),share:e.target.checked})});render()}});
 window.addEventListener('hashchange',()=>{if(location.hash==='#sante')render()});
 

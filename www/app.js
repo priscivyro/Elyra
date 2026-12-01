@@ -2,7 +2,7 @@
 {
 /* ============ CONFIGURATION ============ */
 const CHAT_URL="https://claude.ai/artifact/DQzS1B9ompRWMjSAXfYHuy";
-const APP_VERSION="2.15.0";
+const APP_VERSION="2.16.0";
 const C=window.ELYRA_CONTENT, SND=window.ElyraSons, O=window.ELYRA_OUTILS;
 for(const p of ((window.ELYRA_MUSIQUE||{}).pistes||[]))C.sounds.push(['mu_'+p[0],p[1],(p[3]==='ambient'?'Ambient':'Méditation')+' · '+p[2]+' · '+Math.max(1,Math.round(p[4]/60))+' min','r']);
 
@@ -1278,6 +1278,7 @@ function ctxText(){const P=ST.prof;const L=[];if(P.name)L.push('Prénom : '+P.na
   const bad=Object.entries(helpStats()).filter(([id,h])=>h.n>=2&&h.avg<.6&&EX[id]).map(([id])=>EX[id]).slice(0,3);if(bad.length)L.push("Ce qui l'aide peu : "+bad.join(', '));
   try{const r=window.ElyraRelacher&&window.ElyraRelacher.ctx();if(r)L.push(r)}catch(e){}
   try{const r=window.ElyraSante&&window.ElyraSante.ctx();if(r)L.push(r)}catch(e){}
+  try{const r=window.ElyraNutrition&&window.ElyraNutrition.ctx();if(r)L.push(r)}catch(e){}
   const t=tagM(),cm=TAG.mods.find(m=>m.id===t.cur);if(cm)L.push(`Programme TAG : module « ${cm.n} » en cours, ${TAG.mods.filter(m=>modDone(m.id)).length}/8 terminés`);
   const lm=ST.items.find(x=>x.mood&&Date.now()-x.t<3*DAY);if(lm)L.push('Humeur récente : '+MOODS[lm.mood-1][1].toLowerCase()+(lm.stress!=null?', stress '+lm.stress+'/10':''));
   if(P.kit.phr.length)L.push('Ses phrases rassurantes : '+P.kit.phr.slice(0,3).join(' / '));

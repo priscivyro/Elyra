@@ -52,7 +52,7 @@ w.addEventListener('load',async()=>{try{
   click('#relBox [data-rel="home"]');click('#relBox [data-rel="jour"][data-d="3"]');await wait(30);ok(/désagréable/.test($('#relBox .rel-say').textContent),'souvenir : exercice mal vécu pris en compte');
   // Santé & Équilibre : accord, situation, règles, statistiques, prévision seulement après 2 cycles
   go('#sante');await wait(80);ok(/avec ton accord/.test($('#santeBox').textContent),'santé : accord demandé avant tout');
-  click('#santeBox [data-sa="accord"]');await wait(30);ok(!!$('#santeBox [data-sa="cycle"]')&&d.querySelectorAll('#santeBox .sa-tile.soon').length===4&&!!$('#santeBox a.sa-tile[href="#corps"]'),'santé : espace et rubriques');
+  click('#santeBox [data-sa="accord"]');await wait(30);ok(!!$('#santeBox [data-sa="cycle"]')&&d.querySelectorAll('#santeBox .sa-tile.soon').length===2&&!!$('#santeBox a.sa-tile[href="#corps"]'),'santé : espace et rubriques');
   click('#santeBox [data-saen="4"]');click('#santeBox [data-sacnt="eau"][data-x="1"]');click('#santeBox [data-sacnt="eau"][data-x="1"]');click('#santeBox [data-sadg="bal"][data-x="2"]');click('#santeBox [data-satr="c"]');await wait(20);
   {const J=Object.values(w.ElyraApp.st().prof.sante.jour)[0];ok(J.en===4&&J.eau===2&&J.dig.bal===2&&J.dig.tr==='c'&&/Énergie/.test($('#santeBox .sa-kpis').textContent),'tableau de bord : énergie, eau, digestion notées');}
   click('#santeBox [data-sa="histo"]');await wait(20);ok(d.querySelectorAll('#santeBox .sa-chart').length>=2,'historique santé : courbes sur 30 jours');click('#santeBox [data-sa="hub"]');await wait(20);
@@ -67,6 +67,14 @@ w.addEventListener('load',async()=>{try{
   click('#santeBox [data-sa="stage"]');await wait(20);click('#santeBox [data-sast="meno"]');await wait(30);ok(!!$('#santeBox [data-samn="bc"]')&&!$('#santeBox .sa-leg .ov'),'ménopause : pas de calendrier d’ovulation, suivi des ressentis');
   click('#santeBox [data-samn="bc"][data-x="2"]');click('#santeBox [data-sa="savem"]');await wait(30);ok(Object.values(w.ElyraApp.st().prof.sante.meno).some(e=>e.bc===2),'ménopause : ressentis enregistrés');
 
+  // Nutrition : parcours, allergies, journal manuel, analyse et alerte allergie
+  go('#sante');await wait(30);w.ElyraSante.render('hub');click('#santeBox [data-sa="nut"]');await wait(20);click('#santeBox [data-nupar="insuline"]');click('#santeBox [data-nual="gl"]');await wait(20);
+  ok(/assiette idéale/.test($('#santeBox').textContent)&&w.ElyraApp.st().prof.sante.nut.al.includes('gl'),'nutrition : parcours et allergie enregistrés');
+  click('#santeBox [data-nu="hub"]');await wait(20);click('#santeBox [data-sa="repas"]');await wait(20);ok(!!$('#nuPhoto'),'repas : bouton photo du scanner');
+  for(const q of ['Pâtes cuites','Poulet grillé']){$('#nuQ').value=q;click('#santeBox [data-nu="add"]');await wait(10)}
+  ok(/kcal/.test($('#santeBox .nu-tot').textContent)&&/Bonne source de protéines/.test($('#santeBox .nu-avis').textContent)&&/Attention : pâtes/.test($('#santeBox .nu-avis').textContent),'repas : estimation, analyse et alerte gluten');
+  click('#santeBox [data-nu="save"]');await wait(20);ok(w.ElyraApp.st().prof.sante.repas.length===1&&/Aujourd'hui/.test($('#santeBox').textContent),'repas enregistré dans le journal');
+  ok(w.ElyraNutrition.guess('riz blanc')[0]==='Riz blanc cuit'&&w.ElyraNutrition.guess('brocolis vapeur')[0]==='Brocoli','scanner : noms reconnus rapprochés de la liste');
   go('#accueil');await wait(50);
   ok(d.querySelectorAll('#homeTiles .tile').length>=4,'suggestions « Pour toi, maintenant »');
   click($('#moodQuick button[data-v="2"]'));$('#qStress').value='8';click('#qSave');ok(/SOS/.test($('#suggTxt').textContent),'suggestion SOS si stress haut');

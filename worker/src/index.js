@@ -28,6 +28,7 @@ export function uneQuestion(t) {
   const court = i >= 0 && main.indexOf('?', i + 1) >= 0 ? main.slice(0, i + 1) : main;
   return [court, ...mem].join('\n').trim();
 }
+export const MODEL_VISION = '@cf/meta/llama-3.2-11b-vision-instruct';
 export const MODEL_STT = '@cf/openai/whisper-large-v3-turbo';
 // Voix humaines Microsoft (offre gratuite F0) : mêmes voix que les séances enregistrées.
 export const AZ_F = 'fr-FR-VivienneMultilingualNeural', AZ_M = 'fr-FR-RemyMultilingualNeural';
@@ -108,6 +109,7 @@ const json = (o, status, h) => new Response(JSON.stringify(o), { status, headers
 function b64(buf) { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }
 function quota(e) { const m = String(e && (e.message || e)); return /neuron|quota|limit|429|capacity|exceeded/i.test(m); }
 
+const SCAN = "Tu analyses la photo d'un repas pour un journal alimentaire personnel. Liste UNIQUEMENT les aliments clairement visibles, en français simple (par exemple : riz blanc, poulet grillé, brocoli, pain, pomme). N'invente aucun ingrédient invisible (huile, sauce, sucre) sauf s'il se voit. Pour chaque aliment, estime une portion en grammes, sachant que c'est une estimation approximative. Indique ta certitude : haute, moyenne ou faible. Si la photo ne montre pas de nourriture, renvoie []. Réponds uniquement par un tableau JSON, sans texte autour, au format : [{\"nom\":\"riz blanc\",\"grammes\":150,\"certitude\":\"haute\"}]";
 const CORPS = "Tu es ELYRA, une compagne bienveillante. Tu tutoies, ton doux, jamais culpabilisant. La personne suit un programme pour relâcher les tensions du corps et vient de partager son ressenti après l'exercice du jour. Réponds en français, en 2 à 4 phrases parlées, sans liste ni guillemets : reprends un détail concret de ce qu'elle a dit, valide son vécu, puis donne UNE piste simple et adaptée (refaire plus doucement, un geste pour la journée, ou un autre exercice si c'était désagréable). Ne pose pas de question. Règles : aucun diagnostic ; n'attribue jamais automatiquement une douleur, une faiblesse, des jambes molles, un vertige, un flottement ou une fatigue à l'anxiété ; ne garantis jamais qu'un symptôme est bénin ; si elle décrit un symptôme nouveau, qui dure, qui s'aggrave ou qui l'inquiète, invite-la gentiment à en parler à un médecin ; ne pousse jamais à forcer un exercice. Si elle évoque des idées de suicide ou un danger immédiat, réponds uniquement : Ce que tu écris est important, et tu n'as pas à le porter sans aide. Appelle le 0800 32 123 (Centre de Prévention du Suicide, jour et nuit) ou le 112 en cas de danger.";
 const REFLECT = "Tu es ELYRA, un compagnon bienveillant. Tu tutoies, avec un ton doux, simple et jamais culpabilisant. On te donne une note de journal émotionnel. Réponds en français, en deux phrases au maximum : d'abord une courte reformulation chaleureuse de ce que la personne vit, puis UNE seule question ouverte et douce qui l'aide à réfléchir (un besoin, ce qui l'a aidée, ce qui compte pour elle). Pas de diagnostic, pas de conseil médical, pas de liste, pas de guillemets. Si la note évoque des idées de suicide, l'envie de mourir, de se faire du mal ou un danger immédiat, réponds uniquement : Ce que tu écris est important, et tu n'as pas à le porter tout seul. Appelle le 0800 32 123 (Centre de Prévention du Suicide, jour et nuit) ou le 112 en cas de danger.";
 
@@ -146,6 +148,23 @@ export default {
         if (r.status === 400) r = await call(b.voice === 'm' ? 'fr-FR-HenriNeural' : 'fr-FR-DeniseNeural');
         if (!r.ok) return json({ error: r.status === 429 ? 'quota' : 'tts', status: r.status }, r.status === 429 ? 429 : 502, h);
         return new Response(r.body, { headers: { ...h, 'Content-Type': 'audio/mpeg', 'Cache-Control': 'no-store' } });
+      }
+      if (url.pathname === '/scan') {
+        // Photo d'un repas → liste d'aliments visibles avec une estimation de portion (approximative, à confirmer).
+        const b = await req.json();
+        const img = String(b.img || '');
+        if (!img.startsWith('data:image/') || img.length > 1500000) return json({ error: 'image' }, 400, h);
+        const ask = () => env.AI.run(MODEL_VISION, { messages: [{ role: 'system', content: SCAN }, { role: 'user', content: 'Quels aliments vois-tu sur cette photo ? Réponds uniquement avec le JSON demandé.' }], image: img, max_tokens: 500, temperature: 0.2 });
+        let r;
+        try { r = await ask(); } catch (e) {
+          if (quota(e)) throw e;
+          if (/agree/i.test(String(e && e.message))) { await env.AI.run(MODEL_VISION, { prompt: 'agree' }); r = await ask(); } else throw e;
+        }
+        const t = texteDe(r), m = t.match(/\[[\s\S]*\]/);
+        let items = [];
+        try { items = JSON.parse(m ? m[0] : '[]'); } catch (e) { items = []; }
+        items = (Array.isArray(items) ? items : []).slice(0, 12).map(x => ({ nom: clip(String(x.nom || x.name || ''), 60), grammes: Math.max(0, Math.min(1500, Math.round(+x.grammes || +x.g || 0))), sur: ['haute', 'moyenne', 'faible'].includes(x.certitude) ? x.certitude : 'faible' })).filter(x => x.nom);
+        return json({ items }, 200, h);
       }
       if (url.pathname === '/chat') {
         const b = await req.json();
