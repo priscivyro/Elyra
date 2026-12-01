@@ -2,7 +2,7 @@
 {
 /* ============ CONFIGURATION ============ */
 const CHAT_URL="https://claude.ai/artifact/DQzS1B9ompRWMjSAXfYHuy";
-const APP_VERSION="2.10.0";
+const APP_VERSION="2.11.0";
 const C=window.ELYRA_CONTENT, SND=window.ElyraSons, O=window.ELYRA_OUTILS;
 
 /* ============ OUTILS ============ */
@@ -398,8 +398,8 @@ SND.onChange(why=>{const a=SND.active();
 function renderSounds(){const a=SND.active();
   $('#mixes').innerHTML=C.mixes.map(([n,l],i)=>`<button data-mix="${i}" aria-pressed="${l.length===a.length&&l.every(x=>a.includes(x))}">${esc(n)}</button>`).join('');
   const card=([k,n,d,g])=>{const on=a.includes(k);const v=ST.prof.sndVol[k]!=null?ST.prof.sndVol[k]:.8;
-    return `<div class="sndc" aria-current="${on}"><button class="go" data-snd="${k}" aria-pressed="${on}">${covHTML(g==='m'?'musique':'son').replace('</span>',on?'<span class="eq"><i></i><i></i><i></i></span></span>':'</span>')}<span>${esc(n)}<small>${on?'En cours':esc(d)}</small></span></button>${on?`<input type="range" min="0" max="1" step="0.05" value="${v}" data-vol="${k}" aria-label="Volume : ${esc(n)}">`:''}</div>`};
-  $('#sounds').innerHTML=C.sounds.filter(x=>!x[3]).map(card).join('');$('#musics').innerHTML=C.sounds.filter(x=>x[3]==='m').map(card).join('');$('#alts').innerHTML=C.sounds.filter(x=>x[3]==='g').map(card).join('');
+    return `<div class="sndc" aria-current="${on}"><button class="go" data-snd="${k}" aria-pressed="${on}">${covHTML(g==='m'?'musique':g==='z'?'zen':'son').replace('</span>',on?'<span class="eq"><i></i><i></i><i></i></span></span>':'</span>')}<span>${esc(n)}<small>${on?'En cours':esc(d)}</small></span></button>${on?`<input type="range" min="0" max="1" step="0.05" value="${v}" data-vol="${k}" aria-label="Volume : ${esc(n)}">`:''}</div>`};
+  $('#sounds').innerHTML=C.sounds.filter(x=>!x[3]).map(card).join('');$('#musics').innerHTML=C.sounds.filter(x=>x[3]==='m').map(card).join('');$('#alts').innerHTML=C.sounds.filter(x=>x[3]==='g').map(card).join('');$('#zens').innerHTML=C.sounds.filter(x=>x[3]==='z').map(card).join('');
   $('#sndState').textContent=a.length?`En cours : ${a.map(k=>EX['snd:'+k]).join(', ')}.`:'Aucun son en cours.';$('#sndStop').hidden=!a.length}
 $('#sounds').onclick=$('#musics').onclick=$('#alts').onclick=e=>{const b=e.target.closest('[data-snd]');if(!b)return;const k=b.dataset.snd;const was=SND.active().length;
   if(SND.active().includes(k))SND.off(k);else{SND.on(k,ST.prof.sndVol[k]);if(!was)SND.timer(+$('#sndTimer').value)}haptic()};

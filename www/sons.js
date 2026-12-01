@@ -119,6 +119,27 @@ const SND={
  harpe(o,w){const sc=[261.63,293.66,329.63,392,440,523.25,587.33,659.25,783.99];const roots=[130.81,110,146.83,98];let n=0,i=0,ph=0;
   return{nodes:[],tick(t){if(n<t+.5){const T=Math.max(n,t)+.05,r=roots[i%roots.length];pluck(o,w,T,r,.14,5);
     const base=Math.floor(R()*3),len=4+Math.floor(R()*3);for(let k=0;k<len;k++)pluck(o,w,T+.45+k*rr(.38,.55),sc[(base+k*2+ph)%sc.length],.1,3.2);ph=(ph+1)%3;i++;n=T+rr(6,8)}}}},
+ /* — sons de méditation — */
+ tibet(o,w){const F=[130.81,146.83,164.81,196,220,98];let n=0;return{nodes:[],tick(t){if(n<t+.4){const T=Math.max(n,t)+.05;
+   tbowl(o,w,T,F[Math.floor(R()*F.length)],rr(.7,1),pan(rr(-.6,.6)));if(R()<.35)tbowl(o,w,T+rr(2,4),F[Math.floor(R()*F.length)],rr(.4,.6),pan(rr(-.6,.6)));n=T+rr(7,13)}}}},
+ frotte(o,w){const a=A(),t0=a.currentTime,f0=rr(0,1)<.5?146.83:130.81,g=gn(0),out=gn(1);g.connect(out);out.connect(o);out.connect(w);
+  g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.05,t0+8);
+  const O=[[1,.5,-.3],[1,.5,.35],[2.71,.9,-.4],[2.71,.9,.45],[5.15,.25,0]].map(([r,v,d])=>{const os=osc('sine',f0*r+d),og=gn(v);os.connect(og).connect(g);os.start(t0);return os});
+  const lfo=osc('sine',.07),lg=gn(.022);lfo.connect(lg).connect(g.gain);lfo.start(t0);O.push(lfo);
+  return{nodes:O,tick(){}}},
+ cristal(o,w){const F=[261.63,293.66,329.63,392,440,523.25];let n=0;return{nodes:[],tick(t){if(n<t+.4){const T=Math.max(n,t)+.05,f=F[Math.floor(R()*F.length)],p=pan(rr(-.7,.7));p.connect(o);p.connect(w);
+   for(const [r,v,d] of [[1,.09,22],[2,.018,12],[3,.006,7]]){for(const det of [-.25,.25]){const os=osc('sine',f*r+det),g=gn(0);g.gain.setValueAtTime(0,T);g.gain.linearRampToValueAtTime(v,T+.4);g.gain.exponentialRampToValueAtTime(.0001,T+d);os.connect(g).connect(p);os.start(T);os.stop(T+d+.1)}}
+   n=T+rr(9,16)}}}},
+ gong(o,w){let n=0;return{nodes:[],tick(t){if(n<t+.4){const T=Math.max(n,t)+.05,f0=rr(52,62),lp=bq('lowpass',900,.5),g=gn(0);lp.connect(g);g.connect(o);g.connect(w);
+   g.gain.setValueAtTime(0,T);g.gain.linearRampToValueAtTime(.16,T+1.8);g.gain.exponentialRampToValueAtTime(.0001,T+28);lp.frequency.setValueAtTime(380,T);lp.frequency.linearRampToValueAtTime(1100,T+3);lp.frequency.exponentialRampToValueAtTime(300,T+24);
+   for(const r of [1,1.47,2.09,2.56,3.12,3.9,4.7,5.6]){const os=osc('sine',f0*r*rr(.995,1.005)),og=gn(.5/r);os.connect(og).connect(lp);os.start(T);os.stop(T+28.2)}
+   n=T+rr(26,40)}}}},
+ bourdon(o,w){const a=A(),t0=a.currentTime,f0=136.1,lp=bq('lowpass',700,.8),g=gn(0);lp.connect(g);g.connect(o);g.connect(w);g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.07,t0+6);
+  const O=[[.5,.9,'sine'],[1,.6,'sawtooth'],[1.5,.35,'sawtooth'],[2,.25,'triangle'],[1,.6,'sawtooth']].map(([r,v,ty],i)=>{const os=osc(ty,f0*r);os.detune.value=i===4?6:i===1?-6:0;const og=gn(v);os.connect(og).connect(lp);os.start(t0);return os});
+  let n=0;return{nodes:O,tick(t){if(n<t+.3){const T=Math.max(n,t),d=rr(5,9);lp.frequency.setTargetAtTime(rr(450,1200),T,d/2);n=T+d}}}},
+ temple(o,w){let n=0;const lp=bq('lowpass',2400,.5);lp.connect(o);lp.connect(w);return{nodes:[],tick(t){if(n<t+.4){const T=Math.max(n,t)+.05,f=[220,246.94,196][Math.floor(R()*3)],p=pan(rr(-.8,.8));p.connect(lp);
+   for(const [r,v,d] of [[.5,.05,9],[1,.07,7],[1.19,.035,5],[1.56,.03,4.5],[2,.02,3.5],[2.51,.012,2.5]]){const os=osc('sine',f*r),g=gn(0);g.gain.setValueAtTime(0,T);g.gain.linearRampToValueAtTime(v,T+.01);g.gain.exponentialRampToValueAtTime(.0001,T+d);os.connect(g).connect(p);os.start(T);os.stop(T+d+.1)}
+   n=T+(R()<.3?rr(2.5,4):rr(10,20))}}}},
  nappe(o,w){const g=gn(0),lp=bq('lowpass',520,.7);lp.connect(g);g.connect(o);g.connect(w);const a=A(),t0=a.currentTime;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.09,t0+6);
   const O=[[110,-4],[110,4],[164.81,-3],[164.81,3],[220,0],[55,0]].map(([f,d],i)=>{const os=osc(i===5?'sine':'triangle',f);os.detune.value=d;const og=gn(i===5?.9:.5);os.connect(og).connect(lp);os.start(t0);return os});
   let n=0;return{nodes:O,tick(t){if(n<t+.3){const T=Math.max(n,t),d=rr(6,12);lp.frequency.setTargetAtTime(rr(320,900),T,d/2);n=T+d}}}},
@@ -174,8 +195,8 @@ const SND={
  gouttes(o,w){const s=src(S.buf.pink),hp=bq('highpass',900),g=gn(.05);s.connect(hp).connect(g).connect(o);let n=0,b=0;
   return{nodes:[s],tick(t){while(n<t+.5){const T=Math.max(n,t)+.03;drop(o,w,T,rr(1300,1700),b%2?.85:-.85,.09);b++;n=T+.85}}}}
 };
-const BASE={pluie:1.25,vagues:1,vent:1.1,foret:2.3,ruisseau:1.5,feu:.72,nuit:2.2,bol:2.6,musique:.7,brun:.7,orage:1.6,cascade:.9,carillon:3.2,matin:9,harpe:4,nappe:1,ronron:2.2,cigales:3.3,rose:.85,piano:5,kalimba:4.4,handpan:3,flute:1.1,berceuse:2.5,guitare:2.5,alterne:3,gouttes:3};
-const WET={foret:.35,bol:.7,musique:.6,vagues:.12,feu:.2,nuit:.25,orage:.25,carillon:.75,matin:.35,harpe:.7,nappe:.6,piano:.45,kalimba:.5,handpan:.55,flute:.55,berceuse:.5,guitare:.35,alterne:.3,gouttes:.25};
+const BASE={tibet:2.4,frotte:2.2,cristal:2.6,gong:1.6,bourdon:1.1,temple:3,pluie:1.25,vagues:1,vent:1.1,foret:2.3,ruisseau:1.5,feu:.72,nuit:2.2,bol:2.6,musique:.7,brun:.7,orage:1.6,cascade:.9,carillon:3.2,matin:9,harpe:4,nappe:1,ronron:2.2,cigales:3.3,rose:.85,piano:5,kalimba:4.4,handpan:3,flute:1.1,berceuse:2.5,guitare:2.5,alterne:3,gouttes:3};
+const WET={tibet:.7,frotte:.6,cristal:.75,gong:.55,bourdon:.45,temple:.85,foret:.35,bol:.7,musique:.6,vagues:.12,feu:.2,nuit:.25,orage:.25,carillon:.75,matin:.35,harpe:.7,nappe:.6,piano:.45,kalimba:.5,handpan:.55,flute:.55,berceuse:.5,guitare:.35,alterne:.3,gouttes:.25};
 
 function bird(o,w,t){const a=A(),p=rr(-.8,.8),f0=rr(2200,4400),n=1+Math.floor(R()*5),kind=Math.floor(R()*3);let T=t;
   for(let i=0;i<n;i++){const d=rr(.05,.14),os=osc('sine',f0),g=gn(0),pn=pan(p);
@@ -187,6 +208,9 @@ function bird(o,w,t){const a=A(),p=rr(-.8,.8),f0=rr(2200,4400),n=1+Math.floor(R(
 function cricket(o,t,f,p){const os=osc('sine',f),g=gn(0),pn=pan(p);os.connect(g).connect(pn).connect(o);let T=t;
   for(let i=0;i<3;i++){g.gain.setValueAtTime(0,T);g.gain.linearRampToValueAtTime(.018,T+.004);g.gain.linearRampToValueAtTime(0,T+.018);T+=.032}
   os.start(t);os.stop(T+.05)}
+/* bol tibétain : harmoniques inharmoniques qui « battent » lentement, longue résonance */
+function tbowl(o,w,t,f0,v,p){p.connect(o);p.connect(w);for(const [r,a,d] of [[1,.12,16],[2.76,.07,11],[5.4,.03,6],[8.93,.012,3.5]]){for(const det of [-.45,.45]){const os=osc('sine',f0*r+det),g=gn(0);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a*v,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);os.connect(g).connect(p);os.start(t);os.stop(t+d+.1)}}}
 function bowl(o,w,t){const f0=[196,174.61,220,164.81][Math.floor(R()*4)],P=[[1,.13,11],[2.71,.07,7.5],[5.15,.035,4.5],[8.47,.016,3]];
   for(const [r,v,d] of P){for(const det of [-.35,.35]){const os=osc('sine',f0*r+det),g=gn(0);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d);
     os.connect(g);g.connect(o);g.connect(w);os.start(t);os.stop(t+d+.1)}}}

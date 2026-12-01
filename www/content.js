@@ -298,9 +298,11 @@ sounds: [
  ['gouttes','Gouttes gauche-droite','Des gouttes d’eau qui tombent à gauche, puis à droite.','g'],
  ['orage','Orage lointain','Pluie fine et tonnerre au loin.'],['cascade','Cascade','Une chute d’eau puissante et régulière.'],['carillon','Carillon à vent','Des notes qui tintent au gré de la brise.'],
  ['matin','Oiseaux du matin','Un jardin qui s’éveille.'],['harpe','Harpe douce','Des arpèges lents et lumineux.','m'],['nappe','Nappe méditative','Un son grave et profond pour méditer.'],
+ ['tibet','Bols tibétains','Plusieurs bols qui résonnent et se répondent.','z'],['frotte','Bol frotté','Le chant continu d’un bol qu’on fait tourner.','z'],['cristal','Bols de cristal','Des notes pures et lumineuses, très longues.','z'],
+ ['gong','Gong doux','Une vague grave et enveloppante, de loin en loin.','z'],['bourdon','Bourdon « Om »','Un son grave et continu qui porte la méditation.','z'],['temple','Cloches de temple','Des cloches lointaines, dans l’air du matin.','z'],
  ['ronron','Chat qui ronronne','Un ronronnement chaud et apaisant.'],['cigales','Cigales','Un après-midi d’été dans le Sud.'],['rose','Bruit rose','Un souffle régulier pour dormir ou se concentrer.']
 ],
-mixes: [['Nuit de pluie',['pluie','feu']],['Orage au chalet',['orage','feu']],['Matin au jardin',['matin','ruisseau']],['Temple',['nappe','bol','carillon']],['Sieste d’été',['cigales','vent']],['Câlin du soir',['ronron','pluie']],['Bord de mer',['vagues','vent']],['Forêt paisible',['foret','ruisseau']],['Méditation',['bol','musique']],['Soir d’été',['nuit','musique']]],
+mixes: [['Nuit de pluie',['pluie','feu']],['Orage au chalet',['orage','feu']],['Matin au jardin',['matin','ruisseau']],['Temple',['nappe','bol','carillon']],['Méditation tibétaine',['tibet','bourdon']],['Cristal et pluie',['cristal','pluie']],['Temple au matin',['temple','matin']],['Sieste d’été',['cigales','vent']],['Câlin du soir',['ronron','pluie']],['Bord de mer',['vagues','vent']],['Forêt paisible',['foret','ruisseau']],['Méditation',['bol','musique']],['Soir d’été',['nuit','musique']]],
 
 progs: [
  {id:'anx',n:'Anxiété quotidienne',d:"Apprivoiser l'inquiétude de tous les jours.",s:[

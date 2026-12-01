@@ -88,7 +88,7 @@ w.addEventListener('load',async()=>{try{
   click('#plClose');ok(/Scan du soir/.test($('#resume').textContent),'reprise de lecture proposée');
   click($('#calTabs [data-t="histoires"]'));ok(d.querySelectorAll('#stories .item').length===12,'12 histoires');
   click($('#stories [data-ex="story:phare"]'));ok(/phare/.test($('#plT').textContent),'histoire ouverte');click('#plClose');
-  click($('#calTabs [data-t="sons"]'));ok(d.querySelectorAll('#sounds .sndc').length===17,'17 ambiances');ok(d.querySelectorAll('#musics .sndc').length===8,'8 musiques');ok(d.querySelectorAll('#alts .sndc').length===2,'2 sons gauche-droite');
+  click($('#calTabs [data-t="sons"]'));ok(d.querySelectorAll('#sounds .sndc').length===17,'17 ambiances');ok(d.querySelectorAll('#musics .sndc').length===8,'8 musiques');ok(d.querySelectorAll('#zens .sndc').length===6,'6 sons de méditation');ok(d.querySelectorAll('#alts .sndc').length===2,'2 sons gauche-droite');
   click($('#musics [data-snd="piano"]'));ok(/Piano doux/.test($('#sndState').textContent),'musique lancée');click('#sndStop');await wait(50);
   click($('#sounds [data-snd="pluie"]'));click($('#sounds [data-snd="feu"]'));ok(/Pluie douce, Feu/.test($('#sndState').textContent),'mélange de deux sons');
   ok(!!$('#sounds [data-vol="pluie"]'),'réglage de volume par son');click('#sndStop');await wait(50);ok(/Aucun/.test($('#sndState').textContent),'tout arrêter');
