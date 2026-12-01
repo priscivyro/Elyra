@@ -44,23 +44,25 @@ def cadre(im, w, h):
 def cands():
     C, planches = {}, []
     for rid, q in Q.items():
-        L = []
-        for src in (openverse, commons):
-            try: L += src(q)
-            except Exception as e: print(rid, src.__name__, e)
-            if len(L) >= 4: break
+        L, vus = [], set()
+        for qq in q.split('|'):
+            for src in (openverse, commons):
+                try: L += [c for c in src(qq) if c['url'] not in vus and not vus.add(c['url'])][:3]
+                except Exception as e: print(rid, src.__name__, e)
+        L = L[:8]
         ok = []
         for c in L:
-            if len(ok) >= 4: break
+            if len(ok) >= 8: break
             try: c['_im'] = cadre(image(c['url']), 240, 160); ok.append(c)
             except Exception as e: print(rid, 'image', e)
         C[rid] = [{k: v for k, v in c.items() if k != '_im'} for c in ok]
-        row = Image.new('RGB', (4 * 244 + 150, 164), 'white'); d = ImageDraw.Draw(row); d.text((4, 70), rid, fill='black')
+        row = Image.new('RGB', (8 * 244 + 150, 164), 'white'); d = ImageDraw.Draw(row); d.text((4, 70), rid, fill='black')
         for i, c in enumerate(ok): row.paste(c['_im'], (150 + i * 244, 2)); d.text((154 + i * 244, 4), str(i), fill='yellow')
         planches.append(row); print(rid, len(ok))
-    json.dump(C, open(os.path.join(ICI, 'candidates.json'), 'w'), ensure_ascii=False, indent=1)
+    f = os.path.join(ICI, 'candidates.json'); C = {**(json.load(open(f)) if os.path.exists(f) else {}), **C}
+    json.dump(C, open(f, 'w'), ensure_ascii=False, indent=1)
     for k in range(0, len(planches), 7):
-        P = planches[k:k + 7]; s = Image.new('RGB', (P[0].width, 164 * len(P)), 'white')
+        P = planches[k:k + 7]; s = Image.new('RGB', (P[0].width, 164 * len(P)), 'white'); [os.remove(os.path.join(ICI, x)) for x in os.listdir(ICI) if x.startswith('planche') and k == 0]
         for i, p in enumerate(P): s.paste(p, (0, i * 164))
         s.save(os.path.join(ICI, f'planche{k // 7}.jpg'), quality=80)
 
