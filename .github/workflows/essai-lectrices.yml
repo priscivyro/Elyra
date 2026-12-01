@@ -1,0 +1,32 @@
+name: Essai voix (lectrices)
+# Essai ponctuel : la même phrase avec plusieurs voix féminines françaises (LibriVox, domaine public). Rien n'est modifié dans l'appli.
+on:
+  push:
+    paths: ['tools/voix/essai_lectrices.py', '.github/workflows/essai-lectrices.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  essai:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Installer (gratuit et open source)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install -q "chatterbox-tts @ git+https://github.com/resemble-ai/chatterbox@ab55923c27757c90cfcc407baa57dc25a7d25217" remotezip librosa soundfile --extra-index-url https://download.pytorch.org/whl/cpu
+      - name: Voix actuelle (SIWIS)
+        run: python tools/voix/reference_siwis.py ref.wav
+      - name: Lectrices et essais
+        run: python tools/voix/essai_lectrices.py ref.wav essai
+      - name: Ranger les extraits dans la branche « essai-lectrices »
+        run: |
+          mkdir -p /tmp/out && cp essai/* /tmp/out/ && ls -la /tmp/out
+          git config user.name "ELYRA" && git config user.email "elyra@users.noreply.github.com"
+          git checkout --orphan essai-lectrices && git rm -rfq . && cp /tmp/out/* . && git add -A
+          git commit -qm "Essai voix : lectrices" && git push -f origin essai-lectrices
