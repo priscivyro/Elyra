@@ -18,8 +18,25 @@ TONS = {
 }
 VITESSE = 1.45  # caractères calculés par seconde sur un serveur gratuit GitHub (mesuré)
 
+# Moteur : « chatterbox » (voix C d'origine) ou « kyutai » (Kyutai TTS 1.6B, français natif, licence CC BY 4.0).
+MOTEUR = os.environ.get('MOTEUR', 'chatterbox')
+VOIX_K = 'cml-tts/fr/10177_10625_000134-0003.wav'  # voix française féminine choisie (base CML-TTS, CC BY 4.0)
+# L'émotion selon la situation : température (variété de l'intonation), cfg (netteté), tempo (débit, sans changer la hauteur).
+TONS_K = {
+    'calme':      dict(temp=0.50, cfg=2.0, tempo=0.88, cps=12.5),
+    'doux':       dict(temp=0.55, cfg=2.0, tempo=0.84, cps=11.5),
+    'chaleureux': dict(temp=0.65, cfg=2.0, tempo=0.91, cps=13.0),
+    'lumineux':   dict(temp=0.75, cfg=2.3, tempo=0.96, cps=14.0),
+}
+if MOTEUR == 'kyutai':
+    VITESSE = 4.0
+
 
 def nom(texte, ton):
+    if MOTEUR == 'kyutai':
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from rythme import prononce
+        return hashlib.sha1(f'k1|{ton}|{prononce(texte)}'.encode('utf-8')).hexdigest()[:14] + '.mp3'
     # Les phrases corrigées pour la prononciation (« sans ») ont un nouveau nom : elles sont refaites.
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     from rythme import prononce
@@ -65,7 +82,59 @@ def plan(lignes_path, deja, plan_dir):
             f.write(f'lots={json.dumps(list(range(n)))}\n')
 
 
+def rendre_k(lot_path, out, minutes_max):
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from rythme import phrases, pause_apres, assemble, FILTRE, prononce
+    import torch
+    from moshi.models.loaders import CheckpointInfo
+    from moshi.models.tts import DEFAULT_DSM_TTS_REPO, TTSModel
+    debut = time.time(); limite = debut + float(minutes_max) * 60
+    lot = json.load(open(lot_path, encoding='utf-8')); os.makedirs(out, exist_ok=True)
+    tts = TTSModel.from_checkpoint_info(CheckpointInfo.from_hf_repo(DEFAULT_DSM_TTS_REPO), n_q=32, temp=0.6, device='cpu')
+    vp = tts.get_voice_path(VOIX_K); sr = tts.mimi.sample_rate
+    print(f'Kyutai prêt en {time.time() - debut:.0f} s, {len(lot)} phrases à faire', flush=True)
+
+    def une(p, r):
+        tts.temp = r['temp']
+        entries = tts.prepare_script([p], padding_between=1)
+        cond = tts.make_condition_attributes([vp], cfg_coef=r['cfg'])
+        with torch.no_grad():
+            res = tts.generate([entries], [cond])
+            with tts.mimi.streaming(1):
+                pcm = [np.clip(tts.mimi.decode(f[:, 1:, :]).cpu().numpy()[0, 0], -1, 1) for f in res.frames[tts.delay_steps:]]
+        return np.concatenate(pcm).astype(np.float32)
+
+    faits = 0
+    for texte, ton in sorted(lot, key=lambda x: x[1]):
+        dst = os.path.join(out, nom(texte, ton))
+        if os.path.exists(dst):
+            continue
+        if time.time() > limite:
+            print('Limite de temps atteinte : le reste sera fait au prochain passage.', flush=True); break
+        r = TONS_K[ton]; t0 = time.time(); morceaux = []
+        ps = phrases(prononce(texte))
+        for i, p in enumerate(ps):
+            attendu = len(p) / r['cps'] + 0.6; best, ecart = None, 1e9
+            for essai in range(3):
+                a = une(p, r); d = a.size / sr; e = abs(math.log(max(d, 0.05) / attendu))
+                if e < ecart: best, ecart = a, e
+                if 0.45 * attendu < d < 2.2 * attendu + 1.5: break
+                print(f'  essai {essai + 1} écarté ({d:.1f} s pour ~{attendu:.1f} s) : {p[:50]}', flush=True)
+            morceaux.append((best, pause_apres(p, i == len(ps) - 1)))
+        audio = assemble(morceaux, sr); tmp = dst + '.wav'
+        with wave.open(tmp, 'wb') as w:
+            w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr)
+            w.writeframes((np.clip(audio, -1, 1) * 32767).astype('<i2').tobytes())
+        subprocess.run(['ffmpeg', '-v', 'fatal', '-y', '-i', tmp, '-af', f"atempo={r['tempo']}," + FILTRE, '-ac', '1', '-ar', '24000',
+                        '-c:a', 'libmp3lame', '-b:a', '48k', dst], check=True)
+        os.remove(tmp); faits += 1
+        print(f'[{faits}/{len(lot)}] {ton:10s} {len(texte):4d} car. en {time.time() - t0:.0f} s', flush=True)
+    print(f'Lot terminé : {faits} phrases en {(time.time() - debut) / 60:.0f} min')
+
+
 def rendre(ref, lot_path, out, minutes_max):
+    if MOTEUR == 'kyutai':
+        return rendre_k(lot_path, out, minutes_max)
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     from rythme import phrases, pause_apres, assemble, FILTRE, prononce
     import torch
@@ -149,7 +218,7 @@ def fusion(lignes_path, out, dirs):
         if f.endswith('.mp3') and f not in garde:
             os.remove(os.path.join(out, f))
     complet = len(items) == len(lignes)
-    json.dump({'v': 1, 'engine': 'chatterbox', 'complete': complet, 'items': items},
+    json.dump({'v': 1, 'engine': MOTEUR, 'complete': complet, 'items': items},
               open(os.path.join(out, 'index.json'), 'w', encoding='utf-8'), ensure_ascii=False)
     print(f'Voix C : {len(items)} / {len(lignes)} phrases prêtes' + (' (complet)' if complet else ''))
 

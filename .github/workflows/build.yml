@@ -141,6 +141,10 @@ jobs:
         run: |
           mkdir -p /tmp/voixc
           gh release download voix-c -p voix-c.zip -R "$GITHUB_REPOSITORY" -D /tmp && unzip -q -o /tmp/voix-c.zip -d /tmp/voixc || echo "Pas encore de voix C : voix Piper."
+          mkdir -p /tmp/voixk
+          if gh release download voix-k -p voix-k.zip -R "$GITHUB_REPOSITORY" -D /tmp 2>/dev/null && unzip -q -o /tmp/voix-k.zip -d /tmp/voixk && grep -q '"complete": true' /tmp/voixk/index.json; then
+            echo "Voix K (Kyutai) complète : elle remplace la voix C."; rm -rf /tmp/voixc && mv /tmp/voixk /tmp/voixc
+          else echo "Voix K pas encore complète : on garde la voix C."; fi
           python tools/voix/fusion_seances.py voix-cache/siwis-piper /tmp/voixc voix-cache/siwis
       - name: Voix humaines Microsoft (si le compte gratuit est configuré)
         env:

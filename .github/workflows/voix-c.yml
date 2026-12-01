@@ -4,9 +4,6 @@ name: Voix C (Chatterbox) des séances
 # puis l'appli est reconstruite. Seules les phrases nouvelles ou modifiées sont recalculées.
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ['www/content.js', 'www/seances.js', 'tools/voix/voix_c.py', 'tools/voix/lignes_c.mjs', 'tools/voix/rythme.py', '.github/workflows/voix-c.yml']
 permissions:
   contents: write
   actions: write
