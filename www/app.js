@@ -2,7 +2,7 @@
 {
 /* ============ CONFIGURATION ============ */
 const CHAT_URL="https://claude.ai/artifact/DQzS1B9ompRWMjSAXfYHuy";
-const APP_VERSION="2.24.0";
+const APP_VERSION="2.25.0";
 const C=window.ELYRA_CONTENT, SND=window.ElyraSons, O=window.ELYRA_OUTILS;
 for(const p of ((window.ELYRA_MUSIQUE||{}).pistes||[]))C.sounds.push(['mu_'+p[0],p[1],(p[3]==='ambient'?'Ambient':'Méditation')+' · '+p[2]+' · '+Math.max(1,Math.round(p[4]/60))+' min','r']);
 
@@ -117,9 +117,11 @@ function stopVoice(){VA.n++;if(VA.src){try{VA.src.stop()}catch(e){}VA.src=null}i
 
 /* ============ NAVIGATION ============ */
 const VIEWS=['programmes','sante','relacher','instant','tcc','accueil','elyra','calme','journal','pensee','moi','programme','parcours','sommeil','progres','kit','espace','comprendre','outils','outil','expo','corps','consult'];
-const TABOF={programmes:'moi',sante:'moi',relacher:'moi',instant:'calme',tcc:'moi',outils:'moi',outil:'moi',expo:'moi',corps:'moi',consult:'moi',programme:'moi',parcours:'moi',sommeil:'moi',progres:'moi',kit:'moi',espace:'moi',comprendre:'moi',pensee:'journal'};
-const TABS=[['accueil','Accueil','<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/>'],['elyra','ELYRA','<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/>'],
- ['calme','Calme','<circle cx="12" cy="12" r="8"/><path d="M8 13c1.5-2 2.5-2 4 0s2.5 2 4 0"/>'],['journal','Journal','<path d="M6 3h12v18H6z"/><path d="M9 8h6M9 12h6M9 16h3"/>'],['moi','Moi','<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>']];
+const TABOF={programmes:'programmes',relacher:'programmes',programme:'programmes',parcours:'programmes',tcc:'programmes',expo:'programmes',sante:'sante',corps:'sante',consult:'sante',instant:'calme',outils:'moi',outil:'moi',sommeil:'moi',progres:'moi',kit:'moi',espace:'moi',comprendre:'moi',journal:'moi',pensee:'moi'};
+const TABS=[['accueil','Accueil','<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/>'],['elyra','Parler','<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/>'],
+ ['calme','Méditer','<circle cx="12" cy="12" r="8"/><path d="M8 13c1.5-2 2.5-2 4 0s2.5 2 4 0"/>'],['programmes','Programmes','<path d="M4 19c4 0 4-6 8-6s4-6 8-6"/><circle cx="4" cy="19" r="1.5"/><circle cx="20" cy="7" r="1.5"/>'],
+ ['sante','Santé','<path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/><path d="M8 12h2l1-2 2 4 1-2h2"/>']];
+$('#nav').addEventListener('click',e=>{const a=e.target.closest('a[data-k="sante"]');if(a&&window.ElyraSante)setTimeout(()=>window.ElyraSante.render('hub'),30)});
 $('#nav').innerHTML=TABS.map(([k,n,p])=>`<a href="#${k}" data-k="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>${n}</a>`).join('');
 const cur=()=>{const v=(location.hash||'#accueil').slice(1);return VIEWS.includes(v)?v:'accueil'};
 function shortcut(k){if(k==='sos'){location.replace('#accueil');setTimeout(openSOS,60);return true}if(k==='respirer'){location.replace('#calme');setTimeout(()=>calTab('respirer'),60);return true}return false}
@@ -973,7 +975,7 @@ function toolRead(){const T=O.tools[TR.k],st=T.s[TR.i];if(!st||!st.k)return;
   else if(st.t==='scale'){const r=$('#trR');if(r)TR.ans[st.k]=+r.value}
   else if(st.t==='one'||st.t==='chips'){const v=$$('#trCh button[aria-pressed=true]').map(b=>b.dataset.v);TR.ans[st.k]=st.t==='one'?(v[0]||''):v}}
 /* biofeedback respiratoire */
-function bioHTML(){return `<h2>Respire avec la goutte</h2><p class="sub">Appuie et garde le doigt pendant que tu inspires. Relâche pendant que tu expires. Fais au moins une dizaine de respirations.</p>
+function bioHTML(){return `<h2>Respire avec la lumière</h2><p class="sub">Appuie et garde le doigt pendant que tu inspires. Relâche pendant que tu expires. Fais au moins une dizaine de respirations.</p>
   <div class="bio"><div class="biom" id="bioM"></div><button type="button" class="biop" id="bioP">Appuie pour inspirer</button></div>
   <div class="biostats"><div><b id="bioR">–</b><small>respirations par minute</small></div><div><b id="bioX">–</b><small>expiration ÷ inspiration</small></div><div><b id="bioN">0</b><small>respirations</small></div></div>
   <div class="biog" aria-hidden="true"><span class="zone"></span><i id="bioG"></i></div><p class="biol"><span>Rapide</span><span style="margin-right:7%">Apaisant</span></p>

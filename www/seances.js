@@ -736,7 +736,7 @@ if(C.tcc){
   ['med:yogamatin',"Réveiller le corps en douceur."],['med:yogachaise',"Au bureau, ou quand se lever est difficile."],['med:yogasoir',"Relâcher la journée avant de dormir."],['med:bureau',"Délier le corps entre deux tâches."],['med:epaules',"Nuque, épaules et haut du dos."],
   ['med:ancrage54321',"Revenir ici et maintenant par les cinq sens."],['med:ancragepieds',"Une minute pour te sentir solide."],['med:jacobson',"La relaxation musculaire progressive complète."],['med:jacobsonexpress',"La même, en cinq minutes."]]]);
  C.tcc.push(['Respirer et visualiser',"Ralentir le souffle, apaiser l'esprit par l'image.",[
-  ['outil:bio',"Vois ton propre rythme de respiration et apprends à le ralentir."],['med:expiration',"Expirer plus longtemps qu'on inspire."],['br:longue',"Le rythme 4-8, guidé par la goutte."],['med:lumiere',"Une lumière douce qui traverse le corps."],['med:lac',"Ton esprit comme un lac qui se calme."]]]);
+  ['outil:bio',"Vois ton propre rythme de respiration et apprends à le ralentir."],['med:expiration',"Expirer plus longtemps qu'on inspire."],['br:longue',"Le rythme 4-8, guidé par la lumière."],['med:lumiere',"Une lumière douce qui traverse le corps."],['med:lac',"Ton esprit comme un lac qui se calme."]]]);
 }
 C.situations.push(['bouger','Bouger en douceur',['yogamatin','yogachaise','bureau','epaules','yogasoir']]);
 })();

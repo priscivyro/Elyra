@@ -23,6 +23,7 @@ const RUB=[
  ['Santé & Équilibre','Mon équilibre du jour, cycle, hormones','sante equilibre cycle regles hormones menopause perimenopause energie digestion eau','#sante'],
  ['Mon corps','Sensations, silhouette, historique','corps sensation sensations symptome symptomes douleur silhouette','#corps'],
  ['Mes analyses','Prises de sang, glycémie','analyses prise de sang bilan labo laboratoire tsh t4 thyroide hashimoto glycemie glucose insuline hba1c ferritine fer vitamine cholesterol pdf','sgo:ana'],
+ ['Scanner mon assiette','Une photo du repas, les aliments reconnus','scanner scan photo assiette repas plat aliments reconnaitre','sgo:repas'],
  ['Nutrition & repas','Scanner, journal alimentaire, parcours','nutrition repas manger scanner photo assiette calories proteines insuline fodmap hashimoto alimentation','sgo:nut'],
  ['Recettes & menus','Menus de la semaine, liste de courses','recettes recette menu menus courses cuisine','sgo:rec'],
  ['Programmes santé','Énergie, sommeil, digestion, 14 et 30 jours','programmes energie digestion habitudes menopause securite act 14 30 jours','sgo:prog'],
@@ -62,7 +63,7 @@ const BES=[
  ['hormones','🌸','Cycle, hormones, ménopause','Règles, SPM, bouffées de chaleur.',"Ton corps change selon les périodes : les suivre aide à mieux comprendre tes hauts et tes bas.",
   ['#sante'],['med:douceur','med:scan','med:relax'],['sgo:ana','sgo:prog','#consult']],
  ['manger','🍽️','Manger mieux, énergie, digestion','Repas, ventre, fatigue.',"De petits changements dans l'assiette, sans régime ni restriction.",
-  ['sgo:nut'],['med:minute','med:tisane'],['sgo:rec','sgo:prog','sgo:ana']],
+  ['sgo:repas'],['med:minute','med:tisane'],['sgo:nut','sgo:rec','sgo:prog','sgo:ana']],
  ['souffler','😮‍💨','Juste souffler','Une pause, tout de suite.',"Une minute suffit pour commencer.",
   ['med:minute'],['med:pause','med:respi','med:expiration','med:lac','med:jardin'],['#calme','#instant']]];
 const PH={crise:'vague',rumine:'riviere',anxiete:'nuages',tensions:'epaules',surveille:'intero',jambes:'marche',sommeil:'dodo',soir:'soir',travail:'bureau',avant:'avant',moral:'douceur',hormones:'jardin',manger:'tisane',souffler:'respi'};

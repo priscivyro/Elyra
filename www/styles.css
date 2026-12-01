@@ -864,3 +864,7 @@ html[data-theme=dark] .crise-g button{background:rgba(255,255,255,.08)}
 .pga small{display:block;color:var(--soft);font-size:.8rem;margin-top:2px}.pga-s{color:var(--saged,#2f6f5f)!important}
 .pga-bar{display:block;height:6px;border-radius:9px;background:var(--line,#eee);margin-top:8px;overflow:hidden}.pga-bar i{display:block;height:100%;background:var(--sage,#9CB8A6);border-radius:9px}
 #pgAll .row.chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}#pgAll .row.chips button{flex:none}
+.moib{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:inherit;margin-left:auto;margin-right:8px}
+.moib svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+#v-moi.on~* .moib,.moib[aria-current]{background:var(--lavs)}
+.moib+.thm{margin-left:0}
