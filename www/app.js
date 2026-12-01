@@ -2,7 +2,7 @@
 {
 /* ============ CONFIGURATION ============ */
 const CHAT_URL="https://claude.ai/artifact/DQzS1B9ompRWMjSAXfYHuy";
-const APP_VERSION="2.25.0";
+const APP_VERSION="2.25.1";
 const C=window.ELYRA_CONTENT, SND=window.ElyraSons, O=window.ELYRA_OUTILS;
 for(const p of ((window.ELYRA_MUSIQUE||{}).pistes||[]))C.sounds.push(['mu_'+p[0],p[1],(p[3]==='ambient'?'Ambient':'Méditation')+' · '+p[2]+' · '+Math.max(1,Math.round(p[4]/60))+' min','r']);
 
@@ -100,7 +100,7 @@ function oral(t){return String(t)
   .replace(/\b([Ss])ans\b(\s+)(?=[aeiouyàâéèêëîïôûAEIOUYÉÈÊ])/g,'$1anz$2').replace(/\b([Ss])ans\b/g,'$1an').replace(/(^|\s)(je|tu|me|te|se|n'?|Je|Tu|Me|Te|Se)\s+(res|pres)?sens\b/g,(x,a,b,c)=>a+b+' '+(c||'')+'san').replace(/(^|[.!?…]\s+|«\s*)(Res)?[Ss]ens\b(?!\s*(?:de|du|des|que|qu'))/g,(x,a,b)=>a+(b?'Ressan':'San')).replace(/[*_#>`~]/g,'').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu,'').replace(/\s{2,}/g,' ').trim()}
 function ttsSpeak(t,rate){t=oral(t);const cap=CapTTS();
   if(cap){try{cap.stop().catch(()=>{});cap.speak(capOpts(t,.9*rate)).catch(()=>{})}catch(e){}return}
-  try{const ss=window.speechSynthesis;if(!ss)return;ss.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';u.rate=.86*rate;u.pitch=.98;
+  try{const ss=window.speechSynthesis;if(!ss)return;ss.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';u.rate=.86*rate;u.pitch=.9;
     const v=voices.find(v=>v.name===ST.prof.vname)||voices.find(v=>/(premium|enhanced|améliorée|neural|natural)/i.test(v.name))||voices.find(v=>/fr[-_](BE|FR)/i.test(v.lang))||voices[0];if(v)u.voice=v;ss.speak(u)}catch(e){}}
 function speak(t,force){stopVoice();const P=ST.prof;if(!force&&(P.vmode==='off'||!sessVoice))return 0;const rate=+P.rate||1;
   const c=P.vmode!=='tel'?clip(t):null;
@@ -1394,6 +1394,9 @@ const cvVoice=()=>{const v=cvP().voice||'auto';if((v==='auto'||v==='humaine')&&S
 async function azureSay(text){text=oral(text);if(!PV.ac)PV.ac=new (window.AudioContext||window.webkitAudioContext)();
   const r=await fetch(VOIX_URL()+'/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,voice:VV()==='tom'?'m':'f'})});if(!r.ok)throw r;
   const buf=await r.arrayBuffer();const ab=await new Promise((ok,ko)=>{const p=PV.ac.decodeAudioData(buf,ok,ko);if(p&&p.then)p.then(ok,ko)});return{pcm:ab.getChannelData(0),sr:ab.sampleRate}}
+/* Voix de conversation rapprochée de la voix des séances (Kyutai, ~182 Hz) : la voix SIWIS (~217 Hz) est jouée un peu plus grave,
+   et calculée un peu plus vite pour garder le même débit. */
+const PV_PITCH=.86;
 const PV={state:'off',pct:0,w:null,cb:{},n:0,ac:null,src:null,raf:0,voice:'',ms:[]};
 const PV_TOTAL=92e6;
 const piperBase=()=>isNative?'https://priscivyro.github.io/Elyra/':new URL('.',location.href).href;
@@ -1409,7 +1412,7 @@ function piperStart(){if(PV.state==='loading'||(PV.state==='ready'&&PV.voice===p
     else if(m.type==='audio'){const c=PV.cb[m.id];delete PV.cb[m.id];PV.ms.push(m.ms);if(c)c.res(m)}
     else if(m.type==='error'){if(m.id!=null&&PV.cb[m.id]){PV.cb[m.id].rej(new Error(m.msg));delete PV.cb[m.id]}else if(PV.state!=='ready'){PV.state='error';PV.err=m.msg;piperUI()}}};
   PV.w.onerror=()=>{if(PV.state!=='ready'){PV.state='error';piperUI()}};
-  PV.w.postMessage({type:'init',base:piperBase(),voice:PV.voice,lengthScale:VV()==='tom'?1.12:1.18})}
+  PV.w.postMessage({type:'init',base:piperBase(),voice:PV.voice,lengthScale:VV()==='tom'?1.12:1.18*PV_PITCH})}
 function piperSay(text){text=oral(text);return new Promise((res,rej)=>{const id=++PV.n;PV.cb[id]={res,rej};PV.w.postMessage({type:'say',id,text});setTimeout(()=>{if(PV.cb[id]){delete PV.cb[id];rej(new Error('lent'))}},20000)})}
 /* Voix de conversation plus chaude : graves doux, aigus adoucis, petite pièce feutrée (comme les séances).
    Renvoie [entrée, sortie] d'une petite chaîne créée pour chaque phrase (la réverbération est calculée une fois). */
@@ -1418,7 +1421,7 @@ function pvWarm(ac){try{const f=(t,fr,gn,q)=>{const b=ac.createBiquadFilter();b.
   const lo=f('lowshelf',200,2.5),mid=f('peaking',3200,-1.5,1),hi=f('highshelf',7000,-2.5),out=ac.createGain(),wet=ac.createGain(),cv=ac.createConvolver();
   cv.buffer=PV.ir;wet.gain.value=.1;lo.connect(mid).connect(hi);hi.connect(out);hi.connect(cv).connect(wet).connect(out);return [lo,out]}catch(e){const g=ac.createGain();return [g,g]}}
 function pvPlay(pcm,sr,onEnd){try{if(!PV.ac)PV.ac=new (window.AudioContext||window.webkitAudioContext)();const ac=PV.ac;if(ac.state==='suspended')ac.resume();
-  const b=ac.createBuffer(1,pcm.length,sr);b.getChannelData(0).set(pcm);const s=ac.createBufferSource();s.buffer=b;s.playbackRate.value=+ST.prof.rate||1;
+  const b=ac.createBuffer(1,pcm.length,sr);b.getChannelData(0).set(pcm);const s=ac.createBufferSource();s.buffer=b;s.playbackRate.value=(VV()==='tom'?1:PV_PITCH)*(+ST.prof.rate||1);
   const g=ac.createGain();g.gain.value=1.5;const an=ac.createAnalyser();an.fftSize=1024;const W=pvWarm(ac);s.connect(W[0]);W[1].connect(g).connect(an).connect(ac.destination);
   PV.src=s;const d=new Float32Array(an.fftSize);
   const loop=()=>{if(PV.src!==s)return;an.getFloatTimeDomainData(d);let e=0;for(let i=0;i<d.length;i++)e+=d[i]*d[i];CV.face&&CV.face.level(Math.min(1,Math.sqrt(e/d.length)*6));PV.raf=requestAnimationFrame(loop)};loop();
@@ -1445,7 +1448,7 @@ function cvNext(){const it=CV.queue.shift();if(!it){CV.speaking=false;CV.face.qu
 function cvPhone(t,sec,fin){const rate=+ST.prof.rate||1;
   CV.face.talk(t,sec);const guard=setTimeout(fin,sec*1600+3000);const ok=()=>{clearTimeout(guard);fin()};
   const cap=CapTTS();
-  if(cap){try{cap.speak({text:t,lang:'fr-FR',rate:.95*rate,pitch:1,volume:1,category:'playback'}).then(ok,ok)}catch(e){ok()}return}
+  if(cap){try{cap.speak({text:t,lang:'fr-FR',rate:.95*rate,pitch:.9,volume:1,category:'playback'}).then(ok,ok)}catch(e){ok()}return}
   try{const ss=window.speechSynthesis;if(!ss){return}const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';u.rate=.95*rate;
     const v=voices.find(v=>v.name===ST.prof.vname)||voices.find(v=>/(premium|enhanced|améliorée|neural|natural)/i.test(v.name))||voices.find(v=>/fr[-_](BE|FR)/i.test(v.lang))||voices[0];if(v)u.voice=v;
     u.onboundary=e=>{CV.face.sync(e.charIndex||0,t)};u.onend=ok;u.onerror=ok;ss.speak(u)}catch(e){ok()}}
