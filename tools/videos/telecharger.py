@@ -21,16 +21,21 @@ for k, v in C.items():
     if os.path.exists(dst) and os.path.getsize(dst) > 100000:
         ok.append(k); credits.append([f"{v['titre']} (Mixkit)", f"https://mixkit.co/free-stock-video/{v['slug']}-{v['id']}/"]); continue
     raw = f'/tmp/{k}.mp4'
-    for u in essais(v):
-        try:
-            with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=120) as r, open(raw, 'wb') as f:
-                f.write(r.read())
-            if os.path.getsize(raw) > 200000: print('✓', k, u); break
-        except Exception as e:
-            print('…', k, u, e)
-    else:
+    cands = [v] + [{'id': a[0], 'slug': a[1], 'titre': a[2]} for a in v.get('alt', [])]
+    trouve = None
+    for cv in cands:
+        for u in essais(cv):
+            try:
+                with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=120) as r, open(raw, 'wb') as f:
+                    f.write(r.read())
+                if os.path.getsize(raw) > 200000: print('✓', k, u); trouve = cv; break
+            except Exception as e:
+                print('…', k, u, e)
+        if trouve: break
+    if not trouve:
         print('✗ pas de vidéo pour', k); continue
-    d = duree(raw); L = max(8.0, min(22.0, d - 0.5)); X = 2.0
+    v = trouve
+    d = duree(raw); L = max(6.0, min(22.0, d - 0.3)); X = 2.0
     # Boucle douce : la fin (fondu) rejoint exactement le début.
     fc = (f"[0:v]trim=0:{L},setpts=PTS-STARTPTS,scale=-2:720,fps=24,format=yuv420p,split[a][b];"
           f"[a]trim={X}:{L},setpts=PTS-STARTPTS[m];[b]trim=0:{X},setpts=PTS-STARTPTS[h];"
