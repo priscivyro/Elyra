@@ -106,6 +106,11 @@ w.addEventListener('load',async()=>{try{
   click('#moiRes [data-besback]');await wait(10);ok($('#moiRes').hidden&&!$('#moiHubs').hidden,'besoin : retour');
   {const R=w.ElyraRecherche.chercher('tsh');ok(R[0]&&R[0].t==='Mes analyses','recherche : TSH → Mes analyses');const R2=w.ElyraRecherche.chercher('dormir');ok(R2.some(x=>x.type==='Séance')&&R2.some(x=>/Sommeil|Je dors mal/.test(x.t)),'recherche : dormir → séances et rubrique');}
   $('#moiQ').value='jambes';$('#moiQ').dispatchEvent(new w.Event('input',{bubbles:true}));await wait(10);ok(d.querySelectorAll('#moiRes .moi-r').length>=2,'recherche : résultats affichés');$('#moiQ').value='';$('#moiQ').dispatchEvent(new w.Event('input',{bubbles:true}));
+  // Mes programmes : tous au même endroit, en cours d'abord, ouverture du bon module
+  go('#programmes');await wait(80);w.ElyraTousProgrammes.render();
+  ok(d.querySelectorAll('#pgAll .pga').length>=25&&/En cours/.test($('#pgAll').textContent)&&/Relâcher le corps anxieux/.test($('#pgAll').textContent)&&/Programme TAG/.test($('#pgAll').textContent),'mes programmes : les 25 réunis, en cours en premier');
+  click('#pgAll [data-pgf="som"]');await wait(15);ok(d.querySelectorAll('#pgAll .pga').length<8&&/Mieux dormir/.test($('#pgAll').textContent),'mes programmes : filtre par thème');
+  click('#pgAll [data-pgf=""]');await wait(15);{const L=$('#pgAll')._l,i=L.findIndex(x=>x.go==='sp:act14');click(`#pgAll [data-pga="${i}"]`);await wait(200);ok(/Vivre avec l'anxiété autrement/.test($('#santeBox').textContent)&&/sur 14/.test($('#santeBox').textContent),'mes programmes : ouvre le programme de 14 jours');}
   // Recettes & menus : filtre allergies, fiche, portions, menu de 7 jours, remplacement, liste de courses
   w.ElyraSante.render('hub');click('#santeBox [data-sa="rec"]');await wait(20);
   ok(d.querySelectorAll('#santeBox .rc-c').length>0&&/masquée/.test($('#santeBox').textContent)&&![...d.querySelectorAll('#santeBox .rc-c b')].some(b=>/Pâtes|Tartines|Wrap/.test(b.textContent)),'recettes : liste filtrée selon les allergies (gluten)');

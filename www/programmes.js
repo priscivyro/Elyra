@@ -123,7 +123,7 @@ const P=[
   ['Être douce avec soi',"Offre-toi un moment de bienveillance.",'med:douceur'],
   ['Bilan',"Qu'est-ce que tu retiens de ce mois ? Qu'est-ce que tu veux garder ?",'']]]];
 const RS=[['bien','Ça m\'a fait du bien'],['pareil','Neutre'],['dur','C\'était difficile']];
-const S=()=>{const s=A.st().prof.sante;if(!s.prog)s.prog={};return s};
+const S=()=>{const P=A.st().prof;if(!P.sante)P.sante={ok:null,stage:'',days:{},meno:{}};const s=P.sante;if(!s.prog)s.prog={};return s};
 let ui={k:null};
 function exLink(x){if(!x)return '';if(x.startsWith('rec:'))return `<button class="ghost mt" data-pgrec="${x.slice(4)}">Voir la recette</button>`;if(x==='snd')return `<a class="btn ghost mt" href="#calme">Ouvrir les sons et musiques</a>`;if(x==='col4')return `<button class="ghost mt" data-pgrec="col4">Voir l'idée gourmande</button>`;return `<button class="ghost mt" data-pgex="${x}">Faire l'exercice</button>`}
 function render(){const box=$('#santeBox');if(!box)return;const s=S();

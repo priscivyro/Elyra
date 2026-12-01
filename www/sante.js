@@ -34,6 +34,8 @@ function phase(date){const s=stats(),p=prev(),k=date||iso(Date.now());if(!s.P.le
 
 /* ---------- écrans ---------- */
 function render(v){const box=$('#santeBox');if(!box)return;const S=H();if(typeof v==='string')ui={v,mois:null,jour:null};
+  if(ui.v==='rec'&&window.ElyraRecettes)return window.ElyraRecettes.render('liste');
+  if(ui.v==='prog'&&window.ElyraProgrammes)return window.ElyraProgrammes.render(null);
   if(!S.ok)return consent(box);
   if(ui.v==='ana'&&window.ElyraAnalyses)return window.ElyraAnalyses.render('ana');
   if((ui.v==='nut'||ui.v==='repas')&&window.ElyraNutrition)return window.ElyraNutrition.render(ui.v);
@@ -99,7 +101,7 @@ function histo(box){const S=H(),N=30,ks=[...Array(N)].map((_,i)=>iso(Date.now()-
    <p class="note">Ce sont des statistiques descriptives, pas des mesures médicales.</p></div>`}
 
 function consent(box){box.innerHTML=`<div class="card sa-top"><h2>Ton espace santé, avec ton accord</h2>
-  <p class="mt">Ici, tu pourras suivre ton cycle, tes hormones, ton corps et, bientôt, ton alimentation. Ce sont des données très personnelles : voici comment ELYRA les protège.</p>
+  <p class="mt">Ici, tu pourras suivre ton cycle, tes hormones, ton corps, ton alimentation et tes analyses. Ce sont des données très personnelles : voici comment ELYRA les protège.</p>
   <ul class="sa-list"><li><b>Elles restent sur ton téléphone.</b> Personne d'autre ne les voit, aucune n'est envoyée sur Internet.</li>
    <li><b>Tu choisis</b> si ELYRA peut s'en servir, en résumé, dans vos conversations. Tu peux changer d'avis à tout moment.</li>
    <li><b>Tu peux tout exporter ou tout effacer</b>, quand tu veux.</li>

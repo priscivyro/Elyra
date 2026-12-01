@@ -18,6 +18,7 @@ const RUB=[
  ['Relâcher le corps','30 jours contre les tensions','relacher tension tensions muscles nuque machoire epaules dos hypervigilance jambes flottement corps surveiller','#relacher'],
  ["Apprivoiser l'anxiété",'Pensées, peurs, TCC','anxiete tcc pensees peur peurs exposition evitement comprendre','#tcc'],
  ['Programme TAG','8 modules TCC et ACT','tag programme anxiete generalisee inquietudes act','#programme'],
+ ['Mes programmes','Les 25 programmes, rangés par thème','programmes programme parcours 7 14 30 jours tag relacher en cours','#programmes'],
  ['Mon parcours','Programmes courts','parcours programme court','#parcours'],
  ['Santé & Équilibre','Mon équilibre du jour, cycle, hormones','sante equilibre cycle regles hormones menopause perimenopause energie digestion eau','#sante'],
  ['Mon corps','Sensations, silhouette, historique','corps sensation sensations symptome symptomes douleur silhouette','#corps'],

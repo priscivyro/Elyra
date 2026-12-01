@@ -857,3 +857,10 @@ html[data-theme=dark] .crise{background:linear-gradient(135deg,rgba(232,130,110,
 .crise-g button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border-radius:16px;border:0;background:rgba(255,255,255,.75);color:inherit;font:inherit;font-size:.78rem;line-height:1.15;cursor:pointer;text-align:center}
 html[data-theme=dark] .crise-g button{background:rgba(255,255,255,.08)}
 .crise-g button span{font-size:1.4rem}.crise-g button:first-child{background:#F08C78;color:#fff;font-weight:600}
+/* Mes programmes (tous) */
+.hub.hub3 a.hub-big{grid-column:span 2!important;background:linear-gradient(135deg,var(--lavs),var(--sages))!important;border:0!important}
+.pga{display:block;width:100%;text-align:left;margin-top:8px;padding:12px 14px;border-radius:18px;background:var(--card);border:1px solid var(--line);color:inherit;font:inherit;cursor:pointer}
+.pga-h{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.pga-h i{font-style:normal;font-size:.74rem;color:var(--soft);white-space:nowrap}
+.pga small{display:block;color:var(--soft);font-size:.8rem;margin-top:2px}.pga-s{color:var(--saged,#2f6f5f)!important}
+.pga-bar{display:block;height:6px;border-radius:9px;background:var(--line,#eee);margin-top:8px;overflow:hidden}.pga-bar i{display:block;height:100%;background:var(--sage,#9CB8A6);border-radius:9px}
+#pgAll .row.chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}#pgAll .row.chips button{flex:none}
