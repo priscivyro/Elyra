@@ -796,3 +796,6 @@ html[data-theme=dark] .nu-b{background:rgba(255,255,255,.06)}
 .nu-rp img{width:54px;height:54px;object-fit:cover;border-radius:12px}.nu-rp small{display:block;color:var(--soft)}
 .nu-n{font-weight:600;border:0;border-bottom:1px dashed var(--soft);background:transparent;color:inherit;font:inherit;font-weight:600;padding:2px 0;width:100%;max-width:220px}
 .nu-hint{width:100%;box-sizing:border-box}
+.rc-cov.ph{background-size:cover;background-position:center}.rc-cov.ph::after{display:none}
+.rc-cov.big.ph{height:200px}
+.rc-cred{font-size:.7rem;color:var(--soft);margin:4px 2px 0}.rc-cred a{color:inherit}

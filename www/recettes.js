@@ -43,7 +43,8 @@ const macro=(r,pers)=>{const T=N().tot(r[7].map(([n,g])=>({n,g})));const k=1/r[5
 let ui={v:'',cat:'tout',q:'',id:null,pers:null};
 
 function render(v){const box=$('#santeBox');if(!box)return;if(v)ui.v=v;if(ui.v==='recette')return fiche(box);if(ui.v==='menu')return menu(box);if(ui.v==='courses')return courses(box);return liste(box)}
-function carte(r){const m=macro(r),f=S().rec.fav.includes(r[0]);return `<button class="rc-c" data-rcid="${r[0]}"><span class="rc-cov rc-${r[2]}" aria-hidden="true"></span><span><b>${esc(r[1])}</b><small>${r[3]+r[4]} min · ≈ ${m.kcal} kcal · ${m.p} g de protéines${f?' · ★':''}</small></span></button>`}
+const PH=id=>(window.ELYRA_RECPHOTOS||{})[id],cov=(r,big)=>{const p=PH(r[0]);return `<span class="rc-cov${big?' big':''} rc-${r[2]}${p?' ph':''}"${p?` style="background-image:url(photos/recettes/${r[0]}.webp)"`:''} aria-hidden="true"></span>`};
+function carte(r){const m=macro(r),f=S().rec.fav.includes(r[0]);return `<button class="rc-c" data-rcid="${r[0]}">${cov(r)}<span><b>${esc(r[1])}</b><small>${r[3]+r[4]} min · ≈ ${m.kcal} kcal · ${m.p} g de protéines${f?' · ★':''}</small></span></button>`}
 function liste(box){const s=S(),al=(s.nut&&s.nut.al)||[],q=ui.q.toLowerCase();
   const L=R.filter(r=>(ui.cat==='tout'||r[2]===ui.cat||r[6].split(' ').includes(ui.cat)||(ui.cat==='fav'&&s.rec.fav.includes(r[0])))&&(!q||r[1].toLowerCase().includes(q)||r[7].some(([n])=>n.toLowerCase().includes(q)))&&ok(r));
   const hid=R.length-R.filter(ok).length;
@@ -56,7 +57,7 @@ function liste(box){const s=S(),al=(s.nut&&s.nut.al)||[],q=ui.q.toLowerCase();
    <p class="note">Valeurs nutritionnelles par portion, estimées à partir des grammes indiqués.</p>`}
 function fiche(box){const r=byId(ui.id);if(!r)return liste(box);const s=S(),pers=ui.pers||r[5],k=pers/r[5],m=macro(r),al=allerg(r),f=s.rec.fav.includes(r[0]);
   box.innerHTML=`<button class="ghost" data-rc="liste">← Recettes</button>
-   <div class="card mt"><div class="rc-cov big rc-${r[2]}" aria-hidden="true"></div><h2 class="mt">${esc(r[1])}</h2>
+   <div class="card mt">${cov(r,1)}${PH(r[0])?`<p class="rc-cred">Photo : ${esc(PH(r[0]).a||'auteur inconnu')} · ${esc(PH(r[0]).l)}${PH(r[0]).s?` · <a href="${esc(PH(r[0]).s)}" target="_blank" rel="noopener">source</a>`:''} · illustration, pas forcément la recette exacte</p>`:''}<h2 class="mt">${esc(r[1])}</h2>
     <p class="sub">${esc((MOM.find(x=>x[0]===r[2])||['',''])[1])} · préparation ${r[3]} min${r[4]?` · cuisson ${r[4]} min`:''}</p>
     <div class="nu-tot mt"><b>≈ ${m.kcal} kcal</b><span>Protéines ${m.p} g</span><span>Glucides ${m.c} g</span><span>Lipides ${m.l} g</span><span>Fibres ${m.f} g</span><span>(par portion)</span></div>
     ${al.length?`<p class="mt"><b>Allergènes :</b> ${esc(al.map(a=>a[1]).join(', '))}</p>`:'<p class="mt sub">Aucun allergène majeur parmi les ingrédients listés.</p>'}
