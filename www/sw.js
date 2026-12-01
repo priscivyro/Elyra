@@ -1,6 +1,6 @@
 // ELYRA — service worker : rend l'appli disponible hors ligne (iPhone / navigateur).
 // Changer VERSION à chaque mise à jour.
-const VERSION = 'elyra-2.12.0';
+const VERSION = 'elyra-2.13.0';
 const CORE = [
   './', 'index.html', 'styles.css', 'content.js', 'seances.js', 'art.js', 'mascotte.js', 'visage-elyra.jpg', 'photos/index.js', 'tag.js','outils.js','tcc.js','instant.js','relacher.js','config.js','live.js','piper-worker.js', 'sons.js', 'app.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png',
@@ -27,6 +27,7 @@ self.addEventListener('fetch', e => {
 
   // Vidéos : lues directement (lecture par morceaux), sans passer par le cache.
   if (url.pathname.includes('/videos/') && url.pathname.endsWith('.mp4')) return;
+  if (url.pathname.includes('/musique/') && url.pathname.endsWith('.mp3')) return;
 
   // Audios de la voix : copie gardée d'abord (ils ne changent jamais : le nom dépend du texte).
   if (url.pathname.includes('/voix/') && url.pathname.endsWith('.mp3')) {

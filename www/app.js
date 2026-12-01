@@ -2,8 +2,9 @@
 {
 /* ============ CONFIGURATION ============ */
 const CHAT_URL="https://claude.ai/artifact/DQzS1B9ompRWMjSAXfYHuy";
-const APP_VERSION="2.12.0";
+const APP_VERSION="2.13.0";
 const C=window.ELYRA_CONTENT, SND=window.ElyraSons, O=window.ELYRA_OUTILS;
+for(const p of ((window.ELYRA_MUSIQUE||{}).pistes||[]))C.sounds.push(['mu_'+p[0],p[1],(p[3]==='ambient'?'Ambient':'Méditation')+' · '+p[2]+' · '+Math.max(1,Math.round(p[4]/60))+' min','r']);
 
 /* ============ OUTILS ============ */
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -398,8 +399,8 @@ SND.onChange(why=>{const a=SND.active();
 function renderSounds(){const a=SND.active();
   $('#mixes').innerHTML=C.mixes.map(([n,l],i)=>`<button data-mix="${i}" aria-pressed="${l.length===a.length&&l.every(x=>a.includes(x))}">${esc(n)}</button>`).join('');
   const card=([k,n,d,g])=>{const on=a.includes(k);const v=ST.prof.sndVol[k]!=null?ST.prof.sndVol[k]:.8;
-    return `<div class="sndc" aria-current="${on}"><button class="go" data-snd="${k}" aria-pressed="${on}">${covHTML(g==='m'?'musique':g==='z'?'zen':'son').replace('</span>',on?'<span class="eq"><i></i><i></i><i></i></span></span>':'</span>')}<span>${esc(n)}<small>${on?'En cours':esc(d)}</small></span></button>${on?`<input type="range" min="0" max="1" step="0.05" value="${v}" data-vol="${k}" aria-label="Volume : ${esc(n)}">`:''}</div>`};
-  $('#sounds').innerHTML=C.sounds.filter(x=>!x[3]).map(card).join('');$('#musics').innerHTML=C.sounds.filter(x=>x[3]==='m').map(card).join('');$('#alts').innerHTML=C.sounds.filter(x=>x[3]==='g').map(card).join('');$('#zens').innerHTML=C.sounds.filter(x=>x[3]==='z').map(card).join('');
+    return `<div class="sndc" aria-current="${on}"><button class="go" data-snd="${k}" aria-pressed="${on}">${covHTML(g==='m'||g==='r'?'musique':g==='z'?'zen':'son').replace('</span>',on?'<span class="eq"><i></i><i></i><i></i></span></span>':'</span>')}<span>${esc(n)}<small>${on?'En cours':esc(d)}</small></span></button>${on?`<input type="range" min="0" max="1" step="0.05" value="${v}" data-vol="${k}" aria-label="Volume : ${esc(n)}">`:''}</div>`};
+  $('#sounds').innerHTML=C.sounds.filter(x=>!x[3]).map(card).join('');$('#musics').innerHTML=C.sounds.filter(x=>x[3]==='m').map(card).join('');$('#alts').innerHTML=C.sounds.filter(x=>x[3]==='g').map(card).join('');$('#zens').innerHTML=C.sounds.filter(x=>x[3]==='z').map(card).join('');const rec=C.sounds.filter(x=>x[3]==='r');$('#recs').innerHTML=rec.map(card).join('');$('#mzBox').hidden=!rec.length;
   $('#sndState').textContent=a.length?`En cours : ${a.map(k=>EX['snd:'+k]).join(', ')}.`:'Aucun son en cours.';$('#sndStop').hidden=!a.length}
 $('#sounds').onclick=$('#musics').onclick=$('#alts').onclick=e=>{const b=e.target.closest('[data-snd]');if(!b)return;const k=b.dataset.snd;const was=SND.active().length;
   if(SND.active().includes(k))SND.off(k);else{SND.on(k,ST.prof.sndVol[k]);if(!was)SND.timer(+$('#sndTimer').value)}haptic()};
@@ -688,7 +689,7 @@ function renderVoiceSel(){const s=$('#pVoiceSel');if(!s)return;const L=CapTTS()?
 const chipRow=(sel,list,cur,attr)=>{$(sel).innerHTML=list.map(([k,n])=>`<button data-${attr}="${k}" aria-pressed="${String(cur)===k}">${n}</button>`).join('')};
 function renderEspace(){const P=ST.prof;renderPf();if(document.activeElement!==$('#pName'))$('#pName').value=P.name||'';$('#pAnt').checked=!!P.anticip;$('#pCtx').checked=!!P.ctxShare;$('#brVoice').checked=!!P.brVoice;
   chipRow('#pGenre',GENRES,P.genre,'genre');chipRow('#onbGenre',GENRES,P.genre,'genre');chipRow('#pVoiceMode',VMODES,P.vmode,'vmode');chipRow('#pVVoice',VVOICES,VV(),'vvoice');$('#pVVoiceBox').hidden=P.vmode!=='elyra';chipRow('#pRate',RATES,String(+P.rate||1),'rate');
-  chipRow('#pSize',SIZES,P.size,'size');chipRow('#pTheme',THEMES,P.theme,'theme');chipRow('#pAnim',ANIMS,P.anim||'on','anim');chipRow('#pImg',IMGS,P.img||'photos','img');$('#phCred').innerHTML=PHOTOS.credits.map(([a,u])=>`<li>${esc(a)}</li>`).join('')+((window.ELYRA_VIDEOS||{}).credits||[]).map(([a])=>`<li>Vidéo : ${esc(a)}</li>`).join('');
+  chipRow('#pSize',SIZES,P.size,'size');chipRow('#pTheme',THEMES,P.theme,'theme');chipRow('#pAnim',ANIMS,P.anim||'on','anim');chipRow('#pImg',IMGS,P.img||'photos','img');$('#phCred').innerHTML=PHOTOS.credits.map(([a,u])=>`<li>${esc(a)}</li>`).join('')+((window.ELYRA_VIDEOS||{}).credits||[]).map(([a])=>`<li>Vidéo : ${esc(a)}</li>`).join('')+((window.ELYRA_MUSIQUE||{}).credits||[]).map(([a])=>`<li>Musique : ${esc(a)}</li>`).join('');
   $('#pVoiceInfo').textContent=P.vmode==='elyra'?(VO.idx?`La voix ELYRA est ${VO.human?'une voix humaine (Microsoft)':VO.eng==='chatterbox'?'une voix naturelle (Chatterbox, d’après la voix d’une comédienne de la base libre SIWIS, CC BY 4.0)':'une voix française de synthèse (Piper)'}, intégrée à l'appli (${Object.keys(VO.idx).length} phrases enregistrées). Elle fonctionne hors ligne.`:"La voix ELYRA n'est pas encore disponible sur ce téléphone. En attendant, c'est la voix du téléphone qui lit les séances."):P.vmode==='tel'?"Astuce iPhone : Réglages › Accessibilité › Contenu énoncé › Voix › Français, puis télécharge une voix « améliorée » ou « premium ».":'Les séances s’affichent sans être lues.';
   $('#pOffline').hidden=isNative||!VO.idx||!('caches' in window);
   renderVoiceSel();$('#lastBackup').textContent=P.lastBackup?`Dernière sauvegarde : ${fmtD(P.lastBackup)}.`:"Pas encore de sauvegarde.";

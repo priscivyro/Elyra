@@ -197,6 +197,10 @@ const SND={
 };
 const BASE={tibet:2.4,frotte:2.2,cristal:2.6,gong:1.6,bourdon:1.1,temple:3,pluie:1.25,vagues:1,vent:1.1,foret:2.3,ruisseau:1.5,feu:.72,nuit:2.2,bol:2.6,musique:.7,brun:.7,orage:1.6,cascade:.9,carillon:3.2,matin:9,harpe:4,nappe:1,ronron:2.2,cigales:3.3,rose:.85,piano:5,kalimba:4.4,handpan:3,flute:1.1,berceuse:2.5,guitare:2.5,alterne:3,gouttes:3};
 const WET={tibet:.7,frotte:.6,cristal:.75,gong:.55,bourdon:.45,temple:.85,foret:.35,bol:.7,musique:.6,vagues:.12,feu:.2,nuit:.25,orage:.25,carillon:.75,matin:.35,harpe:.7,nappe:.6,piano:.45,kalimba:.5,handpan:.55,flute:.55,berceuse:.5,guitare:.35,alterne:.3,gouttes:.25};
+/* Musiques enregistrées (méditation, ambient) : lues depuis l'appli et branchées sur le même mélangeur (volume, fondu, voix par-dessus). */
+for(const [k] of ((window.ELYRA_MUSIQUE||{}).pistes||[])){const key='mu_'+k;BASE[key]=1.15;
+  SND[key]=o=>{const el=new Audio('musique/'+k+'.mp3');el.loop=true;el.preload='auto';try{A().createMediaElementSource(el).connect(o)}catch(e){}const p=el.play();if(p&&p.catch)p.catch(()=>{});
+    return{nodes:[{stop(){try{el.pause();el.removeAttribute('src');el.load()}catch(e){}}}],tick(){}}}}
 
 function bird(o,w,t){const a=A(),p=rr(-.8,.8),f0=rr(2200,4400),n=1+Math.floor(R()*5),kind=Math.floor(R()*3);let T=t;
   for(let i=0;i<n;i++){const d=rr(.05,.14),os=osc('sine',f0),g=gn(0),pn=pan(p);
