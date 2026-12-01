@@ -162,11 +162,17 @@ export default {
           if (/agree/i.test(String(e && e.message))) { try { await env.AI.run(MODEL_VISION, { prompt: 'agree' }); } catch (x) { /* « Thank you for agreeing » arrive comme une erreur */ } r = await ask(); } else throw e;
         }
         // Le modèle renvoie parfois directement le tableau, parfois du texte contenant le JSON.
-        const t = typeof (r && r.response) === 'string' ? r.response : texteDe(r), m = t && t.match(/\[[\s\S]*\]/);
-        let items = [];
-        if (Array.isArray(r && r.response)) items = r.response; else try { items = JSON.parse(m ? m[0] : '[]'); } catch (e) { items = []; }
+        const lire = r => { const t = typeof (r && r.response) === 'string' ? r.response : texteDe(r), m = t && t.match(/\[[\s\S]*\]/);
+          if (Array.isArray(r && r.response)) return r.response; try { return JSON.parse(m ? m[0] : '[]'); } catch (e) { return []; } };
+        let items = lire(r), desc = '';
+        // Deuxième chance : le modèle décrit l'assiette avec ses mots, puis un modèle de texte en tire la liste.
+        if (!Array.isArray(items) || !items.length) {
+          const d = await env.AI.run(MODEL_VISION, { messages: [{ role: 'user', content: "Décris en français, en une ou deux phrases, tous les aliments visibles dans ce plat ou cette assiette (légumes, œufs, viande, poisson, féculents, sauces, fruits…). Sois précis sur les aliments, pas sur la décoration." }], image: img, max_tokens: 160, temperature: 0.2 });
+          desc = clip(texteDe(d) || String(d && d.response || ''), 500);
+          if (desc) items = lire(await env.AI.run(MODEL_CHAT, { messages: [{ role: 'system', content: SCAN.replace("la photo d'un repas", 'la description d\'un repas') }, { role: 'user', content: desc }], max_tokens: 300, temperature: 0.1 }));
+        }
         items = (Array.isArray(items) ? items : []).slice(0, 12).map(x => ({ nom: clip(String(x.nom || x.name || ''), 60), grammes: Math.max(0, Math.min(1500, Math.round(+x.grammes || +x.g || 0))), sur: ['haute', 'moyenne', 'faible'].includes(x.certitude) ? x.certitude : 'faible' })).filter(x => x.nom);
-        return json(items.length ? { items } : { items, brut: clip(t || JSON.stringify(r), 300) }, 200, h);
+        return json({ items, desc }, 200, h);
       }
       if (url.pathname === '/chat') {
         const b = await req.json();
