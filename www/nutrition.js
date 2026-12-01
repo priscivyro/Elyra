@@ -42,7 +42,7 @@ const S=()=>{const P=A.st().prof;const s=P.sante;if(!s.nut||!s.nut.par)s.nut={pa
 const find=n=>ALI.find(a=>a[0].toLowerCase()===String(n).toLowerCase());
 const norm=t=>String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z ]/g,' ');
 function guess(nom){const q=norm(nom).split(/\s+/).filter(w=>w.length>2);let best=null,bs=0;
-  for(const a of ALI){const t=norm(a[0]);let sc=0;for(const w of q)if(t.includes(w.slice(0,Math.max(4,w.length-1))))sc+=w.length;if(sc>bs){bs=sc;best=a}}return bs>=4?best:null}
+  for(const a of ALI){const t=norm(a[0]);let sc=0;for(const w of q)if(t.includes(w.slice(0,Math.max(4,w.length-1))))sc+=w.length;if(sc>bs){bs=sc;best=a}}return bs>=3?best:null}
 const tags=a=>(a&&a[7]||'').split(' ');
 function tot(items){const T={kcal:0,p:0,c:0,l:0,f:0};for(const it of items){const a=find(it.n);if(!a)continue;const k=it.g/100;T.kcal+=a[1]*k;T.p+=a[2]*k;T.c+=a[3]*k;T.l+=a[4]*k;T.f+=a[5]*k}
   for(const x in T)T[x]=Math.round(T[x]);return T}
