@@ -821,3 +821,5 @@ html[data-theme=dark] .an-row{background:rgba(255,255,255,.05)}
 .an-row input,.an-gin input,#anDate{border:1px solid var(--line,#E6E1D8);border-radius:10px;padding:9px 10px;background:var(--card,#fff);color:inherit;font:inherit}
 html[data-theme=dark] .an-row input,html[data-theme=dark] .an-gin input{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12)}
 .an-v{border-radius:0;box-shadow:none}
+.an-e{margin:6px 0;padding:9px 12px;border-radius:12px;background:#EEF7F2;font-size:.92rem}.an-e.att{background:#FCEFE6}.an-e.ok{background:#F4F1FA}
+html[data-theme=dark] .an-e{background:rgba(255,255,255,.06)}

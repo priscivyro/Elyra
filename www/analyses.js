@@ -78,7 +78,7 @@ function render(v){const box=$('#santeBox');if(!box)return;if(typeof v==='string
    <p class="note">${url?'Le PDF est lu sur ton téléphone ; seul son texte part vers le petit serveur ELYRA pour être recopié, et rien n\'y est gardé.':'La lecture automatique a besoin du petit serveur ELYRA. La saisie à la main fonctionne toujours.'}</p>
    ${ui.busy?`<p class="sub mt" role="status">${esc(ui.msg)}</p>`:ui.msg?`<p class="sub mt" role="status">${esc(ui.msg)}</p>`:''}</div>
   ${ui.rev?revue():''}
-  ${valeurs()}
+  ${bilanHTML()}${valeurs()}
   ${glyc()}
   ${S.labo.length?`<div class="card"><h3>Mes bilans</h3>${S.labo.slice().sort((a,b)=>a.date<b.date?1:-1).map(b=>`<details class="an-bil"><summary><b>${esc(fr(b.date))}</b> <small>${b.items.length} valeur${b.items.length>1?'s':''} · ${{pdf:'PDF',photo:'photo',manuel:'saisi à la main'}[b.src]||''}</small></summary>
     <ul>${b.items.map(i=>`<li>${esc(i.n)} : <b>${i.v!=null?nf(i.v):esc(i.txt||'—')}</b> ${esc(i.u||'')}${i.min!=null||i.max!=null?` <small>(labo : ${nf(i.min)} – ${nf(i.max)})</small>`:''}</li>`).join('')}</ul>
@@ -97,6 +97,25 @@ function revue(){const R=ui.rev;return `<div class="card an-rev"><h3>Vérifie av
   <button class="ghost mt" data-an="ligne">+ Ajouter une ligne</button>
   <div class="row mt2"><button class="main" data-an="garde">Enregistrer ce bilan</button><button class="ghost" data-an="annule">Annuler</button></div></div>`}
 
+/* Bilan d'évolution : on compare la dernière mesure à la précédente, en se repérant à l'intervalle du labo.
+   « Monter » ou « baisser » n'est ni bien ni mal en soi (le HDL ou la vitamine D qui montent, c'est souvent souhaité) : seul le rapprochement ou l'éloignement de l'intervalle sert de repère. */
+function evol(){const out=[];for(const n of noms()){const s=serie(n),l=s[s.length-1];if(!l||s.length<2)continue;const p=[...s].reverse().find(x=>x!==l&&x.u===l.u&&x.d<l.d);if(!p)continue;
+  const mi=l.min!=null?l.min:p.min,ma=l.max!=null?l.max:p.max,rel=p.v?(l.v-p.v)/Math.abs(p.v):0,sens=Math.abs(rel)<.05?'stable':rel>0?'augmenté':'diminué',pc=Math.round(Math.abs(rel)*100);
+  const dist=v=>ma!=null&&v>ma?(v-ma):mi!=null&&v<mi?(mi-v):0,where=v=>ma!=null&&v>ma?'haut':mi!=null&&v<mi?'bas':'in',a=where(p.v),b=where(l.v);
+  const mv=sens==='stable'?'est stable':`a ${sens} de ${pc} %`,base={n,p,l,txt:''};
+  if(mi==null&&ma==null)out.push({...base,k:'neutre',txt:`${mv} (de ${nf(p.v)} à ${nf(l.v)} ${l.u||''}). Ton labo n'a pas indiqué d'intervalle pour la situer.`});
+  else if(a!=='in'&&b==='in')out.push({...base,k:'top',txt:`est revenue dans l'intervalle du labo (de ${nf(p.v)} à ${nf(l.v)} ${l.u||''}). C'est top !`});
+  else if(a!=='in'&&b!=='in'&&a===b&&dist(l.v)<dist(p.v)*.95)out.push({...base,k:'mieux',txt:`se rapproche de l'intervalle du labo (de ${nf(p.v)} à ${nf(l.v)} ${l.u||''}). C'est encourageant.`});
+  else if(a==='in'&&b!=='in')out.push({...base,k:'att',txt:`${mv} et est passée ${b==='haut'?'au-dessus':'en dessous'} de l'intervalle du labo (de ${nf(p.v)} à ${nf(l.v)} ${l.u||''}). À montrer à ton médecin.`});
+  else if(a!=='in'&&b!=='in'&&(a!==b||dist(l.v)>dist(p.v)*1.05))out.push({...base,k:'att',txt:`s'éloigne de l'intervalle du labo (de ${nf(p.v)} à ${nf(l.v)} ${l.u||''}). À montrer à ton médecin.`});
+  else if(a!=='in')out.push({...base,k:'neutre',txt:`${mv} et reste ${b==='haut'?'au-dessus':'en dessous'} de l'intervalle du labo (${nf(l.v)} ${l.u||''}). À garder à l'œil avec ton médecin.`});
+  else out.push({...base,k:'ok',txt:`${mv} et reste dans l'intervalle du labo (${nf(l.v)} ${l.u||''}). 👍`})}
+  return out}
+function bilanHTML(){const E=evol();if(!E.length)return '';const G=[['top','🎉 Bonnes nouvelles',E.filter(e=>e.k==='top'||e.k==='mieux')],['att','👀 À montrer à ton médecin',E.filter(e=>e.k==='att')],['ok','🌿 Stable ou dans les repères',E.filter(e=>e.k==='ok'||e.k==='neutre')]];
+  const dl=E.map(e=>e.l.d).sort().pop(),dp=E.map(e=>e.p.d).sort()[0];
+  return `<div class="card an-evo"><h3>Mon bilan d'évolution</h3><p class="sub">Ton dernier bilan comparé au précédent (${esc(fr(dp))} → ${esc(fr(dl))}), en prenant comme repère l'intervalle de référence de ton labo.</p>
+   ${G.filter(g=>g[2].length).map(([k,t,L])=>`<h4 class="an-fam">${t}</h4>${L.map(e=>`<p class="an-e ${k}"><b>${esc(e.n)}</b> ${esc(e.txt)}</p>`).join('')}`).join('')}
+   <p class="note">Une hausse ou une baisse n'est pas bonne ou mauvaise en soi : ELYRA regarde seulement si la valeur se rapproche ou s'éloigne de l'intervalle du labo. Ton médecin seul peut dire ce que ça signifie pour toi.</p></div>`}
 function valeurs(){const N=noms();if(!N.length)return '';const by={};for(const n of N)(by[famDe(n)]=by[famDe(n)]||[]).push(n);
   return `<div class="card"><h3>Mes valeurs</h3><p class="sub">La dernière mesure de chaque paramètre. Touche une ligne pour voir son évolution.</p>
    ${FAM.filter(f=>by[f]).map(f=>`<h4 class="an-fam">${esc(f)}</h4>${by[f].map(n=>{const s=serie(n),l=s[s.length-1];if(!l)return '';const p=pos(l),prv=s[s.length-2];
@@ -129,6 +148,7 @@ function lireRevue(){const R=ui.rev;if(!R)return;const d=$('#anDate');if(d&&d.va
   document.querySelectorAll('#santeBox [data-anf]').forEach(el=>{const it=R.items[+el.dataset.ani],f=el.dataset.anf;if(!it)return;
     if(f==='n'||f==='u')it[f]=el.value.trim().slice(0,f==='n'?60:20);else if(f==='v'){const v=num(el.value);it.v=v;it.txt=v==null&&el.value.trim()?el.value.trim().slice(0,40):null}else it[f]=num(el.value)})}
 function texte(){const S=H(),L=[];for(const n of noms()){const s=serie(n),l=s[s.length-1];if(l)L.push(`${n} : ${nf(l.v)} ${l.u||''}${l.min!=null||l.max!=null?` (labo ${nf(l.min)} – ${nf(l.max)})`:''}, le ${fr(l.d)}${s.length>1?` ; avant : ${nf(s[s.length-2].v)} le ${fr(s[s.length-2].d)}`:''}`)}
+  for(const e of evol())if(e.k==='att'||e.k==='top'||e.k==='mieux')L.push(`Évolution : ${e.n} ${e.txt}`);
   const g=S.gly.filter(x=>x.t>Date.now()-30*DAY);if(g.length)for(const [k,nm] of MOM){const L2=g.filter(x=>x.m===k);if(L2.length)L.push(`Glycémie ${nm.toLowerCase()} (30 jours) : moyenne ${nf(L2.reduce((a,x)=>a+mg(x),0)/L2.length)} mg/dL sur ${L2.length} mesure(s)`)}
   return L}
 
@@ -159,5 +179,5 @@ document.addEventListener('change',e=>{const t=e.target;if(ui.v!=='ana')return;
 
 /* Court résumé pour ELYRA (seulement si la personne a accepté de partager sa santé dans les conversations). */
 function ctx(){const S=A.st().prof.sante;if(!S||!S.ok||!S.ok.share)return '';const L=texte().slice(0,8);return L.length?'Analyses notées par la personne (valeurs recopiées, à ne pas interpréter) : '+L.join(' ; ')+'.':''}
-window.ElyraAnalyses={render,ctx,texte,serie,nomDe,pos,homa};
+window.ElyraAnalyses={render,ctx,texte,serie,nomDe,pos,homa,evol};
 })();
