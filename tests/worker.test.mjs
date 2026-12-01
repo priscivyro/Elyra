@@ -41,5 +41,6 @@ ok((await r.json()).text === 'Merci.' && /aucun diagnostic/.test(last.i.messages
 let agreed = 0; const envV = { AI: { run: async (m, i) => { last = { m, i }; if (i.prompt === 'agree') { agreed++; return {}; } if (!agreed) throw new Error('5016: Prior to using this model, you must submit the prompt agree'); return { response: 'Voici : [{"nom":"riz blanc","grammes":150,"certitude":"haute"},{"nom":"brocoli","grammes":"80","certitude":"moyenne"}]' } } } };
 r = await W.fetch(rq('/scan', { img: 'data:image/jpeg;base64,AAAA' }), envV); const sc = await r.json();
 ok(agreed === 1 && sc.items.length === 2 && sc.items[1].grammes === 80 && sc.items[0].sur === 'haute' && last.i.image.startsWith('data:image/') && /N'invente aucun ingrédient/.test(last.i.messages[0].content), 'scanner : aliments visibles, portions estimées, licence acceptée une fois');
+r = await W.fetch(rq('/scan', { img: 'data:image/jpeg;base64,AAAA' }), { AI: { run: async () => ({ response: [{ nom: 'thé', grammes: 200, certitude: 'haute' }] }) } }); ok((await r.json()).items[0].nom === 'thé', 'scanner : réponse déjà en tableau');
 r = await W.fetch(rq('/scan', { img: 'pas une image' }), envV); ok(r.status === 400, 'scanner : refuse ce qui n’est pas une image');
 console.log(errors.length ? '\n' + errors.join('\n') : '\nTOUT EST OK'); process.exit(errors.length ? 1 : 0);

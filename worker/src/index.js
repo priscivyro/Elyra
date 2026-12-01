@@ -160,9 +160,10 @@ export default {
           if (quota(e)) throw e;
           if (/agree/i.test(String(e && e.message))) { try { await env.AI.run(MODEL_VISION, { prompt: 'agree' }); } catch (x) { /* « Thank you for agreeing » arrive comme une erreur */ } r = await ask(); } else throw e;
         }
-        const t = texteDe(r), m = t.match(/\[[\s\S]*\]/);
+        // Le modèle renvoie parfois directement le tableau, parfois du texte contenant le JSON.
+        const t = typeof (r && r.response) === 'string' ? r.response : texteDe(r), m = t && t.match(/\[[\s\S]*\]/);
         let items = [];
-        try { items = JSON.parse(m ? m[0] : '[]'); } catch (e) { items = []; }
+        if (Array.isArray(r && r.response)) items = r.response; else try { items = JSON.parse(m ? m[0] : '[]'); } catch (e) { items = []; }
         items = (Array.isArray(items) ? items : []).slice(0, 12).map(x => ({ nom: clip(String(x.nom || x.name || ''), 60), grammes: Math.max(0, Math.min(1500, Math.round(+x.grammes || +x.g || 0))), sur: ['haute', 'moyenne', 'faible'].includes(x.certitude) ? x.certitude : 'faible' })).filter(x => x.nom);
         return json(items.length ? { items } : { items, brut: clip(t || JSON.stringify(r), 300) }, 200, h);
       }
