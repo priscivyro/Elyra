@@ -27,6 +27,8 @@ const ALI=[
  ['Chocolat noir 70 %',580,8,33,43,11,20,'s g'],['Biscuits',470,6,68,19,2,30,'s gl'],['Céréales sucrées',390,7,80,4,4,40,'s gl'],['Confiture',250,0.4,60,0.1,1,20,'s'],
  ['Pizza',260,11,30,10,2,250,'f gl la'],['Frites',300,3.4,38,15,3.5,150,'f g'],['Soupe de légumes',35,1.2,5,1,1.5,300,'l'],['Houmous',250,8,14,18,6,50,'p fod se'],
  ['Crème légère',120,2.5,4,10,0,50,'la g'],['Crème fraîche',290,2,3,30,0,30,'la g'],
+ ['Parmesan',400,35,0,28,0,20,'p la ca'],['Comté',410,28,0,34,0,30,'p la ca'],['Gruyère',410,29,0,33,0,30,'p la ca'],['Ricotta',150,9,3,11,0,60,'p la ca'],['Burrata',300,15,1,26,0,60,'p la ca'],['Halloumi',320,22,2,25,0,60,'p la ca'],
+ ['Radis',16,0.7,2,0.1,1.6,50,'l'],['Roquette',25,2.6,2,0.7,1.6,30,'l'],['Mâche',21,2,1.4,0.4,1.8,40,'l'],['Petits pois',80,5,10,0.4,5,100,'l f fod'],['Betterave',43,1.6,8,0.2,2.8,100,'l'],
  ['Citron',30,1,3,0.3,2.8,30,'l'],['Gingembre',80,1.8,15,0.8,2,5,'l'],['Herbes et épices',0,0,0,0,0,2,''],['Lait de coco léger',75,0.7,2,7,0,100,'g'],
  ['Sarrasin cuit',92,3.4,20,0.6,2.7,150,'f'],['Sauce soja',55,8,5,0,0.8,10,'so gl'],['Bouillon de légumes',5,0.2,0.5,0.2,0,250,''],['Courge butternut',45,1,10,0.1,2,200,'l'],
  ['Chou kale',35,3,4,0.9,4,80,'l ca'],['Fenouil',31,1.2,4,0.2,3,100,'l'],['Fromage de chèvre frais',200,12,2,16,0,40,'p la'],['Pesto',450,5,6,45,2,20,'g nu la'],
@@ -92,13 +94,13 @@ function profilHTML(items,img){const B=profil(items),c=b=>/Complète|Plutôt sta
 /* ---------- écrans ---------- */
 let ui={v:'',moment:'dej',items:[],src:'manuel',msg:'',busy:false,img:null};
 function render(v){const box=$('#santeBox');if(!box)return;if(v)ui.v=v;if(ui.v==='repas')return repas(box);if(ui.v==='nut')return nut(box)}
-function ligne(it,i){const a=find(it.n),k=it.g/100;return `<div class="nu-it"><span><b>${esc(it.n)}</b>${it.sur&&it.sur!=='haute'?` <i class="nu-q">à vérifier</i>`:''}<small>${a?`≈ ${Math.round(a[1]*k)} kcal · P ${Math.round(a[2]*k)} g · G ${Math.round(a[3]*k)} g · L ${Math.round(a[4]*k)} g · F ${Math.round(a[5]*k)} g`:'pas dans ma liste : valeurs inconnues'}</small></span>
+function ligne(it,i){const a=find(it.n),k=it.g/100;return `<div class="nu-it"><span><input class="nu-n" list="nuList" value="${esc(it.n)}" data-nun="${i}" aria-label="Nom de l'aliment (modifiable)">${it.sur&&it.sur!=='haute'?` <i class="nu-q">à vérifier</i>`:''}<small>${a?`≈ ${Math.round(a[1]*k)} kcal · P ${Math.round(a[2]*k)} g · G ${Math.round(a[3]*k)} g · L ${Math.round(a[4]*k)} g · F ${Math.round(a[5]*k)} g`:'pas dans ma liste : valeurs inconnues'}</small></span>
   <input type="number" min="0" max="1500" step="10" value="${it.g}" data-nug="${i}" aria-label="Grammes de ${esc(it.n)}"><span class="nu-g">g</span><button class="del" data-nudel="${i}" aria-label="Retirer">✕</button></div>`}
 function repas(box){const R=S().repas,today=new Date().toDateString(),auj=R.filter(r=>new Date(r.t).toDateString()===today),T=tot(auj.flatMap(r=>r.items)),url=A.voixUrl();
   const cur=tot(ui.items),av=ui.items.length?avis(ui.items):[];
   box.innerHTML=`<button class="ghost" data-nu="hub">← Santé & Équilibre</button>
   <div class="card mt nu-top"><h2>Mon repas</h2><div class="row chips mt">${MOM.map(([k,n])=>`<button data-numo="${k}" aria-pressed="${ui.moment===k}">${n}</button>`).join('')}</div>
-   <div class="row mt2"><label class="btn main nu-cam">📷 Scanner mon repas<input type="file" accept="image/*" capture="environment" id="nuPhoto" hidden></label></div>
+   <input id="nuHint" class="mt2 nu-hint" placeholder="Ce qu'il y a dans l'assiette (facultatif) : ex. concombre, parmesan" aria-label="Aide pour le scanner" value="${esc(ui.hint||'')}"><div class="row mt2"><label class="btn main nu-cam">📷 Scanner mon repas<input type="file" accept="image/*" capture="environment" id="nuPhoto" hidden></label></div>
    ${!url?'<p class="note">Le scanner a besoin du petit serveur ELYRA (la conversation à voix haute). En attendant, tu peux ajouter les aliments à la main.</p>':'<p class="note">ELYRA reconnaît les aliments visibles et estime les portions. C\'est approximatif : vérifie et corrige avant d\'enregistrer.</p>'}
    ${ui.busy?'<p class="sub mt" role="status">ELYRA regarde ta photo…</p>':''}${ui.msg?`<p class="sub mt" role="status">${esc(ui.msg)}</p>`:''}
    <div class="mt">${ui.items.map(ligne).join('')||'<p class="sub">Aucun aliment pour l\'instant.</p>'}</div>
@@ -132,10 +134,10 @@ async function scan(file){const url=A.voixUrl();if(!url){ui.msg='Le scanner a be
   try{const img=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=r.result};r.onerror=rej;r.readAsDataURL(file)});
     const sz=(m,q)=>{const k=Math.min(1,m/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c.toDataURL('image/jpeg',q)};
     ui.img=sz(360,.7);const big=sz(896,.82);
-    const r=await fetch(url+'/scan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({img:big})});const j=await r.json();
+    const r=await fetch(url+'/scan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({img:big,aide:ui.hint||''})});const j=await r.json();
     if(!r.ok)throw new Error(j.error||'scan');
     const L=(j.items||[]).map(x=>{const a=guess(x.nom);return{n:a?a[0]:x.nom,g:x.grammes||(a?a[6]:100),sur:a?x.sur:'faible'}});
-    ui.items=ui.items.concat(L);ui.src='photo';ui.msg=L.length?`J'ai reconnu ${L.length} aliment${L.length>1?'s':''}${j.desc?' (« '+j.desc.slice(0,120)+' »)':''}. Vérifie les noms et les grammes : c'est une estimation.`:"Je n'ai pas reconnu d'aliment sur cette photo. Tu peux les ajouter à la main : la photo reste jointe au repas.";
+    ui.items=ui.items.concat(L);ui.src='photo';ui.msg=L.length?`J'ai reconnu ${L.length} aliment${L.length>1?'s':''}${j.desc?' (« '+j.desc.slice(0,120)+' »)':''}. Vérifie : tu peux toucher un nom pour le corriger, et ajuster les grammes.`:"Je n'ai pas reconnu d'aliment sur cette photo. Tu peux les ajouter à la main : la photo reste jointe au repas.";
   }catch(e){ui.msg=e&&e.message==='quota'?"La limite gratuite du jour est atteinte. Réessaie demain, ou ajoute les aliments à la main.":"Je n'ai pas réussi à analyser la photo. Tu peux réessayer ou ajouter les aliments à la main."}
   ui.busy=false;render()}
 
@@ -152,10 +154,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('#santeBox [data-
   if(a==='hub'){ui.v='';window.ElyraSante&&window.ElyraSante.render('hub')}
   else if(a==='add'){const q=$('#nuQ').value.trim();if(!q)return;const f=find(q)||guess(q);ui.items.push({n:f?f[0]:q,g:f?f[6]:100,sur:'haute'});render();setTimeout(()=>$('#nuQ')&&$('#nuQ').focus(),0)}
   else if(a==='save'){if(!ui.items.length)return;const it=ui.items.map(x=>({n:x.n,g:Math.max(0,+x.g||0)}));setP(()=>{const R=S().repas;R.unshift({id:'r'+Date.now().toString(36),t:Date.now(),moment:ui.moment,items:it,src:ui.src,img:ui.img||undefined});let n=0;for(const r of R)if(r.img&&++n>40)delete r.img;S().repas=R.slice(0,1500)});
-    ui.items=[];ui.src='manuel';ui.img=null;ui.msg='Repas enregistré.';render()}
+    ui.items=[];ui.src='manuel';ui.img=null;ui.hint='';ui.msg='Repas enregistré.';render()}
   else if(a==='med'){const n=$('#nuMn').value.trim();if(!n)return;setP(()=>{S().nut.meds.push({n:n.slice(0,60),h:$('#nuMh').value||'07:00'})});render()}
   else if(a==='essai'){const x=$('#nuFa').value.trim();if(!x)return;setP(()=>{S().nut.fod.essais.unshift({a:x.slice(0,40),r:+$('#nuFr').value,t:Date.now()})});render()}});
-document.addEventListener('change',e=>{if(e.target.id==='nuPhoto'&&e.target.files&&e.target.files[0])scan(e.target.files[0]);
+document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.nun!=null){const it=ui.items[+e.target.dataset.nun],v=e.target.value.trim();if(it&&v){const a=find(v)||guess(v);it.n=a?a[0]:v;if(a&&it.n!==v)it.g=it.g||a[6];it.sur='haute';render()}return}
+  if(e.target.id==='nuHint'){ui.hint=e.target.value.trim().slice(0,200);return}
+  if(e.target.id==='nuPhoto'&&e.target.files&&e.target.files[0])scan(e.target.files[0]);
   if(e.target.dataset&&e.target.dataset.nug!=null){const i=+e.target.dataset.nug;if(ui.items[i]){ui.items[i].g=Math.max(0,Math.min(1500,+e.target.value||0));render()}}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='nuQ'){e.preventDefault();const b=$('#santeBox [data-nu="add"]');b&&b.click()}});
 

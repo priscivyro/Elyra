@@ -72,7 +72,7 @@ w.addEventListener('load',async()=>{try{
   ok(/assiette idéale/.test($('#santeBox').textContent)&&w.ElyraApp.st().prof.sante.nut.al.includes('gl'),'nutrition : parcours et allergie enregistrés');
   click('#santeBox [data-nu="hub"]');await wait(20);click('#santeBox [data-sa="repas"]');await wait(20);ok(!!$('#nuPhoto'),'repas : bouton photo du scanner');
   for(const q of ['Pâtes cuites','Poulet grillé']){$('#nuQ').value=q;click('#santeBox [data-nu="add"]');await wait(10)}
-  ok(d.querySelectorAll('#santeBox .nu-b').length>=3&&/Assiette/.test($('#santeBox .nu-pf').textContent)&&/kcal/.test($('#santeBox .nu-tot').textContent)&&/Bonne source de protéines/.test($('#santeBox .nu-avis').textContent)&&/Attention : pâtes/.test($('#santeBox .nu-avis').textContent),'repas : estimation, analyse et alerte gluten');
+  ok(d.querySelectorAll('#santeBox .nu-n').length>=1&&d.querySelector('#nuHint')&&d.querySelectorAll('#santeBox .nu-b').length>=3&&/Assiette/.test($('#santeBox .nu-pf').textContent)&&/kcal/.test($('#santeBox .nu-tot').textContent)&&/Bonne source de protéines/.test($('#santeBox .nu-avis').textContent)&&/Attention : pâtes/.test($('#santeBox .nu-avis').textContent),'repas : estimation, analyse et alerte gluten');
   click('#santeBox [data-nu="save"]');await wait(20);ok(w.ElyraApp.st().prof.sante.repas.length===1&&/Aujourd'hui/.test($('#santeBox').textContent),'repas enregistré dans le journal');
   ok(w.ElyraNutrition.guess('riz blanc')[0]==='Riz blanc cuit'&&w.ElyraNutrition.guess('brocolis vapeur')[0]==='Brocoli','scanner : noms reconnus rapprochés de la liste');
   // Recettes & menus : filtre allergies, fiche, portions, menu de 7 jours, remplacement, liste de courses
