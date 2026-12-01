@@ -158,7 +158,7 @@ export default {
         let r;
         try { r = await ask(); } catch (e) {
           if (quota(e)) throw e;
-          if (/agree/i.test(String(e && e.message))) { await env.AI.run(MODEL_VISION, { prompt: 'agree' }); r = await ask(); } else throw e;
+          if (/agree/i.test(String(e && e.message))) { try { await env.AI.run(MODEL_VISION, { prompt: 'agree' }); } catch (x) { /* « Thank you for agreeing » arrive comme une erreur */ } r = await ask(); } else throw e;
         }
         const t = texteDe(r), m = t.match(/\[[\s\S]*\]/);
         let items = [];
