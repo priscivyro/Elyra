@@ -45,10 +45,13 @@ function chart(P,band,w=320,h=120){if(P.length<1)return '';const vs=P.map(p=>p.y
 
 /* ---------- Lecture d'un PDF ou d'une photo ---------- */
 async function pdfjs(){const m=await import(new URL('lib/pdfjs/pdf.min.js',location.href).href);m.GlobalWorkerOptions.workerSrc=new URL('lib/pdfjs/pdf.worker.min.js',location.href).href;return m}
-async function lirePdf(file){const P=await pdfjs(),doc=await P.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise,n=Math.min(doc.numPages,8);let txt='';
-  for(let i=1;i<=n;i++){const pg=await doc.getPage(i),tc=await pg.getTextContent(),L={};for(const it of tc.items){if(!it.str||!it.str.trim())continue;const y=Math.round(it.transform[5]/3);(L[y]=L[y]||[]).push([it.transform[4],it.str])}
-    txt+=Object.keys(L).sort((a,b)=>b-a).map(y=>L[y].sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('  ')).join('\n')+'\n'}
-  if(txt.replace(/\s/g,'').length>120)return{texte:txt};
+async function lirePdf(file){const P=await pdfjs(),doc=await P.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise,n=Math.min(doc.numPages,15),pages=[];
+  for(let i=1;i<=n;i++){const pg=await doc.getPage(i),tc=await pg.getTextContent(),L={};for(const it of tc.items){if(!it.str||!it.str.trim())continue;const y=Math.round(it.transform[5]/3);(L[y]=L[y]||[]).push([it.transform[4],it.str,it.width||it.str.length*4.5])}
+    // Les colonnes sont séparées par « | » pour que le résultat du jour se distingue des anciens résultats.
+    pages.push(Object.keys(L).sort((a,b)=>b-a).map(y=>{const W=L[y].sort((a,b)=>a[0]-b[0]);let t='',px=null;for(const [x,w,wd] of W){t+=(px!=null&&x-px>12?'  |  ':px!=null?' ':'')+w;px=x+wd}return t}).join('\n'))}
+  const tout=pages.join('\n');if(tout.replace(/\s/g,'').length>120){
+    // Chaque page est lue séparément (avec l'en-tête de la première, qui donne la date et le nom des colonnes).
+    const l0=pages[0].split('\n'),hi=l0.findIndex(l=>/r[ée]sultat|analyse|param[eè]tre|examen/i.test(l)),tete=l0.slice(0,hi>=0?Math.min(hi+1,12):6).join('\n');return{textes:pages.filter(p=>p.replace(/\s/g,'').length>40).map((p,i)=>i?`[En-tête du bilan, pour la date et le nom des colonnes : n'en recopie aucune valeur]\n${tete}\n[Page ${i+1} : recopie les résultats de cette page]\n${p}`:p)}}
   // PDF scanné (des images, pas de texte) : on photographie ses pages.
   const imgs=[];for(let i=1;i<=Math.min(doc.numPages,3);i++){const pg=await doc.getPage(i),vp=pg.getViewport({scale:1}),k=1400/vp.width,v2=pg.getViewport({scale:k}),c=document.createElement('canvas');c.width=v2.width;c.height=v2.height;
     await pg.render({canvasContext:c.getContext('2d'),viewport:v2}).promise;imgs.push(c.toDataURL('image/jpeg',.85))}return{imgs}}
@@ -57,7 +60,8 @@ async function envoyer(body){const r=await fetch(A.voixUrl()+'/labo',{method:'PO
 async function importer(file,kind){if(!A.voixUrl()){ui.msg="La lecture automatique a besoin du petit serveur ELYRA. Tu peux saisir tes valeurs à la main.";return render()}
   ui.busy=true;ui.msg=kind==='pdf'?'ELYRA lit ton PDF…':'ELYRA lit ta photo…';render();
   try{let R=[],date=null;
-    if(kind==='pdf'){const p=await lirePdf(file);if(p.texte){const j=await envoyer({texte:p.texte});R=j.resultats;date=j.date}else for(const im of p.imgs){const j=await envoyer({img:im});R=R.concat(j.resultats);date=date||j.date}}
+    if(kind==='pdf'){const p=await lirePdf(file);if(p.textes){let k=0;for(const t of p.textes){ui.msg=`ELYRA lit ton PDF… page ${++k} sur ${p.textes.length}`;render();const j=await envoyer({texte:t});R=R.concat(j.resultats||[]);date=date||j.date}
+      const vu=new Set();R=R.filter(x=>{const c=nomDe(x.nom).toLowerCase();if(vu.has(c))return false;vu.add(c);return true})}else for(const im of p.imgs){const j=await envoyer({img:im});R=R.concat(j.resultats);date=date||j.date}}
     else{const j=await envoyer({img:await photo(file)});R=j.resultats;date=j.date}
     ui.rev={date:date||iso(Date.now()),src:kind,items:R.map(x=>({n:nomDe(x.nom),v:x.valeur,u:x.unite||'',min:x.min,max:x.max,txt:x.texte||null}))};
     ui.msg=R.length?`J'ai recopié ${R.length} valeur${R.length>1?'s':''}. Compare chaque ligne avec ton document avant d'enregistrer : la lecture automatique peut se tromper.`:"Je n'ai trouvé aucune valeur lisible. Tu peux les saisir à la main.";
