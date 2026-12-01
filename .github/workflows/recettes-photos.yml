@@ -1,0 +1,28 @@
+name: Photos des recettes
+on:
+  push:
+    paths: ['tools/photos/recettes/requetes.json', 'tools/photos/recettes/choix.json']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+jobs:
+  photos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -q pillow
+      - name: Candidates ou photos finales
+        run: |
+          if [ -f tools/photos/recettes/choix.json ]; then python tools/photos/recettes/photos_recettes.py final; else python tools/photos/recettes/photos_recettes.py; fi
+      - name: Enregistrer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "ELYRA" && git config user.email "elyra@users.noreply.github.com"
+          git add tools/photos/recettes www/photos && git commit -qm "Photos des recettes" || exit 0
+          for i in 1 2 3; do git pull -q --rebase origin main && git push origin HEAD:main && break; sleep 5; done
+          if [ -f tools/photos/recettes/choix.json ]; then gh workflow run build.yml; fi
