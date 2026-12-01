@@ -164,7 +164,7 @@ export default {
         let items = [];
         try { items = JSON.parse(m ? m[0] : '[]'); } catch (e) { items = []; }
         items = (Array.isArray(items) ? items : []).slice(0, 12).map(x => ({ nom: clip(String(x.nom || x.name || ''), 60), grammes: Math.max(0, Math.min(1500, Math.round(+x.grammes || +x.g || 0))), sur: ['haute', 'moyenne', 'faible'].includes(x.certitude) ? x.certitude : 'faible' })).filter(x => x.nom);
-        return json(items.length ? { items } : { items, brut: clip(t, 300) }, 200, h);
+        return json(items.length ? { items } : { items, brut: clip(t || JSON.stringify(r), 300) }, 200, h);
       }
       if (url.pathname === '/chat') {
         const b = await req.json();
