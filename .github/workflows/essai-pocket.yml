@@ -18,14 +18,15 @@ jobs:
       - name: Installer (gratuit et open source)
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
-          pip install -q pocket-tts remotezip librosa soundfile --extra-index-url https://download.pytorch.org/whl/cpu
-      - name: Essais
+          pip install -q moshi librosa soundfile --extra-index-url https://download.pytorch.org/whl/cpu
+      - name: Essais (Kyutai TTS 1.6B)
         run: |
-          node -e "const vm=require('vm'),fs=require('fs');const sb={window:{}};for(const f of ['content.js','seances.js'])vm.runInNewContext(fs.readFileSync('www/'+f,'utf8'),sb);fs.writeFileSync('seance.json',JSON.stringify(sb.window.ELYRA_CONTENT.meds.find(x=>x.k==='minute').s))"
-          python tools/voix/essai_pocket.py seance.json essai
+          node -e "const vm=require('vm'),fs=require('fs');const sb={window:{}};for(const f of ['content.js','seances.js'])vm.runInNewContext(fs.readFileSync('www/'+f,'utf8'),sb);fs.writeFileSync('texte.txt',sb.window.ELYRA_CONTENT.meds.find(x=>x.k==='minute').s.map(x=>x[0].replace(/\\{e\\}/g,'e').replace(/\\bsans\\b/g,'san')).join(' '))"
+          cat texte.txt
+          bash tools/voix/essai_kyutai16.sh
       - name: Ranger dans la branche « essai-pocket »
         run: |
-          mkdir -p /tmp/out && cp essai/* /tmp/out/ && ls -la /tmp/out
+          mkdir -p /tmp/out && cp essai/*.mp3 /tmp/out/ || true && ls -la /tmp/out
           git config user.name "ELYRA" && git config user.email "elyra@users.noreply.github.com"
           git checkout --orphan essai-pocket && git rm -rfq . && cp /tmp/out/* . && git add -A
           git commit -qm "Essai voix : Kyutai" && git push -f origin essai-pocket
