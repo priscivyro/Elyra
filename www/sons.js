@@ -9,7 +9,8 @@ const S={ac:null,master:null,duckG:null,rev:null,buf:{},layers:{},iv:null,cbs:[]
 
 function ctx(){
   try{
-    if(!S.ac){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;S.ac=new AC()}
+    // « playback » : de plus grandes réserves de son, pour éviter les petits craquements sur téléphone.
+    if(!S.ac){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;try{S.ac=new AC({latencyHint:'playback'})}catch(e){S.ac=new AC()}}
     if(S.ac.state==='suspended')S.ac.resume();
   }catch(e){return null}
   if(!S.master)build();
@@ -17,9 +18,10 @@ function ctx(){
 }
 function build(){
   const a=S.ac;
-  S.master=a.createGain();S.master.gain.value=.9;
+  S.master=a.createGain();S.master.gain.value=.8;
   S.duckG=a.createGain();S.duckG.gain.value=1;
-  const comp=a.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=3;
+  // Limiteur doux : même quand plusieurs sons se superposent, le son ne sature jamais (pas de grésillement).
+  const comp=a.createDynamicsCompressor();comp.threshold.value=-12;comp.knee.value=8;comp.ratio.value=12;comp.attack.value=.004;comp.release.value=.3;
   S.master.connect(S.duckG).connect(comp).connect(a.destination);
   S.rev=a.createConvolver();S.rev.buffer=impulse(a,3.4);const rg=a.createGain();rg.gain.value=.9;S.rev.connect(rg).connect(S.master);
   S.buf.white=noise(a,'white');S.buf.pink=noise(a,'pink');S.buf.brown=noise(a,'brown');

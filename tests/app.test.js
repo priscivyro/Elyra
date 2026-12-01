@@ -7,7 +7,7 @@ const fakeAudio=()=>{const ctx={currentTime:0,sampleRate:8000,state:'running',re
   createGain(){return{gain:P(),connect:x=>x||{connect:y=>y},disconnect(){}}},createBuffer:(c,l)=>({getChannelData:()=>new Float32Array(l)}),
   createBufferSource(){return{connect:x=>x,start(){},stop(){},loop:false}},createBiquadFilter(){return{frequency:P(),Q:P(),connect:x=>x}},
   createStereoPanner(){return{pan:P(),connect:x=>x}},createOscillator(){return{frequency:P(),detune:P(),connect:x=>x,start(){},stop(){}}},
-  createConvolver(){return{connect:x=>x}},createDynamicsCompressor(){return{threshold:P(),ratio:P(),connect:x=>x}}};
+  createConvolver(){return{connect:x=>x}},createDynamicsCompressor(){return{threshold:P(),ratio:P(),knee:P(),attack:P(),release:P(),connect:x=>x}}};
   function P(){return{value:0,setValueAtTime(){},linearRampToValueAtTime(){},exponentialRampToValueAtTime(){},setTargetAtTime(){},cancelScheduledValues(){}}}
   return ctx};
 JSDOM.fromURL(url,{runScripts:'dangerously',resources:'usable',pretendToBeVisual:true,
