@@ -171,19 +171,24 @@ export default {
           try { r = await f(); if (lire(r).length) break; notes.push('vide:' + clip(String(typeof r.response === 'string' ? r.response : JSON.stringify(r.response || r)), 120)); r = null; }
           catch (e) { if (quota(e)) throw e; notes.push(clip(String(e && e.message || e), 160)); r = null; }
         }
-        if (!r || !lire(r).length) try { mod = 'secours'; r = await ask(); } catch (e) {
-          if (quota(e)) throw e;
-          if (/agree/i.test(String(e && e.message))) { try { await env.AI.run(MODEL_VISION, { prompt: 'agree' }); } catch (x) { /* « Thank you for agreeing » arrive comme une erreur */ } r = await ask(); } else throw e;
+        const pas = async (nom, f) => { try { return await f(); } catch (e) { if (quota(e)) throw e; notes.push(nom + ': ' + clip(String(e && e.message || e), 160)); return null; } };
+        let items = r ? lire(r) : [], desc = '';
+        if (!items.length) {
+          mod = 'secours';
+          let r2 = await pas('v3.2', ask);
+          if (!r2 && notes.some(n => /agree/i.test(n))) { try { await env.AI.run(MODEL_VISION, { prompt: 'agree' }); } catch (x) { /* « Thank you for agreeing » arrive comme une erreur */ } r2 = await pas('v3.2 bis', ask); }
+          items = r2 ? lire(r2) : [];
         }
-        let items = lire(r), desc = '';
         // Deuxième chance : le modèle décrit l'assiette avec ses mots, puis un modèle de texte en tire la liste.
         if (!Array.isArray(items) || !items.length) {
-          const d = await env.AI.run(MODEL_VISION, { messages: [{ role: 'user', content: "Décris en français, en une ou deux phrases, tous les aliments visibles dans ce plat ou cette assiette (légumes, œufs, viande, poisson, féculents, fromages, sauces, fruits…). Sois précis sur les aliments, pas sur la décoration." + (aide ? ` La personne précise qu'il y a : ${aide}.` : '') }], image: img, max_tokens: 160, temperature: 0.2 });
-          desc = clip(texteDe(d) || String(d && d.response || ''), 500);
-          if (desc) items = lire(await env.AI.run(MODEL_CHAT, { messages: [{ role: 'system', content: SCAN.replace("la photo d'un repas", 'la description d\'un repas') }, { role: 'user', content: desc }], max_tokens: 300, temperature: 0.1 }));
+          const d = await pas('description', () => env.AI.run(MODEL_VISION, { messages: [{ role: 'user', content: "Décris en français, en une ou deux phrases, tous les aliments visibles dans ce plat ou cette assiette (légumes, œufs, viande, poisson, féculents, fromages, sauces, fruits…). Sois précis sur les aliments, pas sur la décoration." + (aide ? ` La personne précise qu'il y a : ${aide}.` : '') }], image: img, max_tokens: 160, temperature: 0.2 }));
+          desc = d ? clip(texteDe(d) || String(d && d.response || ''), 500) : '';
+          const txt = desc || (aide ? 'Repas contenant : ' + aide : '');
+          if (txt) { const e2 = await pas('extraction', () => env.AI.run(MODEL_CHAT, { messages: [{ role: 'system', content: SCAN.replace("la photo d'un repas", 'la description d\'un repas') }, { role: 'user', content: txt }], max_tokens: 300, temperature: 0.1 })); items = e2 ? lire(e2) : []; }
         }
         items = (Array.isArray(items) ? items : []).slice(0, 12).map(x => ({ nom: clip(String(x.nom || x.name || ''), 60), grammes: Math.max(0, Math.min(1500, Math.round(+x.grammes || +x.g || 0))), sur: ['haute', 'moyenne', 'faible'].includes(x.certitude) ? x.certitude : 'faible' })).filter(x => x.nom);
-        return json({ items, desc, mod, notes: mod === 'fin' ? undefined : notes }, 200, h);
+        if (!items.length && notes.length && notes.every(n => !/^vide/.test(n)) && !desc) return json({ error: 'ia', notes }, 502, h);
+        return json({ items, desc, mod, notes }, 200, h);
       }
       if (url.pathname === '/chat') {
         const b = await req.json();
