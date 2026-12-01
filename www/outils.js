@@ -119,8 +119,12 @@ noir: {t:'Si tu as des pensées très sombres',m:"Ce que tu ressens compte, et t
 
 /* ---------- Mon corps ---------- */
 corps: {
- zones: [['tete','Tête'],['gorge','Gorge'],['poitrine','Poitrine'],['ventre','Ventre'],['dos','Dos'],['bras','Bras, mains'],['jambes','Jambes']],
- sens: ['Serrement','Palpitations','Souffle court','Boule au ventre','Tensions','Vertiges','Fourmillements','Chaleur, bouffées','Nausée','Fatigue','Douleur','Autre'],
+ zones: [['tete','Tête'],['visage','Visage, mâchoire'],['gorge','Cou, gorge'],['epaules','Épaules'],['trapezes','Trapèzes, nuque'],['omoplates','Entre les omoplates'],['dos','Bas du dos'],['poitrine','Poitrine'],['ventre','Abdomen, ventre'],['bassin','Bassin'],['bras','Bras'],['mains','Mains'],['cuisses','Cuisses'],['mollets','Mollets'],['pieds','Pieds'],['jambes','Jambes (en général)']],
+ cote: [['g','À gauche'],['d','À droite'],['2','Des deux côtés'],['c','Au centre']],
+ duree: ['Quelques secondes','Quelques minutes','Quelques heures','Toute la journée','Plusieurs jours'],
+ freq: ['Première fois','De temps en temps','Souvent','Tous les jours'],
+ evo: [['mieux','Ça s\'améliore'],['stable','Stable'],['pire','Ça s\'aggrave']],
+ sens: ['Serrement','Palpitations','Souffle court','Boule au ventre','Tensions','Vertiges','Fourmillements','Chaleur, bouffées','Nausée','Fatigue','Douleur','Gonflement','Engourdissement','Faiblesse ressentie','Sensation de flottement','Inconfort','Autre'],
  ctx: ['Au repos','Pendant un effort','Dans un moment de stress','La nuit','Après un repas','Sans raison apparente'],
  verif: [['oui','Oui, déjà vérifié par un médecin'],['non','Non, pas encore'],['nsp','Je ne sais pas']],
  alerte: [

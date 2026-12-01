@@ -2,7 +2,7 @@
 {
 /* ============ CONFIGURATION ============ */
 const CHAT_URL="https://claude.ai/artifact/DQzS1B9ompRWMjSAXfYHuy";
-const APP_VERSION="2.14.0";
+const APP_VERSION="2.15.0";
 const C=window.ELYRA_CONTENT, SND=window.ElyraSons, O=window.ELYRA_OUTILS;
 for(const p of ((window.ELYRA_MUSIQUE||{}).pistes||[]))C.sounds.push(['mu_'+p[0],p[1],(p[3]==='ambient'?'Ambient':'Méditation')+' · '+p[2]+' · '+Math.max(1,Math.round(p[4]/60))+' min','r']);
 
@@ -1091,13 +1091,24 @@ function xpTry(){const box=$('#expoBox'),X=O.expo,s=EXPO().steps.find(x=>x.id===
   $('#xpList').onclick=()=>{XP.mode='list';renderExpo()}}
 
 /* ============ MON CORPS ============ */
-const CB={z:[],s:[],c:[],v:'',i:4,n:'',msg:''};
-function bodySVG(){const on=z=>CB.z.includes(z)?'on':'';const g=(z,shape)=>`<g class="bz ${on(z)}" data-zone="${z}">${shape}</g>`;
-  return `<svg class="body" viewBox="0 0 160 300" role="img" aria-label="Silhouette : touche une zone">
-   ${g('tete','<circle cx="80" cy="34" r="24"/>')}${g('gorge','<rect x="70" y="58" width="20" height="16" rx="6"/>')}
-   ${g('poitrine','<rect x="48" y="76" width="64" height="52" rx="18"/>')}${g('ventre','<rect x="52" y="130" width="56" height="48" rx="16"/>')}
-   ${g('bras','<rect x="24" y="80" width="20" height="104" rx="10"/><rect x="116" y="80" width="20" height="104" rx="10"/>')}
-   ${g('jambes','<rect x="55" y="182" width="23" height="108" rx="11"/><rect x="82" y="182" width="23" height="108" rx="11"/>')}</svg>`}
+const CB={z:[],s:[],c:[],v:'',i:4,n:'',msg:'',co:'',d:'',f:'',e:''};
+/* Silhouette féminine, de face et de dos : chaque zone se touche. */
+function bodySVG(){const on=z=>CB.z.includes(z)?'on':'';const g=(z,shape,lab)=>`<g class="bz ${on(z)}" data-zone="${z}" role="button" aria-label="${lab}">${shape}</g>`;
+  // Fond de silhouette (non cliquable) : symétrique, dessiné avec les mêmes formes que les zones.
+  const sil='<g class="sil"><ellipse cx="80" cy="30" rx="21" ry="25"/><rect x="71" y="52" width="18" height="16" rx="6"/><path d="M50 72c8-6 52-6 60 0 6 4 8 10 8 16l-4 70c-2 14-8 22-10 26H56c-2-4-8-12-10-26l-4-70c0-6 2-12 8-16z"/><path d="M36 86c4-6 12-4 12 2l-6 66c-1 8-11 8-12 0z"/><path d="M124 86c-4-6-12-4-12 2l6 66c1 8 11 8 12 0z"/><ellipse cx="34" cy="172" rx="7" ry="11"/><ellipse cx="126" cy="172" rx="7" ry="11"/><rect x="57" y="182" width="21" height="124" rx="10"/><rect x="82" y="182" width="21" height="124" rx="10"/><ellipse cx="68" cy="314" rx="10" ry="6"/><ellipse cx="92" cy="314" rx="10" ry="6"/></g>';
+  const front=`<svg class="body" viewBox="0 0 160 330" role="img" aria-label="Silhouette de face">${sil}
+   ${g('tete','<ellipse cx="80" cy="20" rx="20" ry="12"/>','Tête')}${g('visage','<ellipse cx="80" cy="38" rx="16" ry="14"/>','Visage, mâchoire')}${g('gorge','<rect x="71" y="55" width="18" height="12" rx="5"/>','Cou')}
+   ${g('epaules','<ellipse cx="52" cy="76" rx="12" ry="8"/><ellipse cx="108" cy="76" rx="12" ry="8"/>','Épaules')}${g('poitrine','<path d="M62 84h36c4 10 4 22 0 32H62c-4-10-4-22 0-32z"/>','Poitrine')}
+   ${g('ventre','<path d="M62 118h36c2 14 2 26-2 36H64c-4-10-4-22-2-36z"/>','Ventre')}${g('bassin','<path d="M60 156h40c6 8 8 16 6 24H54c-2-8 0-16 6-24z"/>','Bassin')}
+   ${g('bras','<path d="M36 88c4-4 10-2 10 4l-4 60c-1 6-9 6-10 0l-2-30z"/><path d="M124 88c-4-4-10-2-10 4l4 60c1 6 9 6 10 0l2-30z"/>','Bras')}
+   ${g('mains','<ellipse cx="34" cy="172" rx="7" ry="11"/><ellipse cx="126" cy="172" rx="7" ry="11"/>','Mains')}
+   ${g('cuisses','<rect x="58" y="184" width="19" height="58" rx="9"/><rect x="83" y="184" width="19" height="58" rx="9"/>','Cuisses')}
+   ${g('mollets','<rect x="60" y="248" width="16" height="52" rx="8"/><rect x="84" y="248" width="16" height="52" rx="8"/>','Mollets')}
+   ${g('pieds','<ellipse cx="68" cy="314" rx="10" ry="6"/><ellipse cx="92" cy="314" rx="10" ry="6"/>','Pieds')}</svg>`;
+  const back=`<svg class="body" viewBox="0 0 160 330" role="img" aria-label="Silhouette de dos">${sil}
+   ${g('trapezes','<path d="M66 60h28l18 14c-10 4-20 6-32 6s-22-2-32-6z"/>','Trapèzes, nuque')}${g('omoplates','<path d="M60 84h40c3 12 3 24 0 34H60c-3-10-3-22 0-34z"/>','Entre les omoplates')}
+   ${g('dos','<path d="M62 120h36c3 12 3 24-2 34H64c-5-10-5-22-2-34z"/>','Bas du dos')}${g('jambes','<rect x="57" y="190" width="21" height="112" rx="10"/><rect x="82" y="190" width="21" height="112" rx="10"/>','Jambes en général')}</svg>`;
+  return `<div class="bodies"><figure>${front}<figcaption>De face</figcaption></figure><figure>${back}<figcaption>De dos</figcaption></figure></div>`}
 function renderCorps(){const box=$('#corpsBox');if(!box)return;const K=O.corps;const keep=document.activeElement&&document.activeElement.id==='cbN';
   const H=ST.items.filter(x=>x.kind==='corps'&&Date.now()-x.t<30*DAY);const cz={},cs={};H.forEach(x=>{(x.zones||[]).forEach(z=>cz[z]=(cz[z]||0)+1);(x.sens||[]).forEach(z=>cs[z]=(cs[z]||0)+1)});
   const top=o=>Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,3);
@@ -1106,8 +1117,12 @@ function renderCorps(){const box=$('#corpsBox');if(!box)return;const K=O.corps;c
     <p>Dans le doute, appeler est toujours une bonne décision. Pour un avis en dehors des heures de ton médecin : <b>1733</b>.</p><div class="row"><a class="btn main" href="tel:112" style="background:var(--warm)">Appeler le 112</a><a class="btn ghost" href="tel:1733">Médecin de garde 1733</a></div></div>
    <div class="card"><h2>Noter une sensation</h2><div class="bodyw">${bodySVG()}<div><p class="f" style="margin-top:0">Où ?</p><div class="row chips" id="cbZ">${K.zones.map(([k,n])=>`<button type="button" data-v="${k}" aria-pressed="${CB.z.includes(k)}">${esc(n)}</button>`).join('')}</div></div></div>
     <p class="f mt">Ce que tu ressens</p><div class="row chips" id="cbS">${K.sens.map(n=>`<button type="button" data-v="${esc(n)}" aria-pressed="${CB.s.includes(n)}">${esc(n)}</button>`).join('')}</div>
+    <p class="f mt">De quel côté ?</p><div class="row chips" id="cbCo">${K.cote.map(([k,n])=>`<button type="button" data-v="${k}" aria-pressed="${CB.co===k}">${esc(n)}</button>`).join('')}</div>
     <p class="f mt">Intensité : <span id="cbIv">${CB.i}</span>/10</p><input type="range" id="cbI" min="0" max="10" value="${CB.i}" aria-label="Intensité">
     <p class="f mt">Quand ?</p><div class="row chips" id="cbC">${K.ctx.map(n=>`<button type="button" data-v="${esc(n)}" aria-pressed="${CB.c.includes(n)}">${esc(n)}</button>`).join('')}</div>
+    <p class="f mt">Depuis combien de temps ?</p><div class="row chips" id="cbD">${K.duree.map(n=>`<button type="button" data-v="${esc(n)}" aria-pressed="${CB.d===n}">${esc(n)}</button>`).join('')}</div>
+    <p class="f mt">À quelle fréquence ?</p><div class="row chips" id="cbF">${K.freq.map(n=>`<button type="button" data-v="${esc(n)}" aria-pressed="${CB.f===n}">${esc(n)}</button>`).join('')}</div>
+    <p class="f mt">Comment ça évolue ?</p><div class="row chips" id="cbE">${K.evo.map(([k,n])=>`<button type="button" data-v="${k}" aria-pressed="${CB.e===k}">${esc(n)}</button>`).join('')}</div>
     <p class="f mt">Cette sensation a-t-elle déjà été vérifiée par un médecin ?</p><div class="row chips" id="cbV">${K.verif.map(([k,n])=>`<button type="button" data-v="${k}" aria-pressed="${CB.v===k}">${esc(n)}</button>`).join('')}</div>
     <label class="f mt" for="cbN">Une note (facultatif)</label><textarea id="cbN" maxlength="1000">${esc(CB.n)}</textarea>
     <button class="main mt" id="cbSave">Noter</button>${CB.msg?`<div class="card flat mt" role="status"><p style="margin:0">${esc(CB.msg)}</p></div>`:''}</div>
@@ -1119,15 +1134,17 @@ function renderCorps(){const box=$('#corpsBox');if(!box)return;const K=O.corps;c
      <a class="btn ghost mt" href="#consult">Préparer une consultation</a>`:'<p class="sub">Rien de noté pour le moment.</p>'}</div>`;
   CB.msg='';if(keep){const n=$('#cbN');n.focus();n.selectionStart=n.selectionEnd=n.value.length}}
 $('#corpsBox').addEventListener('click',e=>{const z=e.target.closest('[data-zone]');if(z){CB.z=toggleIn(CB.z,z.dataset.zone);renderCorps();haptic();return}
-  const b=e.target.closest('#cbZ button,#cbS button,#cbC button,#cbV button');if(b){const p=b.parentElement.id;
+  const b=e.target.closest('#cbZ button,#cbS button,#cbC button,#cbV button,#cbCo button,#cbD button,#cbF button,#cbE button');if(b){const p=b.parentElement.id;
+    if(p==='cbCo'||p==='cbD'||p==='cbF'||p==='cbE'){const k={cbCo:'co',cbD:'d',cbF:'f',cbE:'e'}[p];CB[k]=CB[k]===b.dataset.v?'':b.dataset.v;renderCorps();return}
     if(p==='cbZ')CB.z=toggleIn(CB.z,b.dataset.v);else if(p==='cbS')CB.s=toggleIn(CB.s,b.dataset.v);else if(p==='cbC')CB.c=toggleIn(CB.c,b.dataset.v);else CB.v=CB.v===b.dataset.v?'':b.dataset.v;renderCorps();return}
   if(e.target.closest('#cbSave')){if(!CB.z.length&&!CB.s.length){toast('Choisis au moins une zone ou une sensation.');return}
     const urgent=CB.v!=='oui'&&(CB.z.includes('poitrine')||CB.s.includes('Souffle court')||CB.s.includes('Douleur')||CB.s.includes('Palpitations'))&&CB.i>=7;
-    const it={kind:'corps',zones:CB.z.slice(),sens:CB.s.slice(),i:CB.i,ctx:CB.c.slice(),verif:CB.v,note:CB.n.trim().slice(0,1000)};
-    Object.assign(CB,{z:[],s:[],c:[],v:'',i:4,n:''});
+    const it={kind:'corps',zones:CB.z.slice(),sens:CB.s.slice(),i:CB.i,ctx:CB.c.slice(),verif:CB.v,note:CB.n.trim().slice(0,1000),cote:CB.co,duree:CB.d,freq:CB.f,evo:CB.e};
+    const pire=CB.e==='pire'||CB.d==='Plusieurs jours';Object.assign(CB,{z:[],s:[],c:[],v:'',i:4,n:'',co:'',d:'',f:'',e:''});
     CB.msg=urgent?"C'est noté. Comme cette sensation est forte et n'a pas encore été vérifiée, n'attends pas : si elle ressemble aux signes ci-dessus, appelle le 112. Sinon, demande l'avis du médecin de garde (1733) ou de ton médecin."
       :it.verif!=='oui'?"C'est noté. Cette sensation n'a pas encore été vérifiée : parles-en à ton médecin. Si elle devient forte ou nouvelle, appelle le 1733 ou le 112."
       :"C'est noté. Si tu veux, essaie un des exercices ci-dessous pour prendre soin de toi.";
+    if(pire&&!urgent)CB.msg+=" Comme elle dure ou s'aggrave, prends rendez-vous chez ton médecin sans trop attendre. Ne la mets pas sur le compte du stress sans en avoir parlé.";
     addItem(it);window.scrollTo(0,0)}});
 $('#corpsBox').addEventListener('input',e=>{if(e.target.id==='cbI'){CB.i=+e.target.value;$('#cbIv').textContent=e.target.value}if(e.target.id==='cbN')CB.n=e.target.value});
 

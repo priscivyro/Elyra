@@ -52,7 +52,10 @@ w.addEventListener('load',async()=>{try{
   click('#relBox [data-rel="home"]');click('#relBox [data-rel="jour"][data-d="3"]');await wait(30);ok(/désagréable/.test($('#relBox .rel-say').textContent),'souvenir : exercice mal vécu pris en compte');
   // Santé & Équilibre : accord, situation, règles, statistiques, prévision seulement après 2 cycles
   go('#sante');await wait(80);ok(/avec ton accord/.test($('#santeBox').textContent),'santé : accord demandé avant tout');
-  click('#santeBox [data-sa="accord"]');await wait(30);ok(!!$('#santeBox [data-sa="cycle"]')&&d.querySelectorAll('#santeBox .sa-tile.soon').length===6,'santé : espace et rubriques');
+  click('#santeBox [data-sa="accord"]');await wait(30);ok(!!$('#santeBox [data-sa="cycle"]')&&d.querySelectorAll('#santeBox .sa-tile.soon').length===4&&!!$('#santeBox a.sa-tile[href="#corps"]'),'santé : espace et rubriques');
+  click('#santeBox [data-saen="4"]');click('#santeBox [data-sacnt="eau"][data-x="1"]');click('#santeBox [data-sacnt="eau"][data-x="1"]');click('#santeBox [data-sadg="bal"][data-x="2"]');click('#santeBox [data-satr="c"]');await wait(20);
+  {const J=Object.values(w.ElyraApp.st().prof.sante.jour)[0];ok(J.en===4&&J.eau===2&&J.dig.bal===2&&J.dig.tr==='c'&&/Énergie/.test($('#santeBox .sa-kpis').textContent),'tableau de bord : énergie, eau, digestion notées');}
+  click('#santeBox [data-sa="histo"]');await wait(20);ok(d.querySelectorAll('#santeBox .sa-chart').length>=2,'historique santé : courbes sur 30 jours');click('#santeBox [data-sa="hub"]');await wait(20);
   click('#santeBox [data-sa="cycle"]');await wait(30);click('#santeBox [data-sast="regulier"]');await wait(30);ok(d.querySelectorAll('#santeBox .sa-d').length>=28,'cycle : calendrier du mois');
   {const t=Date.now(),D=864e5,iso=x=>{const z=new Date(x);return z.getFullYear()+'-'+String(z.getMonth()+1).padStart(2,'0')+'-'+String(z.getDate()).padStart(2,'0')};
    const days={};for(const back of [61,31,1])for(let i=0;i<4;i++)days[iso(t-(back-i)*D)]={f:2,sym:i===0?['ventre','fatigue']:[],note:''};

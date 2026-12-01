@@ -3,7 +3,7 @@
    Aucune prévision ne se fait sans données ; jamais d'hypothèse « 28 jours » ; les estimations sont présentées comme telles. */
 (function(){
 const A=window.ElyraApp;if(!A)return;const {$,$$,esc,G,setP}=A;
-const H=()=>{const P=A.st().prof;if(!P.sante)P.sante={ok:null,stage:'',days:{},meno:{}};return P.sante};
+const H=()=>{const P=A.st().prof;if(!P.sante)P.sante={ok:null,stage:'',days:{},meno:{}};if(!P.sante.jour)P.sante.jour={};return P.sante};
 const DAY=864e5,iso=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')},
   dOf=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)},diff=(a,b)=>Math.round((dOf(b)-dOf(a))/DAY),add=(s,n)=>iso(dOf(s).getTime()+n*DAY+3600e3);
 const STAGES=[['regulier','Mes cycles sont plutôt réguliers'],['irregulier','Mes cycles sont irréguliers'],['contra','Je prends une contraception hormonale'],['debut','Mes premières règles sont récentes'],
@@ -36,20 +36,59 @@ function phase(date){const s=stats(),p=prev(),k=date||iso(Date.now());if(!s.P.le
 function render(){const box=$('#santeBox');if(!box)return;const S=H();
   if(!S.ok)return consent(box);
   if(ui.v==='cycle')return cycle(box);
-  const ph=S.stage&&!['meno','aucun'].includes(S.stage)?phase():null;
-  box.innerHTML=`<div class="card sa-top"><span class="tag lav">Mon équilibre aujourd'hui</span>
-    ${ph?`<h2 class="mt">${esc(PHASE[ph[0]][0])}${ph[0]!=='menstruelle'?'':''}</h2><p class="sub">Jour ${ph[1]} du cycle. ${esc(PHASE[ph[0]][1])}</p>`
-     :S.stage==='meno'||S.stage==='peri'?`<h2 class="mt">${S.stage==='meno'?'Ménopause':'Périménopause'}</h2><p class="sub">Note tes ressentis du jour pour suivre leur évolution, sans pression.</p>`
-     :`<h2 class="mt">Bienvenue dans ton espace santé</h2><p class="sub">Commence par ton cycle et tes hormones. Le reste arrive bientôt.</p>`}</div>
+  if(ui.v==='histo')return histo(box);
+  box.innerHTML=dash()+`
    <div class="sa-grid">
     <button class="sa-tile on" data-sa="cycle"><b>Mon cycle & mes hormones</b><small>Calendrier, phases, symptômes, ménopause</small></button>
-    ${[['Mon corps & mes symptômes','Silhouette, sensations, historique'],['Ma nutrition','Parcours personnalisés'],['Scanner mes repas','Photo, estimation, journal'],['Recettes & menus','Recettes, menus, courses'],['Mes programmes','Énergie, sommeil, digestion…'],['Mon historique santé','Évolutions dans le temps']].map(([n,d])=>`<div class="sa-tile soon"><b>${n}</b><small>${d} · bientôt</small></div>`).join('')}
+    <a class="sa-tile" href="#corps"><b>Mon corps & mes symptômes</b><small>Silhouette, sensations, historique</small></a>
+    <button class="sa-tile" data-sa="histo"><b>Mon historique santé</b><small>Tes évolutions sur 30 jours</small></button>
+    ${[['Ma nutrition','Parcours personnalisés'],['Scanner mes repas','Photo, estimation, journal'],['Recettes & menus','Recettes, menus, courses'],['Mes programmes','Énergie, sommeil, digestion…']].map(([n,d])=>`<div class="sa-tile soon"><b>${n}</b><small>${d} · bientôt</small></div>`).join('')}
    </div>
+   ${dashLog()}
    <div class="card"><h3>Mes données de santé</h3><p class="sub">Elles restent sur ce téléphone. ${S.ok.share?'Tu as accepté qu\'ELYRA en utilise un court résumé dans vos conversations.':'ELYRA ne les utilise pas dans vos conversations.'}</p>
     <label class="sw mt"><span>Partager un court résumé avec ELYRA</span><input type="checkbox" id="saShare" ${S.ok.share?'checked':''}></label>
     <div class="row mt"><button class="ghost" data-sa="export">Exporter (fichier)</button><button class="ghost" data-sa="efface">Effacer mes données santé</button></div>
     <p class="sub mt">Accord donné le ${new Date(S.ok.t).toLocaleDateString('fr-BE')}.</p></div>
    <p class="note">ELYRA est un outil de bien-être et d'information, pas un dispositif médical. Elle ne remplace pas ton médecin, ton ou ta gynécologue, ni un ou une diététicienne. Urgence : 112.</p>`}
+
+/* ---------- Mon équilibre aujourd'hui ---------- */
+const DIG=[['bal','Ballonnements'],['nau','Nausées'],['ret','Rétention d\'eau'],['fat','Fatigue générale']],TR=[['n','Normal'],['c','Constipation'],['d','Diarrhée']];
+const MOODN=['','À plat','Sous tension','Bof','Calme','Bien'],SLN=['','Très difficile','Difficile','Moyenne','Bonne','Très bonne'];
+const items=(kind,days)=>A.st().items.filter(x=>(Array.isArray(kind)?kind.includes(x.kind):x.kind===kind)&&Date.now()-x.t<days*DAY);
+function dash(){const S=H(),k=iso(Date.now()),J=S.jour[k]||{},ph=S.stage&&!['meno','aucun'].includes(S.stage)?phase():null;
+  const hu=items(['humeur','journal'],1).find(x=>x.mood),sl=items('sommeil',2)[0],co=items('corps',7),pr=items('pratique',7);
+  const t=(lab,val,sub)=>`<div class="sa-kpi"><small>${lab}</small><b>${val}</b>${sub?`<i>${sub}</i>`:''}</div>`;
+  return `<div class="card sa-top"><span class="tag lav">Mon équilibre aujourd'hui</span>
+   <div class="sa-kpis mt">${t('Humeur',hu?esc(MOODN[hu.mood]):'—',hu&&hu.stress!=null?'stress '+hu.stress+'/10':'à noter dans le journal')}
+    ${t('Énergie',J.en!=null?J.en+'/10':'—','déclarée')}${t('Sommeil',sl?esc(SLN[sl.q]||'—'):'—',sl?'dernière nuit notée':'à noter dans Sommeil')}
+    ${t(S.stage==='meno'||S.stage==='peri'?'Étape hormonale':'Cycle',ph?esc(PHASE[ph[0]][0].replace(' (estimée)','').replace(' (estimation)','')):S.stage==='meno'?'Ménopause':S.stage==='peri'?'Périménopause':'—',ph?'jour '+ph[1]+' · estimation':'')}
+    ${t('Corps',co.length?co.length+' sensation'+(co.length>1?'s':''):'Rien de noté','7 derniers jours')}${t('Pratiques',pr.length,'cette semaine')}</div></div>`}
+function dashLog(){const S=H(),k=iso(Date.now()),J=S.jour[k]||{};
+  return `<div class="card"><h3>Noter ma journée en 20 secondes</h3>
+    <p class="sub mt">Mon énergie</p><div class="row chips mt">${[0,2,4,6,8,10].map(x=>`<button data-saen="${x}" aria-pressed="${J.en===x}">${x}</button>`).join('')}</div>
+    <div class="sa-cnt mt"><span>Verres d'eau : <b>${J.eau||0}</b></span><button class="ghost" data-sacnt="eau" data-x="-1" aria-label="Un verre de moins">−</button><button class="ghost" data-sacnt="eau" data-x="1" aria-label="Un verre de plus">+</button></div>
+    <div class="sa-cnt"><span>Activité physique : <b>${J.act||0} min</b></span><button class="ghost" data-sacnt="act" data-x="-10" aria-label="Moins 10 minutes">−</button><button class="ghost" data-sacnt="act" data-x="10" aria-label="Plus 10 minutes">+</button></div>
+    <p class="sub mt2">Ma digestion (0 = rien, 3 = fort)</p>${DIG.map(([v,n])=>`<div class="sa-sl"><span>${n}</span><div class="row chips">${[0,1,2,3].map(x=>`<button data-sadg="${v}" data-x="${x}" aria-pressed="${((J.dig||{})[v]||0)===x}">${x}</button>`).join('')}</div></div>`).join('')}
+    <div class="sa-sl"><span>Transit</span><div class="row chips">${TR.map(([v,n])=>`<button data-satr="${v}" aria-pressed="${(J.dig||{}).tr===v}">${n}</button>`).join('')}</div></div>
+    <p class="note">Tout s'enregistre dès que tu touches. Ce sont tes propres repères, pas des mesures médicales.</p></div>
+   ${obs()}`}
+function obs(){const S=H(),L=[],last=n=>[...Array(n)].map((_,i)=>S.jour[iso(Date.now()-i*DAY)]||{});const w=last(7);
+  const bal=w.filter(j=>(j.dig||{}).bal>=2).length;if(bal>=2)L.push(`Tu as noté des ballonnements marqués ${bal} jours cette semaine. Si tu veux, on pourra regarder ensemble ce que tu as mangé ces jours-là (le journal alimentaire arrive bientôt). Si ça s'accompagne de douleurs, de perte de poids ou de sang dans les selles, parles-en à un médecin.`);
+  const en=w.filter(j=>j.en!=null);if(en.length>=3&&en.reduce((a,j)=>a+j.en,0)/en.length<=4)L.push("Ton énergie déclarée est plutôt basse ces derniers jours. Prends soin de ton repos. Si la fatigue dure plusieurs semaines, parles-en à ton médecin : elle peut avoir beaucoup de causes, pas seulement le stress.");
+  const sl=items('sommeil',7).filter(x=>x.q&&x.q<=2).length;if(sl>=3)L.push(`${sl} nuits difficiles notées cette semaine. L'espace Sommeil peut t'aider à retrouver un rythme plus doux.`);
+  const eau=w.filter(j=>j.eau!=null&&j.eau>0);if(eau.length>=3&&eau.reduce((a,j)=>a+j.eau,0)/eau.length<4)L.push("Tu notes peu de verres d'eau ces derniers jours. Un verre au réveil et un à chaque repas, c'est déjà un bon début.");
+  const ph=S.stage&&!['meno','aucun'].includes(S.stage)?phase():null;if(ph&&ph[0]==='menstruelle'&&en.length&&en[0].en<=4)L.push("Tu es en période de règles et ton énergie est basse aujourd'hui : c'est fréquent. Ce n'est qu'une observation, pas une explication certaine.");
+  const co=items('corps',7).filter(x=>x.verif!=='oui');if(co.length>=3)L.push(`Tu as noté ${co.length} sensations physiques pas encore vérifiées cette semaine. Il peut être utile d'en parler à ton médecin : « Préparer une consultation » t'aide à tout résumer.`);
+  return L.length?`<div class="card"><h3>Ce que je remarque</h3>${L.map(x=>`<p class="sa-obs">${esc(G(x))}</p>`).join('')}<p class="note">Ce sont des observations sur ce que tu as noté, jamais un diagnostic.</p></div>`:''}
+function histo(box){const S=H(),N=30,ks=[...Array(N)].map((_,i)=>iso(Date.now()-(N-1-i)*DAY));
+  const ser=(f,mx,col,lab)=>{const v=ks.map(f);if(!v.some(x=>x!=null))return '';const W=300,h=60,bw=W/N;
+    return `<h3 class="mt2">${lab}</h3><svg viewBox="0 0 ${W} ${h}" class="sa-chart" role="img" aria-label="${lab} sur 30 jours">${v.map((x,i)=>x==null?'':`<rect x="${i*bw+1}" y="${h-x/mx*h}" width="${bw-2}" height="${Math.max(1,x/mx*h)}" rx="1.5" fill="${col}"/>`).join('')}</svg>`};
+  const day=k=>A.st().items.filter(x=>iso(x.t)===k);
+  const moodOf=k=>{const x=day(k).find(y=>y.mood);return x?x.mood:null},slOf=k=>{const x=day(k).find(y=>y.kind==='sommeil');return x&&x.q?x.q:null},coOf=k=>{const n=day(k).filter(y=>y.kind==='corps').length;return n||null};
+  const c=[ser(k=>(S.jour[k]||{}).en??null,10,'#F5C96B','Énergie déclarée'),ser(moodOf,5,'#7966D9','Humeur'),ser(slOf,5,'#42BFB0','Qualité du sommeil'),ser(k=>((S.jour[k]||{}).dig||{}).bal||null,3,'#F28C83','Ballonnements'),ser(coOf,4,'#A891E0','Sensations physiques notées'),ser(k=>(S.jour[k]||{}).eau||null,10,'#7CB8E8',"Verres d'eau")].join('');
+  box.innerHTML=`<button class="ghost" data-sa="hub">← Santé & Équilibre</button><div class="card mt"><h2>Mon historique santé</h2><p class="sub">Les 30 derniers jours, d'après ce que tu as noté. Une barre absente veut juste dire : rien de noté ce jour-là.</p>
+   ${c||'<p class="sub mt">Pas encore assez de données. Note ta journée quelques jours, et tes évolutions apparaîtront ici.</p>'}
+   <p class="note">Ce sont des statistiques descriptives, pas des mesures médicales.</p></div>`}
 
 function consent(box){box.innerHTML=`<div class="card sa-top"><h2>Ton espace santé, avec ton accord</h2>
   <p class="mt">Ici, tu pourras suivre ton cycle, tes hormones, ton corps et, bientôt, ton alimentation. Ce sont des données très personnelles : voici comment ELYRA les protège.</p>
@@ -111,7 +150,12 @@ function symHist(){const S=H(),c={};for(const e of Object.values(S.days))for(con
 
 /* ---------- interactions ---------- */
 const save=f=>setP(p=>f(H()));
-document.addEventListener('click',e=>{const b=e.target.closest('#santeBox [data-sa],#santeBox [data-sast],#santeBox [data-saj],#santeBox [data-sam],#santeBox [data-saf],#santeBox [data-sas],#santeBox [data-samn]');if(!b)return;const S=H();
+document.addEventListener('click',e=>{const b=e.target.closest('#santeBox [data-saen],#santeBox [data-sacnt],#santeBox [data-sadg],#santeBox [data-satr],#santeBox [data-sa],#santeBox [data-sast],#santeBox [data-saj],#santeBox [data-sam],#santeBox [data-saf],#santeBox [data-sas],#santeBox [data-samn]');if(!b)return;const S=H();
+  const today=iso(Date.now()),J=()=>{const S=H();return S.jour[today]=S.jour[today]||{}};
+  if(b.dataset.saen!=null){save(()=>{J().en=+b.dataset.saen});render();return}
+  if(b.dataset.sacnt){save(()=>{const j=J(),k=b.dataset.sacnt;j[k]=Math.max(0,Math.min(k==='eau'?20:300,(j[k]||0)+(+b.dataset.x)))});render();return}
+  if(b.dataset.sadg){save(()=>{const j=J();j.dig=j.dig||{};j.dig[b.dataset.sadg]=+b.dataset.x});render();return}
+  if(b.dataset.satr){save(()=>{const j=J();j.dig=j.dig||{};j.dig.tr=j.dig.tr===b.dataset.satr?'':b.dataset.satr});render();return}
   if(b.dataset.sast){save(S=>{S.stage=b.dataset.sast});render();return}
   if(b.dataset.saj){ui.jour=b.dataset.saj;render();const j=$('#saJour');if(j&&!j.hidden)j.scrollIntoView({behavior:'smooth',block:'center'});return}
   if(b.dataset.sam){const [y,m]=(ui.mois||iso(Date.now()).slice(0,7)).split('-').map(Number);const d=new Date(y,m-1+(+b.dataset.sam),1);ui.mois=iso(d).slice(0,7);render();return}
@@ -121,6 +165,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('#santeBox [data-
   const a=b.dataset.sa;
   if(a==='accord'){save(S=>{S.ok={t:Date.now(),share:$('#saShare0').checked,hist:[{t:Date.now(),share:$('#saShare0').checked}]}});render()}
   else if(a==='cycle'){ui.v='cycle';render();window.scrollTo(0,0)}
+  else if(a==='histo'){ui.v='histo';render();window.scrollTo(0,0)}
   else if(a==='hub'){ui={v:'hub',mois:null,jour:null};render();window.scrollTo(0,0)}
   else if(a==='stage'){save(S=>{S.stage=''});render()}
   else if(a==='closej'){ui.jour=null;render()}
@@ -129,7 +174,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('#santeBox [data-
   else if(a==='savem'){const k=b.dataset.k,e={};for(const [v] of MENO){const x=$(`#santeBox [data-samn="${v}"][aria-pressed="true"]`);e[v]=x?+x.dataset.x:0}const sg=$('#saSg');if(sg&&sg.checked)e.sg=1;
     save(S=>{S.meno[k]=e});render();const m=$('#saMsgM');if(m)m.textContent=e.sg?"Enregistré. Un saignement après la ménopause doit toujours être montré à un médecin, même s'il est léger.":'Enregistré.'}
   else if(a==='export'){const blob=new Blob([JSON.stringify({exporte:new Date().toISOString(),sante:H()},null,1)],{type:'application/json'});const u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download='elyra-sante.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
-  else if(a==='efface'){if(window.confirm&&!window.confirm('Effacer toutes tes données santé de ce téléphone ? Cette action est définitive.'))return;setP(p=>{p.sante={ok:null,stage:'',days:{},meno:{}}});ui={v:'hub',mois:null,jour:null};render()}});
+  else if(a==='efface'){if(window.confirm&&!window.confirm('Effacer toutes tes données santé de ce téléphone ? Cette action est définitive.'))return;setP(p=>{p.sante={ok:null,stage:'',days:{},meno:{},jour:{}}});ui={v:'hub',mois:null,jour:null};render()}});
 document.addEventListener('change',e=>{if(e.target.id==='saShare'){save(S=>{S.ok.share=e.target.checked;(S.ok.hist=S.ok.hist||[]).push({t:Date.now(),share:e.target.checked})});render()}});
 window.addEventListener('hashchange',()=>{if(location.hash==='#sante')render()});
 
@@ -137,7 +182,8 @@ window.addEventListener('hashchange',()=>{if(location.hash==='#sante')render()})
 function ctx(){const S=A.st().prof.sante;if(!S||!S.ok||!S.ok.share||!S.stage)return '';const st=(STAGES.find(x=>x[0]===S.stage)||['',''])[1];
   const ph=!['meno','aucun'].includes(S.stage)?phase():null;const rec=Object.entries(S.days).filter(([k])=>diff(k,iso(Date.now()))<=7).flatMap(([,e])=>e.sym||[]);
   const rs=[...new Set(rec)].map(k=>(SYM.find(x=>x[0]===k)||['',''])[1].toLowerCase()).slice(0,5);
-  return `Santé (partagé avec son accord) : ${st.toLowerCase()}${ph?' ; '+PHASE[ph[0]][0].toLowerCase()+', jour '+ph[1]:''}${rs.length?' ; ressentis notés cette semaine : '+rs.join(', '):''}. Ce sont des estimations, jamais un diagnostic.`}
+  const J=S.jour&&S.jour[iso(Date.now())]||{},dg=J.dig||{};const ex=[J.en!=null?'énergie '+J.en+'/10':'',dg.bal>=2?'ballonnements':'',dg.tr==='c'?'constipation':dg.tr==='d'?'diarrhée':''].filter(Boolean);
+  return `Santé (partagé avec son accord) : ${st.toLowerCase()}${ex.length?' ; aujourd\'hui : '+ex.join(', '):''}${ph?' ; '+PHASE[ph[0]][0].toLowerCase()+', jour '+ph[1]:''}${rs.length?' ; ressentis notés cette semaine : '+rs.join(', '):''}. Ce sont des estimations, jamais un diagnostic.`}
 render();
 window.ElyraSante={render,ctx,phase,stats,prev};
 })();
