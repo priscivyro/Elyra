@@ -13,6 +13,8 @@ def prononce(t):
     # « sens » du verbe sentir (je sens, tu te sens, sens tes pieds…) : sans le « s » final ; « le sens » (signification) reste.
     t = re.sub(r"\b([Jj]e|[Tt]u|[Mm]e|[Tt]e|[Ss]e|[Jj]e me|[Tt]u te|n'?)\s+(res|pres)?sens\b", lambda m: m.group(1) + ' ' + (m.group(2) or '') + 'san', t)
     t = re.sub(r"(^|[.!?…]\s+|«\s*)([Rr]es)?[Ss]ens\b(?!\s*(?:de|du|des|que|qu'))", lambda m: m.group(1) + ('Ressan' if m.group(2) else 'San'), t)
+    # « dehors » : le « s » final ne se prononce jamais (la voix disait « dehorse »).
+    t = re.sub(r'\b([Dd])ehors\b', r'\1ehor', t)
     return t
 
 # Pause (en secondes) laissée après chaque fin de phrase, selon la ponctuation.
@@ -85,8 +87,9 @@ FILTRE_K = ('highpass=f=75,equalizer=f=130:t=q:w=1:g=1.5,equalizer=f=350:t=q:w=1
             'equalizer=f=2800:t=q:w=1.4:g=2.5,treble=g=2:f=7500,lowpass=f=11500,'
             'acompressor=threshold=-20dB:ratio=2.5:attack=8:release=120:makeup=1.5,'
             'loudnorm=I=-18:TP=-1.5:LRA=6,aresample=24000,adelay=250,apad=pad_dur=0.4')
-# Voix K, deuxième passe (choisie par Priscilla, « plus aérée ») : la voix d'origine n'a presque pas d'aigus
-# au-dessus de 6 kHz ; l'exciteur les recrée à partir de la voix, le dé-esseur évite les « s » qui sifflent.
-POST_K = ('aexciter=level_in=1:level_out=1:amount=3:drive=6:blend=0:freq=3500:ceil=11500,'
-          'treble=g=4:f=5000,deesser=i=0.3,alimiter=limit=0.9,loudnorm=I=-18:TP=-1.5:LRA=6,aresample=24000')
-POST_K_ID = 'exc1'
+# Voix K, deuxième passe (choisie par Priscilla, « aérée mais douce ») : la voix d'origine n'a presque pas d'aigus
+# au-dessus de 6 kHz. Un léger nettoyage du bruit de fond, puis un exciteur très doux pour recréer un peu d'air
+# (un exciteur trop fort faisait grésiller), et un dé-esseur pour que les « s » ne sifflent pas.
+POST_K = ('afftdn=nr=10:nf=-45:tn=1,aexciter=level_in=1:level_out=1:amount=1.5:drive=2:blend=0:freq=4500:ceil=11000,'
+          'treble=g=3:f=5000,deesser=i=0.3,loudnorm=I=-18:TP=-1.5:LRA=6,aresample=24000')
+POST_K_ID = 'exc2'

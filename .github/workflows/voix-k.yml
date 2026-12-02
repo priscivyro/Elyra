@@ -106,6 +106,12 @@ jobs:
           mkdir -p voixc lots
           gh release download voix-k -p voix-k.zip -R "$GITHUB_REPOSITORY" && unzip -q voix-k.zip -d voixc || true
           pip install -q numpy
+          # Nouveau réglage final : on repart des voix d'origine (branche voix-brut), pas d'un fichier déjà traité.
+          ID=$(python -c "import sys;sys.path.insert(0,'tools/voix');import rythme;print(rythme.POST_K_ID)")
+          if [ ! -f "voixc/.post-$ID" ] && git fetch -q --depth=1 origin voix-brut; then
+            mkdir -p /tmp/brut && git archive FETCH_HEAD | tar -x -C /tmp/brut
+            cp /tmp/brut/*.mp3 voixc/ && rm -f voixc/.post-* && echo "Voix d'origine reprises : $(ls /tmp/brut/*.mp3 | wc -l)"
+          fi
           python tools/voix/voix_c.py post voixc "$GITHUB_OUTPUT"
           python tools/voix/voix_c.py fusion lignes_c.json voixc lots/*
           rm -f voix-k.zip && (cd voixc && zip -q -r ../voix-k.zip .)
