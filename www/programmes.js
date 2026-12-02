@@ -76,6 +76,22 @@ const P=[
   ['Les personnes ressources',"Ajoute une ou deux personnes de confiance à ton kit.",''],
   ['La respiration douce',"Essaie l'expiration prolongée, sans forcer.",'med:expiration'],
   ['Bilan',"Quel appui veux-tu garder pour les jours difficiles ?",'']]],
+ ['relations','Mes relations, en douceur (7 jours)',"Une semaine pour prendre ta place dans tes relations : dire tes besoins, poser des limites, prendre soin de toi et des autres.","Oser dire, oser refuser, et se sentir plus en paix avec les autres.",[
+  ['Ce que je donne',"Écoute « Prendre soin de soi quand on s'occupe des autres ».",'med:lien_aidant'],
+  ['Mes besoins',"Prépare une demande que tu aimerais faire à quelqu'un.",'med:lien_besoin'],
+  ['Dire non',"Repère une situation où tu aimerais dire non, et prépare ta phrase.",'med:lien_limite'],
+  ['Après une tension',"Si une dispute a eu lieu, prends ce moment pour redescendre.",'med:lien_dispute'],
+  ['Mes proches',"Dépose ce qui ne dépend pas de toi dans tes inquiétudes pour un proche.",'med:lien_proche'],
+  ['Un petit pas',"Fais la demande ou pose la limite préparée cette semaine, même en petit.",'med:act_pas'],
+  ['Bilan',"Qu'est-ce qui a changé dans tes relations cette semaine ?",'']]],
+ ['emotions','Apprivoiser les émotions fortes (7 jours)',"Les outils de la TCD, une semaine pour apprendre à traverser les émotions qui débordent.","Avoir des gestes simples quand la colère, la panique ou la tristesse montent trop fort.",[
+  ['Redescendre',"Apprends les quatre gestes TIP pour faire redescendre le corps.",'med:tcd_tip'],
+  ['Les cinq sens',"Note ce qui t'apaise par la vue, l'ouïe, l'odorat, le goût et le toucher.",'med:tcd_sens'],
+  ['Vérifier les faits',"Reprends une situation récente et sépare les faits de l'interprétation.",'med:tcd_faits'],
+  ['L\'action opposée',"Choisis une petite action opposée à ce que l'émotion te pousse à faire.",'med:tcd_oppose'],
+  ['Accepter',"Essaie l'acceptation radicale sur une situation que tu ne peux pas changer.",'med:tcd_accept'],
+  ['L\'esprit sage',"Avant une décision, prends le temps de consulter ton esprit sage.",'med:tcd_sage'],
+  ['Bilan',"Quel outil garderas-tu pour les moments où ça déborde ?",'']]],
  ['act14','Vivre avec l\'anxiété autrement (14 jours)',"Deux semaines inspirées de la thérapie d'acceptation et d'engagement (ACT) : moins lutter contre l'anxiété, et reprendre de la place pour ce qui compte.","Apprendre à prendre du recul sur les pensées, à faire de la place aux émotions, et à agir selon tes valeurs.",[
   ['La lutte',"Remarque aujourd'hui tout ce que tu fais pour éviter ou chasser l'anxiété. Juste remarquer.",'med:stop'],
   ['Les pensées collantes',"Essaie : « je remarque que j'ai la pensée que… ».",'med:act_pensee'],

@@ -1134,4 +1134,139 @@ C.meds.push(
  ["Remarque : malgré la sensation, tes jambes te portent. Elles font leur travail.",30],
  ["Tu peux refaire ces petits gestes chaque fois que la sensation revient. Ils redonnent au corps une information claire : je suis solide.",20]
 ]});
+C.cats.push(['emotions','Émotions fortes (TCD)'],['liens','Relations et proches'],['moral','Humeur basse et fatigue']);
+C.meds.push(
+{k:'tcd_tip',c:'emotions',t:"Quand l'émotion déborde (TIP)",d:"4 minutes de TCD pour faire redescendre le corps quand une émotion devient trop forte.",s:[
+ ["Quand une émotion monte très fort, réfléchir devient difficile. Avant de penser, on aide d'abord le corps à redescendre. C'est ce que propose la TCD, la thérapie comportementale dialectique.",30],
+ ["Un : la fraîcheur. Si tu le peux, passe un peu d'eau fraîche sur ton visage, ou pose quelque chose de frais sur ta nuque, quelques secondes. Si tu as un souci au cœur, saute cette étape.",40],
+ ["Deux : bouger. Si c'est possible pour toi, marche vite sur place ou serre fort les poings pendant une trentaine de secondes. Laisse l'énergie sortir par le corps.",44],
+ ["Trois : respirer lentement. Inspire tranquillement, puis expire plus longtemps, comme si tu soufflais sur une bougie sans l'éteindre.",44],
+ ["Continue ainsi, à ton rythme. L'expiration un peu plus longue que l'inspiration aide le cœur à ralentir.",40],
+ ["Quatre : relâcher. Serre doucement les épaules en inspirant, et laisse-les tomber en expirant. Encore une fois.",36],
+ ["Remarque où en est l'émotion maintenant. Elle est peut-être encore là, mais un peu moins forte. C'est suffisant pour la suite.",22]
+]},
+{k:'tcd_accept',c:'emotions',t:"L'acceptation radicale",d:"4 minutes pour arrêter de lutter contre ce qu'on ne peut pas changer, sans pour autant l'approuver.",s:[
+ ["Il y a des choses qu'on ne peut pas changer, en tout cas pas maintenant. Se battre contre elles ajoute une souffrance de plus à la douleur.",28],
+ ["Pense à une situation qui te fait souffrir et que tu ne peux pas changer aujourd'hui. Pas la plus lourde : une situation moyenne.",36],
+ ["Remarque ce que ta tête te dit : ce n'est pas juste, ça ne devrait pas être comme ça. Ces pensées sont compréhensibles.",36],
+ ["Accepter, ce n'est pas approuver. Ce n'est pas abandonner. C'est simplement reconnaître : c'est comme ça, en ce moment.",36],
+ ["Essaie de dire doucement : c'est ainsi. Je n'aime pas ça, et c'est ainsi.",36],
+ ["Laisse tes mains s'ouvrir sur tes genoux, paumes vers le haut, comme un geste d'accueil. Remarque si quelque chose se relâche.",40],
+ ["L'acceptation se refait souvent, parfois plusieurs fois par jour. Chaque fois compte.",22]
+]},
+{k:'tcd_faits',c:'emotions',t:'Vérifier les faits',d:"4 minutes pour regarder si l'émotion correspond à ce qui se passe vraiment.",s:[
+ ["Nos émotions sont souvent justes. Mais parfois, elles réagissent à une interprétation plutôt qu'aux faits. Aujourd'hui, on vérifie.",28],
+ ["Pense à une situation récente qui a déclenché une émotion forte. Quelle était l'émotion ? Peur, colère, honte, tristesse ?",36],
+ ["Maintenant, décris seulement les faits, comme le ferait une caméra. Qui a dit quoi, qui a fait quoi. Sans adjectifs, sans deviner les intentions.",44],
+ ["Quelle a été ton interprétation ? Par exemple : il m'en veut, je vais échouer, c'est dangereux.",36],
+ ["Y a-t-il d'autres explications possibles ? Essaie d'en trouver deux.",40],
+ ["Et si le pire arrivait vraiment, comment pourrais-tu y faire face ?",40],
+ ["Remarque si l'émotion a changé, même un peu. Si les faits la justifient, elle est légitime. Sinon, tu peux la laisser redescendre.",22]
+]},
+{k:'tcd_oppose',c:'emotions',t:"L'action opposée",d:"3 minutes pour faire, doucement, l'inverse de ce que l'émotion pousse à faire quand elle ne t'aide pas.",s:[
+ ["Chaque émotion nous pousse vers une action. La peur pousse à fuir, la tristesse à se replier, la colère à attaquer.",26],
+ ["Quand l'émotion est justifiée, cette action peut être utile. Mais quand elle ne t'aide pas, la TCD propose de faire doucement l'inverse.",32],
+ ["Pense à une émotion qui revient souvent chez toi, et à ce qu'elle te pousse à faire. Éviter quelqu'un, rester au lit, annuler une sortie ?",40],
+ ["Quelle serait l'action opposée, en petit ? Envoyer un message plutôt que s'isoler. Sortir dix minutes plutôt que rester au lit. Aller au rendez-vous plutôt que l'annuler.",44],
+ ["Imagine-toi en train de la faire, avec ton corps aussi : le dos droit, le regard ouvert, la voix posée.",40],
+ ["Choisis un moment pour essayer, aujourd'hui ou demain. L'émotion peut venir avec toi : c'est toi qui choisis la direction.",22]
+]},
+{k:'tcd_sens',c:'emotions',t:"S'apaiser par les cinq sens",d:"4 minutes pour se réconforter avec ce qu'on voit, entend, sent, goûte et touche.",s:[
+ ["Quand ça ne va pas, on oublie souvent qu'on peut se réconforter soi-même, comme on réconforterait un ami. Les sens sont un chemin direct vers le calme.",30],
+ ["La vue : pose ton regard sur quelque chose de beau ou d'apaisant. Une plante, le ciel, une photo que tu aimes.",40],
+ ["L'ouïe : écoute un son doux. Une musique, la pluie, ta propre respiration.",40],
+ ["L'odorat : respire une odeur qui te fait du bien. Un thé, une crème, un parfum, l'air frais.",40],
+ ["Le goût : si tu en as, prends une gorgée d'une boisson chaude, très lentement.",40],
+ ["Le toucher : pose tes mains sur un tissu doux, ou enveloppe-toi dans un plaid.",40],
+ ["Tu peux noter dans ton kit de secours les sensations qui t'ont le plus apaisé{e}. Elles seront là pour la prochaine fois.",22]
+]},
+{k:'tcd_sage',c:'emotions',t:"L'esprit sage",d:"4 minutes pour trouver l'équilibre entre l'émotion et la raison avant de décider.",s:[
+ ["La TCD parle de trois états d'esprit. L'esprit émotionnel, quand l'émotion décide. L'esprit raisonnable, quand seuls les faits comptent. Et l'esprit sage, qui réunit les deux.",34],
+ ["Installe-toi et pose une main sur ton ventre. Respire jusque sous ta main, tranquillement.",40],
+ ["Pense à une décision ou à une situation qui t'agite en ce moment.",36],
+ ["Que dit ton émotion ? Écoute-la sans la juger.",40],
+ ["Que dit ta raison ? Écoute-la aussi.",40],
+ ["Maintenant, descends au centre de toi, là où ta respiration se pose. Demande doucement : qu'est-ce qui serait sage, ici ?",48],
+ ["Laisse la réponse venir, sans la forcer. Parfois, elle vient plus tard. L'esprit sage, c'est toi, quand tu prends le temps.",22]
+]},
+{k:'lien_besoin',c:'liens',t:'Exprimer un besoin avec douceur',d:"4 minutes pour préparer une demande claire, sans agresser ni s'effacer.",s:[
+ ["Dire ce dont on a besoin n'est pas toujours facile, surtout quand on a peur du conflit ou de déranger. Aujourd'hui, on prépare une demande, pas à pas.",30],
+ ["Pense à une personne à qui tu aimerais demander quelque chose. Un coup de main, du temps, un changement.",36],
+ ["Un : décris la situation, simplement, avec des faits. Par exemple : ces dernières semaines, je rentre tard tous les soirs.",40],
+ ["Deux : dis ce que tu ressens, en commençant par je. Je me sens fatiguée, je suis inquiet.",36],
+ ["Trois : formule ta demande, claire et précise. Est-ce que tu pourrais t'occuper du repas le mardi ?",40],
+ ["Quatre : dis ce que ça changerait, pour vous deux. Ça me permettrait de souffler, et je serais plus disponible.",40],
+ ["Tu peux répéter ta demande dans ta tête, avec une voix calme et posée. Tu as le droit d'avoir des besoins.",22]
+]},
+{k:'lien_limite',c:'liens',t:'Poser une limite sans culpabilité',d:"4 minutes pour apprendre à dire non avec bienveillance, pour toi et pour l'autre.",s:[
+ ["Dire non à quelqu'un, c'est souvent dire oui à soi. Une limite n'est pas un rejet de l'autre : c'est une façon de prendre soin de la relation.",30],
+ ["Pense à une situation où tu as dit oui alors que tu pensais non. Remarque ce que tu ressens dans ton corps en y repensant.",40],
+ ["Qu'est-ce que cette limite protégerait chez toi ? Ton énergie, ton temps, ton calme ?",36],
+ ["Essaie une phrase simple : merci d'avoir pensé à moi, mais cette fois, je ne peux pas. Pas besoin de te justifier longtemps.",40],
+ ["Si la culpabilité arrive, accueille-la : c'est souvent le signe que tu fais quelque chose de nouveau, pas quelque chose de mal.",40],
+ ["Imagine-toi dire cette phrase, avec douceur et fermeté. Puis respirer, et rester là.",36],
+ ["Chaque petite limite posée renforce la confiance en toi. Commence par une situation facile.",20]
+]},
+{k:'lien_dispute',c:'liens',t:'Après une dispute',d:"4 minutes pour faire redescendre la tension et préparer une réconciliation.",s:[
+ ["Après une dispute, le corps reste souvent en alerte, et la tête rejoue la scène en boucle. On commence par laisser redescendre.",28],
+ ["Pose tes pieds bien au sol. Expire longuement, deux ou trois fois.",36],
+ ["Remarque ce que tu ressens : colère, tristesse, culpabilité, peur ? Peut-être un mélange. Nomme-les simplement.",40],
+ ["Sous l'émotion, il y a souvent un besoin. Être écouté{e}, être respecté{e}, être rassuré{e}. Lequel était le tien ?",40],
+ ["Et l'autre ? Quel besoin avait-il peut-être, lui aussi ?",40],
+ ["Quand tu seras prêt{e}, tu pourras revenir vers lui avec une phrase qui commence par je : j'ai besoin de, je me suis senti{e}.",36],
+ ["Pas besoin de tout régler maintenant. Revenir vers l'autre quand on est plus calme, c'est déjà un acte de soin.",20]
+]},
+{k:'lien_proche',c:'liens',t:"Quand un proche m'inquiète",d:"4 minutes quand l'inquiétude pour un enfant, un parent ou un ami prend toute la place.",s:[
+ ["S'inquiéter pour quelqu'un qu'on aime, c'est une forme d'amour. Mais quand l'inquiétude tourne en boucle, elle nous épuise, et ne l'aide pas toujours.",30],
+ ["Pense à cette personne. Remarque l'inquiétude dans ton corps, sans la chasser.",36],
+ ["Qu'est-ce qui dépend de toi, concrètement ? Un appel, un message, une présence, une proposition d'aide ?",40],
+ ["Et qu'est-ce qui ne dépend pas de toi ? Ses choix, son rythme, ce qui va arriver.",40],
+ ["Imagine que tu déposes doucement ce qui ne dépend pas de toi, comme un sac trop lourd. Tu peux garder l'amour, et poser le poids.",44],
+ ["Envoie-lui, en pensée, un souhait simple : que tu sois en sécurité, que tu trouves ton chemin.",40],
+ ["Prendre soin de toi aussi, c'est être plus solide pour ceux que tu aimes.",20]
+]},
+{k:'lien_aidant',c:'liens',t:"Prendre soin de soi quand on s'occupe des autres",d:"4 minutes pour celles et ceux qui donnent beaucoup aux autres.",s:[
+ ["Tu t'occupes peut-être beaucoup des autres : tes enfants, un parent, ton travail, tes amis. Ce moment est pour toi.",28],
+ ["Pose une main sur ta poitrine. Sens la chaleur de ta main.",36],
+ ["Pense à tout ce que tu donnes, chaque jour. Pas pour te plaindre : pour le reconnaître.",40],
+ ["Et toi, de quoi aurais-tu besoin aujourd'hui ? Du repos, de l'aide, un moment rien qu'à toi ?",40],
+ ["Que pourrais-tu demander, ou t'accorder, même petit ? Dix minutes, un refus, une aide acceptée.",40],
+ ["Dis-toi doucement : moi aussi, je compte. Moi aussi, j'ai besoin de soin.",36],
+ ["On ne peut pas verser d'une cruche vide. Prendre soin de toi, c'est aussi prendre soin d'eux.",20]
+]},
+{k:'moral_lourd',c:'moral',t:'Quand tout semble lourd',d:"4 minutes de douceur pour les jours où l'élan manque et où tout paraît difficile.",s:[
+ ["Il y a des jours où tout semble lourd : se lever, répondre, faire. Si c'est le cas aujourd'hui, tu n'as rien à réussir ici.",30],
+ ["Installe-toi comme tu peux, assis{e} ou allongé{e}. Laisse ton corps être lourd, sans lutter.",40],
+ ["Remarque ta respiration, sans la changer. Elle continue, toute seule, même quand tout est difficile.",44],
+ ["Ce que tu ressens n'est pas un défaut. C'est un état, et les états changent, même quand on ne le sent pas.",40],
+ ["Choisis une seule toute petite chose pour la suite de la journée. Boire un verre d'eau, ouvrir la fenêtre, prendre une douche.",44],
+ ["Si ces jours lourds durent depuis plus de deux semaines, ou si tu as des idées noires, parles-en à ton médecin. Tu mérites d'être aidé{e}.",36],
+ ["Merci d'avoir pris ce moment. C'était déjà quelque chose.",18]
+]},
+{k:'moral_activ',c:'moral',t:'Un petit pas vers le plaisir',d:"4 minutes d'activation comportementale : remettre un peu de plaisir et de sens dans la journée.",s:[
+ ["Quand le moral est bas, on attend souvent d'avoir envie pour agir. Mais souvent, c'est l'inverse : c'est en agissant un peu que l'envie revient.",30],
+ ["Pense à des choses qui te faisaient du bien avant, même petites. Une promenade, une musique, cuisiner, appeler quelqu'un, jardiner.",44],
+ ["Choisis-en une, la plus facile. Puis rends-la encore plus petite. Cinq minutes suffisent.",40],
+ ["Décide quand tu vas la faire. Aujourd'hui, à quelle heure ?",36],
+ ["Après l'avoir faite, note ton humeur avant et après, sur dix. Même un point de différence compte.",40],
+ ["Ce n'est pas grave si le plaisir est discret au début. Comme une plante, il revient petit à petit.",22]
+]},
+{k:'moral_repos',c:'moral',t:'Se reposer sans culpabilité',d:"5 minutes pour s'autoriser une vraie pause, sans se juger.",s:[
+ ["Beaucoup de personnes n'arrivent à se reposer qu'en se sentant coupables. Comme si le repos devait se mériter.",28],
+ ["Installe-toi confortablement. Laisse le poids de ton corps s'appuyer sur ce qui te porte.",44],
+ ["Remarque les phrases qui viennent : je devrais, il faudrait, je n'ai pas fini. Laisse-les passer comme des nuages.",48],
+ ["Le repos n'est pas une récompense. C'est un besoin, comme manger ou boire.",40],
+ ["Pendant ce moment, il n'y a rien à faire, rien à produire, rien à prouver.",56],
+ ["Laisse tes épaules descendre, ta mâchoire se desserrer, ton front se lisser.",56],
+ ["Quand tu reprendras, ce sera avec un peu plus d'énergie. Tu as bien fait de t'arrêter.",20]
+]},
+{k:'moral_batterie',c:'moral',t:'Recharger ses batteries',d:"4 minutes pour repérer ce qui te vide et ce qui te recharge, quand la fatigue s'installe.",s:[
+ ["Quand la fatigue s'accumule, on continue souvent sur sa lancée, jusqu'à l'épuisement. Aujourd'hui, on fait le point sur ta batterie.",28],
+ ["Si ta batterie intérieure était un pourcentage, où en serait-elle en ce moment ?",36],
+ ["Pense à ce qui la vide le plus ces temps-ci. Des tâches, des personnes, des pensées, le manque de sommeil ?",44],
+ ["Et à ce qui la recharge, même un peu. Le calme, la nature, un rire, un bon repas, du temps seul{e} ?",44],
+ ["Choisis une chose qui vide, que tu pourrais réduire un tout petit peu cette semaine.",40],
+ ["Et une chose qui recharge, que tu pourrais t'offrir plus souvent.",36],
+ ["Si l'épuisement dure, et qu'il touche ton travail ou ta santé, parles-en à ton médecin : c'est important.",20]
+]});
 })();

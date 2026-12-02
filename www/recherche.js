@@ -20,7 +20,8 @@ const RUB=[
  ['Programme TAG','8 modules TCC et ACT','tag programme anxiete generalisee inquietudes act','#programme'],
  ['Mon moment d\'inquiétude','Ranger une inquiétude, la regarder plus tard','inquietude inquietudes soucis boite rumination ruminer report moment pensee','#inquietude'],
  ['Mes moments à venir','Se préparer la veille, bilan après','avance venir rendez-vous situation preparer anticipation demain trajet reunion examen','#avance'],
- ['Mes programmes','Les 25 programmes, rangés par thème','programmes programme parcours 7 14 30 jours tag relacher en cours','#programmes'],
+ ['Mes questionnaires','Anxiété, moral, stress : suivre mon évolution','questionnaire questionnaires gad7 gad-7 phq9 phq-9 pss score anxiete moral depression stress evolution mois test','#questionnaires'],
+ ['Mes programmes','Tous les programmes, et mon programme sur mesure','programmes programme parcours 7 14 30 jours tag relacher en cours sur mesure personnalise','#programmes'],
  ['Mon parcours','Programmes courts','parcours programme court','#parcours'],
  ['Santé & Équilibre','Mon équilibre du jour, cycle, hormones','sante equilibre cycle regles hormones menopause perimenopause energie digestion eau','#sante'],
  ['Mon corps','Sensations, silhouette, historique','corps sensation sensations symptome symptomes douleur silhouette','#corps'],
@@ -60,6 +61,12 @@ const BES=[
   ['med:pause'],['med:travail','med:retour','med:epuise','med:bureau','med:minute','med:pression'],['sgo:prog','#progres']],
  ['avant','🎯','Avant une situation stressante','Rendez-vous, examen, trajet, attente.',"L'anticipation raconte souvent le pire. On prépare le corps et la tête, pour faire face à ton rythme.",
   ['#avance'],['med:avant','med:rc_anticip','med:examen','med:attente','med:route','med:rdvmed','med:exposeprep'],['#tcc','#progres']],
+ ['emotions','🔥','Une émotion trop forte','Colère, panique, débordement.',"Quand l'émotion déborde, on aide d'abord le corps à redescendre, puis on y voit plus clair. Ces outils viennent de la TCD.",
+  ['med:tcd_tip'],['med:tcd_sens','med:tcd_faits','med:tcd_accept','med:tcd_oppose','med:tcd_sage','med:apresconflit'],['#kit','#tcc']],
+ ['liens','🤝','Relations et proches','Dire un besoin, poser une limite, s\'inquiéter pour un proche.',"Les relations comptent énormément quand on est anxieux : on peut apprendre à y prendre sa place, avec douceur.",
+  ['med:lien_besoin'],['med:lien_limite','med:lien_dispute','med:lien_proche','med:lien_aidant','med:proches','med:non'],['#elyra','#journal']],
+ ['fatigue','🪫','Humeur basse, épuisement','Tout semble lourd, plus d\'élan.',"Pas besoin d'envie pour commencer : un tout petit pas suffit. Et si ça dure, on en parle à son médecin.",
+  ['med:moral_lourd'],['med:moral_activ','med:moral_repos','med:moral_batterie','med:epuise','med:tristesse','med:douceur'],['#questionnaires','#programmes','#consult']],
  ['moral','💛','Moral, confiance en moi','Tristesse, culpabilité, estime de soi.',"Tu mérites la même douceur que tu offres aux autres.",
   ['med:douceur'],['med:estime','med:force','med:tristesse','med:culpabilite','med:echec','med:non','med:hypconfiance','med:eftestime','med:act_valeurs'],['#journal','#elyra']],
  ['hormones','🌸','Cycle, hormones, ménopause','Règles, SPM, bouffées de chaleur.',"Ton corps change selon les périodes : les suivre aide à mieux comprendre tes hauts et tes bas.",
@@ -68,7 +75,7 @@ const BES=[
   ['sgo:repas'],['med:minute','med:tisane'],['sgo:nut','sgo:rec','sgo:prog','sgo:ana']],
  ['souffler','😮‍💨','Juste souffler','Une pause, tout de suite.',"Une minute suffit pour commencer.",
   ['med:minute'],['med:pause','med:respi','med:expiration','med:lac','med:jardin'],['#calme','#instant']]];
-const PH={crise:'vague',rumine:'riviere',anxiete:'nuages',tensions:'epaules',surveille:'intero',jambes:'marche',sommeil:'dodo',soir:'soir',travail:'bureau',avant:'avant',moral:'douceur',hormones:'jardin',manger:'tisane',souffler:'respi'};
+const PH={emotions:'colere',liens:'proches',fatigue:'epuise',crise:'vague',rumine:'riviere',anxiete:'nuages',tensions:'epaules',surveille:'intero',jambes:'marche',sommeil:'dodo',soir:'soir',travail:'bureau',avant:'avant',moral:'douceur',hormones:'jardin',manger:'tisane',souffler:'respi'};
 const RNOM=go=>{const r=RUB.find(x=>x[3]===go);return r?[r[0],r[1]]:[go,'']};
 function item(go){if(go.startsWith('med:')){const m=(window.ELYRA_CONTENT.meds||[]).find(x=>'med:'+x.k===go);return m?{t:G(m.t),d:G(m.d||''),go,ic:'▶'}:null}
   const [t,d]=RNOM(go);return {t,d,go,ic:'→'}}

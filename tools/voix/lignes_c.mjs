@@ -15,7 +15,7 @@ const variants = t => {
 };
 const DOUX = new Set(['hypdodo', 'yogasoir', 'eftdodo', 'soir', 'longdodo']);
 const LUMINEUX = new Set(['matin', 'yogamatin', 'gratitude', 'montagne', 'force', 'estime', 'non', 'echec', 'hypconfiance', 'bureau']);
-const ton = m => m.c === 'sos' ? 'calme' : (m.c === 'sommeil' || DOUX.has(m.k)) ? 'doux'
+const ton = m => (m.c === 'sos' || m.k === 'tcd_tip') ? 'calme' : (m.c === 'sommeil' || DOUX.has(m.k)) ? 'doux'
   : (LUMINEUX.has(m.k) || m.c === 'mouvement') ? 'lumineux' : 'chaleureux';
 // Priorité si une même phrase sert à plusieurs endroits : le ton le plus calme l'emporte.
 const RANG = { calme: 0, doux: 1, chaleureux: 2, lumineux: 3 };
