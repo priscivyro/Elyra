@@ -12,7 +12,7 @@ const P=()=>{const p=A.st().prof;if(!p.gr||typeof p.gr!=='object')p.gr={};const 
   for(const k of ['fav'])if(!Array.isArray(g[k]))g[k]=[];for(const k of ['fait','der','lu'])if(!g[k]||typeof g[k]!=='object')g[k]={};
   if(!g.val||typeof g.val!=='object')g.val={};for(const k of ['choix','top'])if(!Array.isArray(g.val[k]))g.val[k]=[];for(const k of ['vie','geste'])if(!g.val[k]||typeof g.val[k]!=='object')g.val[k]={};
   if(!g.forces||typeof g.forces!=='object')g.forces={};if(!Array.isArray(g.forces.top))g.forces.top=[];if(!Array.isArray(g.forces.log))g.forces.log=[];
-  if(!Array.isArray(g.bilan))g.bilan=[];if(!g.pc||typeof g.pc!=='object')g.pc={};if(!g.defis||typeof g.defis!=='object')g.defis={};if(!g.defis.fait||typeof g.defis.fait!=='object')g.defis.fait={};return g};
+  if(!Array.isArray(g.bilan))g.bilan=[];if(!g.pc||typeof g.pc!=='object')g.pc={};if(!g.defis||typeof g.defis!=='object')g.defis={};if(!g.defis.fait||typeof g.defis.fait!=='object')g.defis.fait={};if(!Array.isArray(g.hab))g.hab=[];if(!Array.isArray(g.vie))g.vie=[];if(!g.scenes||typeof g.scenes!=='object')g.scenes={};return g};
 const save=f=>setP(()=>f(P()));
 const toast=m=>{try{A.toast(m)}catch(e){}};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -81,6 +81,9 @@ function univers(id){const u=U(id);if(!u)return home();entete(u[1],u[2],u[3]);co
   const outils=id==='emotions'?[['roue','La roue des émotions','Trouver le mot juste pour ce que tu ressens','roue'],['ex:analyse','Analyser une situation','Faits, émotions, pensées, besoins','loupe']]
    :id==='soi'?[['carte','Ma carte','Ce que tu découvres sur toi, réuni','carte'],['valeurs','Mes valeurs','Ce qui compte vraiment','boussole'],['forces','Mes forces','Ce qui est déjà là','etoile'],['bilan','Mes besoins','Un petit bilan de ce qui te nourrit','coeur']]
    :id==='confiance'?[['defis','Mes défis','De petits pas pour oser','cible'],['ex:reussites','Mes réussites','Trois réussites du jour','etoile'],['ex:critique','Ma voix critique','Lui répondre autrement','bulle'],['ex:pausecomp','Pause de bienveillance','Trois phrases, trois minutes','coeur']]
+   :id==='objectifs'?[['ex:smart','Un objectif SMART','Transformer une envie en objectif','cible'],['habitudes','Mes habitudes','Petites, accrochées à un repère','feuille'],['ex:woop','WOOP','Prévoir l\'obstacle','boussole'],['ex:cinqmin','Commencer 5 minutes','Pour la tâche qu\'on repousse','etoile']]
+   :id==='relations'?[['scenes','Mises en situation','S\'entraîner sans enjeu','bulle'],['ex:limite','Poser une limite','Dire où tu t\'arrêtes','cible'],['ex:relsit','Une situation qui coince','Comprendre ce qui s\'est joué','loupe'],['ex:conversation','Une conversation difficile','La préparer','liens']]
+   :id==='epanouir'?[['rouevie','Ma roue de vie','Où en es-tu, domaine par domaine','roue'],['ex:cercle','Ce qui dépend de moi','Les trois cercles','boussole'],['ex:ressources','Mes ressources','Ce qui te fait du bien','soleil'],['ex:ralentir','Ralentir','Une chose, lentement','feuille']]
    :id==='mental'?[['ex:pieges','Repérer le piège','Les pensées qui déforment','loupe'],['ex:defusion','Prendre de la distance','Avoir une pensée sans l\'être','pensee'],['ex:rumination','Sortir d\'une rumination','Du pourquoi au comment','boussole'],['ex:troisbonnes','Trois bonnes choses','Le soir, ce qui a été bon','soleil']]:[];
   const fiches=D.FICHES.filter(f=>f[1]===id),exos=D.EX.filter(e=>e[1]===id&&!outils.some(o=>o[0]==='ex:'+e[0])),pcs=(D.PARCOURS||[]).filter(x=>x[3]===id);
   const deja=(D.DEJA[id]||[]).map(([go,t,d])=>`<button class="gr-row" data-sortie="${esc(go)}"><span><b>${H(t)}</b><small>${H(d)}</small></span>${ic('fleche','gr-ch')}</button>`).join('');
@@ -134,16 +137,20 @@ function reponses(e){return e[6].map((s,i)=>{const k=s.k||('s'+i),v=ui.rep[k];le
   if(s.t==='info'||v==null||v===''||(Array.isArray(v)&&!v.length))return null;return [G(q),Array.isArray(v)?v.join(' · '):s.t==='echelle'?v+'/10':String(v)]}).filter(Boolean)}
 function cnvPhrase(){const r=ui.rep,el=(r.emo||[]).map(x=>D.ADJ[x]?G(D.ADJ[x]):x.toLowerCase()),e=el.length>1?el.slice(0,-1).join(', ')+' et '+el[el.length-1]:el.join(''),b=(r.besoin||[]).map(x=>x.toLowerCase()).join(' et ');
   return `${r.obs?'Quand '+r.obs.replace(/^quand\s+/i,'')+', ':''}${e?'je me sens '+e:''}${b?' parce que j\'ai besoin de '+b:''}.${r.dem?' '+r.dem:''}`.replace(/^\./,'').trim()}
-function exoFin(e){const fin=e[7]==='@cnv'?`<p class="gr-aide">Ton message, à adapter avec tes mots :</p><blockquote class="gr-cnv">${esc(cnvPhrase())}</blockquote><p class="gr-aide">${H("Ce n'est pas une formule magique : l'autre reste libre de sa réponse. Mais un message clair et sans reproche a plus de chances d'être entendu.")}</p>`:`<p class="gr-fin">${H(e[7])}</p>`;
+function bilanRelTxt(){const r=ui.rep,dur=/Jamais|Rarement/.test(r.non||'')||/Rarement/.test(r.besoins||'');
+  return `<p class="gr-fin">${H(dur?"Ce que tu décris mérite de l'attention : quand on ne peut pas dire non et que ses besoins comptent peu, une relation pèse. Cela ne dit rien de définitif sur l'autre, mais tu as le droit de te protéger, de poser des limites, et d'en parler à quelqu'un de confiance.":"Merci d'avoir pris ce temps. Observer comment tu te sens dans une relation t'aide à savoir ce que tu veux garder, et ce que tu aimerais ajuster.")}</p>
+  ${/peur/.test(r.non||'')?`<div class="card gr-aidepro"><p>${H("Si tu as peur de la réaction de l'autre, si l'on te rabaisse, te contrôle ou te menace, tu peux en parler gratuitement et anonymement à la ligne Écoute Violences Conjugales, 24 h/24.")}</p><p class="mt"><a class="btn ghost" href="tel:080030030">0800 30 030</a> <a class="btn ghost" href="tel:112">Danger immédiat : 112</a></p></div>`:''}`}
+function exoFin(e){const fin=e[7]==='@bilanrel'?bilanRelTxt():e[7]==='@cnv'?`<p class="gr-aide">Ton message, à adapter avec tes mots :</p><blockquote class="gr-cnv">${esc(cnvPhrase())}</blockquote><p class="gr-aide">${H("Ce n'est pas une formule magique : l'autre reste libre de sa réponse. Mais un message clair et sans reproche a plus de chances d'être entendu.")}</p>`:`<p class="gr-fin">${H(e[7])}</p>`;
   const reps=reponses(e);
   return `<div class="gr-exo gr-done">${ic('feuille','gr-big')}<h2 class="gr-q">C'est fait</h2>${fin}
   ${reps.length?`<div class="row gr-nav"><button class="main" data-gr="garder">Garder dans mon journal</button><button class="ghost" data-gr="nogarder">Terminer sans garder</button></div>`:`<div class="row gr-nav"><button class="main" data-gr="nogarder">Terminer</button></div>`}
   <div class="row mt"><button class="ghost" data-fav="ex:${e[0]}" aria-pressed="${P().fav.includes('ex:'+e[0])}">${P().fav.includes('ex:'+e[0])?'★ Dans mes favoris':'☆ Garder en favori'}</button></div></div>`}
 function finir(garder){const e=EXO(ui.arg);if(!e)return;const reps=reponses(e);
   save(g=>{g.fait[e[0]]=(g.fait[e[0]]||0)+1;g.der[e[0]]=Date.now();
+    if(e[0]==='smart'&&(ui.rep.obj||ui.rep.s))g.prof.obj.push({id:uid(),t:Date.now(),txt:String(ui.rep.obj||ui.rep.s).slice(0,160),u:'objectifs',pas:ui.rep.pas||'',smart:{s:ui.rep.s||'',m:ui.rep.m||'',r:ui.rep.r||'',t:ui.rep.t||''}});
     if(garder&&reps.length){const it={id:uid(),t:Date.now(),cat:e[8],titre:G(e[2]),txt:e[7]==='@cnv'?cnvPhrase():'',ex:e[0],rep:reps};
       if(Array.isArray(ui.rep.emo))it.emo=ui.rep.emo.slice();const ints=['int','avant','croit1'].map(k=>ui.rep[k]).find(x=>typeof x==='number');if(typeof ints==='number')it.int=ints;g.j.unshift(it)}});
-  toast(garder?'Gardé dans ton journal':'Bravo');ui.rep={};ui.step=0;ui.emo=[];ui.bes=[];retour()}
+  toast(e[0]==='smart'?'Objectif ajouté à ton profil':garder?'Gardé dans ton journal':'Bravo');ui.rep={};ui.step=0;ui.emo=[];ui.bes=[];retour()}
 
 /* ---------- La roue des émotions ---------- */
 function roueSVG(){const cx=150,cy=150,r0=46,r1=142,n=D.ROUE.length,sel=ui.fam;
@@ -200,7 +207,7 @@ function profil(){entete('Mon profil','Ce que tu choisis de partager, pour des s
   return `${back()}<h2 class="hg-h">Ce sur quoi j'aimerais avancer</h2><p class="gr-aide">Choisis autant de thèmes que tu veux. Tu peux changer quand tu veux.</p>
   <div class="gr-themes">${D.THEMES.map(([id,n])=>`<button class="gr-chip${pr.themes.includes(id)?' on':''}" data-theme2="${id}">${esc(n)}</button>`).join('')}</div>
   <h2 class="hg-h">Mes objectifs</h2>
-  <div class="gr-list">${pr.obj.map(o=>`<div class="gr-obj${o.fait?' fait':''}"><button class="gr-ck" data-ofait="${o.id}" aria-pressed="${!!o.fait}" aria-label="Atteint">${o.fait?'✓':''}</button><span><b>${esc(o.txt)}</b><small>${o.u&&U(o.u)?H(U(o.u)[1]):'Objectif personnel'}${o.fait?' · atteint':''}</small></span><button class="gr-x" data-odel="${o.id}" aria-label="Supprimer">×</button></div>`).join('')}</div>
+  <div class="gr-list">${pr.obj.map(o=>`<div class="gr-obj${o.fait?' fait':''}"><button class="gr-ck" data-ofait="${o.id}" aria-pressed="${!!o.fait}" aria-label="Atteint">${o.fait?'✓':''}</button><span><b>${esc(o.txt)}</b><small>${o.u&&U(o.u)?H(U(o.u)[1]):'Objectif personnel'}${o.fait?' · atteint':''}</small>${o.pas&&!o.fait?`<small>Premier pas : ${esc(o.pas)}</small>`:''}</span><button class="gr-x" data-odel="${o.id}" aria-label="Supprimer">×</button></div>`).join('')}</div>
   <div class="gr-oadd"><input id="grOTxt" maxlength="160" placeholder="Un objectif : « oser dire non au travail »" aria-label="Nouvel objectif">
    <select id="grOU" aria-label="Univers"><option value="">Sans univers</option>${D.U.map(u=>`<option value="${u[0]}">${H(u[1])}</option>`).join('')}</select><button class="main" data-gr="oadd">Ajouter</button></div>
   <h2 class="hg-h">Mes préférences</h2>
@@ -312,13 +319,55 @@ function defis(){entete('Mes défis','De petits pas pour gagner en confiance.','
   ${[1,2,3].map(nv=>`<h2 class="hg-h">Niveau ${nv}</h2><div class="gr-list">${L.map((d,i)=>[d,i]).filter(([d])=>d[0]===nv).map(([d,i])=>`<button class="gr-obj gr-defl${f[i]?' fait':''}" data-defi="${i}"><i class="gr-ck" aria-pressed="${!!f[i]}">${f[i]?'✓':''}</i><span><b>${H(d[1])}</b>${f[i]?`<small>relevé le ${fmt(f[i])}</small>`:''}</span></button>`).join('')}</div>`).join('')}
   <p class="gr-prog">${n} défi${n>1?'s':''} relevé${n>1?'s':''}</p>`}
 
+/* ---------- Habitudes ---------- */
+const dk=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function habitudes(){entete('Mes habitudes','Petites, accrochées à un repère, répétées.','matin');const L=P().hab,auj=dk(Date.now());
+  const jours=[...Array(7)].map((_,i)=>Date.now()-(6-i)*864e5);
+  return `${back()}<p class="gr-aide">${H("Une habitude tient mieux quand elle est toute petite et accrochée à quelque chose que tu fais déjà. Il faut en moyenne deux mois pour qu'elle devienne automatique, et rater un jour n'y change presque rien : tu reprends simplement le lendemain.")}</p>
+  ${L.map(h=>{const n=jours.filter(t=>h.log[dk(t)]).length,fait=!!h.log[auj];return `<div class="card gr-hab"><div class="gr-habh"><span><small>Après ${esc(h.ancre)},</small><b>je ${esc(h.txt)}</b></span><button class="gr-ck gr-hck" data-hab="${h.id}" aria-pressed="${fait}" aria-label="Fait aujourd'hui">${fait?'✓':''}</button></div>
+   <div class="gr-hdots">${jours.map(t=>`<i class="${h.log[dk(t)]?'on':''}" title="${fmt(t)}"></i>`).join('')}<small>${n} jour${n>1?'s':''} sur les 7 derniers</small></div>
+   <div class="gr-habf">${ui.hdel===h.id?`<span>Retirer cette habitude ?</span><button class="ghost" data-hdelok="${h.id}">Oui</button><button class="ghost" data-gr="hannule">Non</button>`:`<button class="ghost" data-hdel="${h.id}">Retirer</button>`}</div></div>`}).join('')}
+  <div class="card gr-hadd"><span class="tag">Nouvelle habitude</span><label>Après… <input id="grHA" maxlength="80" placeholder="mon café du matin"></label><label>je… <input id="grHT" maxlength="100" placeholder="${H('note une chose qui m\'a fait du bien')}"></label>
+   <p class="note">${H("Choisis une action de moins de deux minutes. Tu pourras l'agrandir plus tard.")}</p><button class="main" data-gr="hadd">Ajouter</button></div>
+  <button class="gr-row" data-go="fiche:obj-habitudes"><span><b>Construire une habitude</b><small>Ce que dit la recherche</small></span>${ic('fleche','gr-ch')}</button>`}
+
+/* ---------- Roue de vie ---------- */
+function radar(sc,prev){const cx=150,cy=140,R=105,n=D.VIE.length,pt=(i,v)=>{const a=-Math.PI/2+i*2*Math.PI/n;return [cx+R*v/10*Math.cos(a),cy+R*v/10*Math.sin(a)]};
+  const poly=s=>D.VIE.map((d,i)=>pt(i,s[d[0]]??0).map(x=>x.toFixed(1)).join(',')).join(' ');
+  return `<svg viewBox="-48 0 396 290" class="gr-radar" role="img" aria-label="Ma roue de vie">${[2,4,6,8,10].map(v=>`<polygon points="${D.VIE.map((d,i)=>pt(i,v).join(',')).join(' ')}" class="g"/>`).join('')}
+  ${D.VIE.map((d,i)=>{const [x,y]=pt(i,10),[lx,ly]=pt(i,12.4);return `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" class="g"/><text x="${lx}" y="${ly}" text-anchor="${lx<cx-8?'end':lx>cx+8?'start':'middle'}" dominant-baseline="middle">${esc(d[1].split(' ')[0])}</text>`}).join('')}
+  ${prev?`<polygon points="${poly(prev)}" class="p"/>`:''}<polygon points="${poly(sc)}" class="c"/></svg>`}
+function rouevie(){entete('Ma roue de vie','Où en es-tu, domaine par domaine ?','jardin');const L=P().vie,last=L[0];
+  if(ui.vedit||!last){const sc=ui.vsc||(last?{...last.sc}:Object.fromEntries(D.VIE.map(d=>[d[0],5])));ui.vsc=sc;
+    return `${back()}<p class="gr-aide">${H("Pour chaque domaine, à quel point te sens-tu satisfait{|e} en ce moment ? Il n'y a pas de bonne réponse : c'est une photo, pas une note.")}</p>
+    ${radar(sc,last&&!ui.vedit?null:last?last.sc:null)}
+    ${D.VIE.map(([id,n])=>`<div class="gr-vrow"><span>${esc(n)}</span><input type="range" min="0" max="10" value="${sc[id]}" data-vie="${id}" aria-label="${esc(n)}"><b>${sc[id]}</b></div>`).join('')}
+    <div class="row gr-nav"><button class="main" data-gr="viesave">Enregistrer</button></div>`}
+  const sc=last.sc,prev=L[1],bas=D.VIE.slice().sort((a,b)=>sc[a[0]]-sc[b[0]])[0];
+  return `${back()}<p class="sub">Le ${fmt(last.t)}${prev?` · en pointillé, le ${fmt(prev.t)}`:''}</p>${radar(sc,prev?prev.sc:null)}
+  <div class="card"><span class="tag">Une piste</span><h3 class="mt">${esc(bas[1])}</h3><p class="sub">${H("C'est le domaine qui semble le moins nourri en ce moment. Pas besoin de tout changer : un petit pas suffit.")}</p><button class="ghost mt" data-go="${bas[2]}">Une idée pour commencer</button></div>
+  <div class="row gr-nav"><button class="ghost" data-gr="vieedit">Refaire ma roue</button></div>`}
+
+/* ---------- Mises en situation ---------- */
+const SC=id=>(D.SCENES||[]).find(x=>x[0]===id);
+function scenes(){entete('Mises en situation','S\'entraîner sans enjeu, sur des situations du quotidien.','proches');const f=P().scenes;
+  return `${back()}<p class="gr-aide">${H("Pour chaque situation, choisis ce que tu ferais spontanément. Il n'y a pas de piège : chaque réponse a ses raisons, et on regarde ensemble ce qu'elle produit.")}</p>
+  <div class="gr-list">${(D.SCENES||[]).map(x=>`<button class="gr-row" data-go="scene:${x[0]}"><span><b>${H(x[2])}</b><small>${H(x[3]).slice(0,90)}…</small></span>${f[x[0]]!=null?'<i class="gr-lu">fait</i>':''}${ic('fleche','gr-ch')}</button>`).join('')}</div>`}
+function scene(id){const x=SC(id);if(!x)return scenes();entete(x[2],'Mise en situation','proches');const ord=x[4].map((_,i)=>i).sort((a,b)=>((a*7+id.length)%5)-((b*7+id.length)%5));const ch=ui.sch;
+  const i=(D.SCENES||[]).indexOf(x),nx=(D.SCENES||[])[i+1];
+  return `${back()}<div class="card gr-scene"><span class="tag lav">La situation</span><p class="mt">${H(x[3])}</p></div>
+  <h2 class="gr-q">Que fais-tu ?</h2><div class="gr-choix">${ord.map(j=>`<button class="gr-opt${ch===j?' choisi':''}" data-sch="${j}" aria-pressed="${ch===j}">${H(x[4][j][0])}</button>`).join('')}</div>
+  ${ch!=null?`<div class="card gr-retourscene"><span class="tag">${esc(D.STYLES[x[4][ch][1]]||'')}</span><p class="mt">${H(x[4][ch][2])}</p>
+   ${x[4][ch][1]!=='affirme'?`<p class="mt"><small>Une réponse affirmée pourrait être :</small><br>${H((x[4].find(o=>o[1]==='affirme')||[''])[0])}</p>`:''}<p class="mt sub">${H(x[5])}</p></div>
+   <div class="row gr-nav"><button class="ghost" data-gr="screset">Essayer une autre réponse</button>${nx?`<button class="main" data-go="scene:${nx[0]}">Situation suivante</button>`:`<button class="main" data-go="scenes">Toutes les situations</button>`}</div>`:''}`}
+
 /* ---------- Rendu ---------- */
 function render(){const box=$('#grBox');if(!box)return;P();let h='';
   try{switch(ui.p){case 'u':h=univers(ui.arg);break;case 'fiche':h=fiche(ui.arg);break;case 'ex':h=exo(ui.arg);break;case 'roue':h=roue();break;case 'journal':h=journal();break;
-    case 'profil':h=profil();break;case 'valeurs':h=valeurs();break;case 'forces':h=forces();break;case 'bilan':h=bilan();break;case 'carte':h=carte();break;case 'cat':h=seancesCat(ui.arg);break;case 'parcours':h=parcours();break;case 'pc':h=pcPage(ui.arg);break;case 'jour':h=jourPage(ui.arg);break;case 'defis':h=defis();break;default:ui.p='home';h=home()}}
+    case 'profil':h=profil();break;case 'valeurs':h=valeurs();break;case 'forces':h=forces();break;case 'bilan':h=bilan();break;case 'carte':h=carte();break;case 'cat':h=seancesCat(ui.arg);break;case 'parcours':h=parcours();break;case 'pc':h=pcPage(ui.arg);break;case 'jour':h=jourPage(ui.arg);break;case 'defis':h=defis();break;case 'habitudes':h=habitudes();break;case 'rouevie':h=rouevie();break;case 'scenes':h=scenes();break;case 'scene':h=scene(ui.arg);break;default:ui.p='home';h=home()}}
   catch(e){console.error(e);ui.p='home';h=home()}
   box.innerHTML=h;if(ui.p==='jour'&&ui.brouillon&&ui.brouillon.k===ui.arg&&$('#grDQ')){$('#grDQ').value=ui.brouillon.v;ui.brouillon=null}const v=document.getElementById('v-grandir');if(v)v.querySelector('.back[data-back]')?.toggleAttribute('hidden',ui.p!=='home')}
-function ouvrir(go){if(!go)return;if(go.startsWith('u:'))return aller('u',go.slice(2));if(go.startsWith('pc:'))return aller('pc',go.slice(3));if(go.startsWith('jour:'))return aller('jour',go.slice(5));if(go.startsWith('med:'))return sortie(go);if(go.startsWith('fiche:'))return aller('fiche',go.slice(6));
+function ouvrir(go){if(!go)return;if(go.startsWith('u:'))return aller('u',go.slice(2));if(go.startsWith('pc:'))return aller('pc',go.slice(3));if(go.startsWith('jour:'))return aller('jour',go.slice(5));if(go.startsWith('scene:')){ui.sch=null;return aller('scene',go.slice(6))}if(go==='rouevie'){ui.vedit=false;ui.vsc=null}if(go.startsWith('med:'))return sortie(go);if(go.startsWith('fiche:'))return aller('fiche',go.slice(6));
   if(go.startsWith('ex:')){const id=go.slice(3),pre=id==='analyse'&&ui.emo.length?ui.emo.slice():null;ui.step=0;ui.rep=pre?{emo:pre}:{};ui.bes=[];ui.emo=[];prepEtape(EXO(id)||[0,0,0,0,0,0,[]]);return aller('ex',id)}
   if(go==='valeurs'){ui.vstep=-1}if(go==='bilan'){ui.bilanR={}}if(go==='home'){ui.pile=[];ui.p='home';ui.arg=null;if(location.hash!=='#grandir'){ui.keep=true;location.hash='#grandir'}return render()}
   aller(go,null)}
@@ -358,8 +407,17 @@ document.addEventListener('click',e=>{const box=$('#grBox');if(!box||!e.target.c
   if((b=t.closest('[data-dact]'))){const [id,si]=b.dataset.dact.split('|');const v=($('#grDQ')||{}).value;save(g=>{const e=g.pc[id]=g.pc[id]||{start:Date.now(),done:{},rep:{},act:{}};e.act=e.act||{};e.act[si]=e.act[si]?0:Date.now();e.t=Date.now()});render();if(v!=null&&$('#grDQ'))$('#grDQ').value=v;return}
   if((b=t.closest('[data-dfin]')))return finJour(b.dataset.dfin);
   if((b=t.closest('[data-defi]'))){const i=+b.dataset.defi;save(g=>{if(g.defis.fait[i])delete g.defis.fait[i];else g.defis.fait[i]=Date.now();g.fait.defis=Object.keys(g.defis.fait).length});if(P().defis.fait[i])toast('Bravo, défi relevé !');return render()}
+  if((b=t.closest('[data-hab]'))){const id=b.dataset.hab,k=dk(Date.now());save(g=>{const h=g.hab.find(x=>x.id===id);if(h){if(h.log[k])delete h.log[k];else h.log[k]=1}g.fait.habitudes=(g.fait.habitudes||0)+1});if(P().hab.find(x=>x.id===id).log[k])toast('Bravo !');return render()}
+  if((b=t.closest('[data-hdel]'))){ui.hdel=b.dataset.hdel;return render()}
+  if((b=t.closest('[data-hdelok]'))){const id=b.dataset.hdelok;save(g=>{g.hab=g.hab.filter(x=>x.id!==id)});ui.hdel=null;return render()}
+  if((b=t.closest('[data-sch]'))){ui.sch=+b.dataset.sch;const id=ui.arg;save(g=>{g.scenes[id]=ui.sch;g.fait.scenes=Object.keys(g.scenes).length});return render()}
   if(!(b=t.closest('[data-gr]')))return;const a=b.dataset.gr;
   if(a==='retour')return retour();
+  if(a==='hadd'){const an=$('#grHA').value.trim(),tx=$('#grHT').value.trim();if(!an||!tx){toast('Complète les deux parties');return}save(g=>{g.hab.push({id:uid(),t:Date.now(),ancre:an.replace(/^après\s+/i,''),txt:tx.replace(/^je\s+/i,''),log:{}})});toast('Habitude ajoutée');return render()}
+  if(a==='hannule'){ui.hdel=null;return render()}
+  if(a==='viesave'){const sc={...ui.vsc};save(g=>{g.vie.unshift({t:Date.now(),sc});g.fait.rouevie=(g.fait.rouevie||0)+1});ui.vedit=false;ui.vsc=null;try{window.scrollTo(0,0)}catch(e){}return render()}
+  if(a==='vieedit'){ui.vedit=true;ui.vsc=null;return render()}
+  if(a==='screset'){ui.sch=null;return render()}
   if(a==='parler'){const l=document.getElementById('talkHome');if(l)l.click();return}
   if(a==='suiv'||a==='prec'){const ex=EXO(ui.arg);lire(ex);ui.step+=a==='suiv'?1:-1;ui.step=Math.max(0,ui.step);prepEtape(ex);render();try{window.scrollTo(0,0)}catch(e){}return}
   if(a==='garder')return finir(true);if(a==='nogarder')return finir(false);
@@ -380,6 +438,7 @@ document.addEventListener('click',e=>{const box=$('#grBox');if(!box||!e.target.c
   if(a==='brefaire'){ui.bilanR={};ui.arg='q';return render()}});
 document.addEventListener('input',e=>{const t=e.target;if(!t.closest||!t.closest('#v-grandir'))return;
   if(t.id==='grIn'&&t.type==='range'){const v=$('#grInV');if(v)v.textContent=t.value}
+  if(t.dataset&&t.dataset.vie){ui.vsc=ui.vsc||{};ui.vsc[t.dataset.vie]=+t.value;t.nextElementSibling.textContent=t.value;const r=$('#grBox .gr-radar');if(r){const tmp=document.createElement('div');tmp.innerHTML=radar(ui.vsc,P().vie[0]?P().vie[0].sc:null);r.replaceWith(tmp.firstChild)}}
   if(t.id==='grRInt'){const v=$('#grRIntV');if(v)v.textContent=t.value}
   if(t.id==='grJQ'){ui.jq=t.value;const l=$('#grJL');if(l)l.innerHTML=jListe().map(entree).join('')||'<p class="sub">Rien trouvé.</p>'}
   if(t.dataset.vvie!=null)t.nextElementSibling.textContent=t.value});

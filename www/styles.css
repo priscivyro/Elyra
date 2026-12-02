@@ -1127,3 +1127,16 @@ button.sm,.btn.sm{padding:6px 12px;font-size:.88em;min-height:0;margin-top:10px}
 .gr-defl{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;min-height:0}.gr-defl .gr-ck{display:grid;place-items:center;font-style:normal}
 .gr-defl.fait b{text-decoration:none;opacity:.7}
 .gr-jour,.gr-opt,.gr-row,.gr-defl,.gr-val,.gr-mini,.gr-outil,.gr-sugg{justify-content:flex-start;text-align:left}
+/* Grandir : habitudes, roue de vie, mises en situation */
+.gr-hab{padding:14px 16px}.gr-habh{display:flex;align-items:center;gap:12px}.gr-habh span{flex:1;display:flex;flex-direction:column}.gr-habh small{opacity:.65}
+.gr-hck{width:40px;height:40px;font-size:1.1rem}
+.gr-hdots{display:flex;align-items:center;gap:6px;margin-top:10px}.gr-hdots i{width:14px;height:14px;border-radius:50%;background:var(--line)}.gr-hdots i.on{background:var(--sage)}.gr-hdots small{margin-left:6px;opacity:.65;font-size:.8rem}
+.gr-habf{display:flex;gap:6px;align-items:center;margin-top:8px}.gr-habf .ghost{padding:5px 11px;min-height:0;font-size:.84rem}
+.gr-hadd label{display:block;margin-top:10px;font-weight:600;font-size:.9rem}.gr-hadd input{width:100%;box-sizing:border-box;font:inherit;font-weight:400;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:11px;margin-top:4px}
+.gr-radar{display:block;width:min(100%,330px);margin:4px auto 8px}.gr-radar .g{fill:none;stroke:var(--line)}.gr-radar text{font-size:10px;fill:currentColor;opacity:.75}
+.gr-radar .c{fill:color-mix(in srgb,var(--lav) 30%,transparent);stroke:var(--lav);stroke-width:2}.gr-radar .p{fill:none;stroke:var(--sage);stroke-width:1.5;stroke-dasharray:4 3}
+.gr-vrow{display:grid;grid-template-columns:8.5em 1fr 2ch;gap:10px;align-items:center;padding:6px 0}.gr-vrow span{font-size:.9rem}.gr-vrow b{text-align:right}
+.gr-scene p{line-height:1.6}.gr-opt.choisi{border-color:var(--lav);background:var(--lavs)}
+.gr-retourscene{border-left:4px solid var(--lav)}.gr-retourscene small{font-weight:700;opacity:.65}
+.gr-aidepro{background:#F6E3DF;border-color:transparent}
+.gr-radar{width:min(100%,380px)}

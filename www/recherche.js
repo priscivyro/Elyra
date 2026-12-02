@@ -62,6 +62,16 @@ const RUB=[
  ['Mieux comprendre ses émotions','Parcours de 7 jours','emotions comprendre parcours','gr:pc:emotions7'],
  ['Dire non','Préparer un refus','dire non refuser refus','gr:ex:direnon'],
  ['Trois bonnes choses','Gratitude du soir','gratitude bonnes choses soir','gr:ex:troisbonnes'],
+ ['Objectifs et habitudes','SMART, habitudes, procrastination','objectifs objectif habitudes smart procrastination motivation','gr:u:objectifs'],
+ ['Mes habitudes','Petites, accrochées à un repère','habitudes habitude routine suivi','gr:habitudes'],
+ ['Un objectif SMART','Transformer une envie en objectif','objectif smart but','gr:ex:smart'],
+ ['Relations et attachement','Attachement, limites, conflits','relations attachement limites conflit couple famille amis travail','gr:u:relations'],
+ ['Mises en situation','S\'entraîner à s\'affirmer','mises situation entrainer jeu role affirmer scene','gr:scenes'],
+ ['Poser une limite','Dire où tu t\'arrêtes','limite limites poser frontiere','gr:ex:limite'],
+ ['Épanouissement','Sens, plaisirs, repos, lâcher-prise','epanouissement sens plaisirs repos lacher prise creativite nature','gr:u:epanouir'],
+ ['Ma roue de vie','Domaine par domaine','roue vie equilibre domaines','gr:rouevie'],
+ ['Lâcher prise','Ce qui dépend de moi','lacher prise controle cercle','gr:ex:cercle'],
+ ['Violences dans le couple','Écoute Violences Conjugales 0800 30 030','violence violences conjugales couple peur menace coups','gr:fiche:rel-desequilibre'],
  ['Dire les choses sans blesser','Communication non violente','cnv communication non violente dire conflit message','gr:ex:cnv'],
  ['Mon espace','Profil, voix, mémoire, sauvegarde','espace profil reglages voix memoire sauvegarde donnees prenom theme','#espace']];
 

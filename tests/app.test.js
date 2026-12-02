@@ -262,7 +262,7 @@ w.addEventListener('load',async()=>{try{
      click(`#grBox [data-jdel="${id}"]`);ok(/pour de bon/.test($('#grBox').textContent),'journal : confirmation avant suppression');click(`#grBox [data-jdelok="${id}"]`);ok(!gS().j.some(x=>x.id===id),'journal : suppression');}
     // profil
     GR.ouvrir('profil');click('#grBox [data-theme2="confiance"]');ok(gS().prof.themes.includes('confiance'),'profil : thème');$('#grOTxt').value='Oser dire non au travail';$('#grOU').value='confiance';click('#grBox [data-gr="oadd"]');
-    {const o=gS().prof.obj[0];ok(o&&o.u==='confiance','profil : objectif ajouté');click(`#grBox [data-ofait="${o.id}"]`);ok(gS().prof.obj[0].fait,'profil : objectif atteint');click(`#grBox [data-ofait="${o.id}"]`);}
+    {const o=gS().prof.obj.find(x=>x.txt==='Oser dire non au travail');ok(o&&o.u==='confiance','profil : objectif ajouté');click(`#grBox [data-ofait="${o.id}"]`);ok(gS().prof.obj.find(x=>x.id===o.id).fait,'profil : objectif atteint');click(`#grBox [data-ofait="${o.id}"]`);}
     click('#grBox [data-plong="court"]');ok(gS().prof.pref.long==='court','profil : préférence');ok(/Nommer pour apaiser/.test($('#grBox').textContent),'profil : favoris');
     GR.ouvrir('home');ok(/Oser dire non/.test($('#grBox').textContent),'accueil grandir : objectifs en cours');
     // valeurs
@@ -280,8 +280,8 @@ w.addEventListener('load',async()=>{try{
     // carte
     GR.ouvrir('carte');ok(/Famille/.test($('#grBox').textContent)&&/Curiosité/.test($('#grBox').textContent)&&/test/.test($('#grBox').textContent)&&d.querySelectorAll('#grBox .gr-cbloc').length===6,'carte : synthèse de soi');
     // univers en construction : utile, pas décoratif
-    GR.ouvrir('u:relations');ok(/Bientôt/.test($('#grBox').textContent)&&d.querySelectorAll('#grBox [data-sortie]').length>=2,'univers à venir : renvoie vers ELYRA');
-    click('#grBox [data-sortie="cat:liens"]');ok(d.querySelectorAll('#grBox [data-sortie^="med:"]').length===w.ELYRA_CONTENT.meds.filter(m=>m.c==='liens').length,'univers à venir : séances listées');
+    GR.ouvrir('u:blessures');ok(/Bientôt/.test($('#grBox').textContent)&&d.querySelectorAll('#grBox [data-sortie]').length>=2,'univers à venir : renvoie vers ELYRA');
+    GR.ouvrir('u:relations');click('#grBox [data-sortie="cat:liens"]');ok(d.querySelectorAll('#grBox [data-sortie^="med:"]').length===w.ELYRA_CONTENT.meds.filter(m=>m.c==='liens').length,'univers à venir : séances listées');
     // recherche et suggestion
     ok(w.ElyraRecherche.chercher('roue emotions').some(x=>x.go==='gr:roue'),'recherche : roue des émotions');w.ElyraRecherche.ouvrir('gr:valeurs');ok(/Mes valeurs/.test($('#v-grandir h1').textContent),'recherche : ouvre Grandir');
     ok(GR.suggestions()&&GR.suggestions().go,'suggestion du jour');
@@ -295,12 +295,12 @@ w.addEventListener('load',async()=>{try{
     GR.ouvrir('u:mental');ok(d.querySelectorAll('#grBox .gr-outil').length===4&&d.querySelectorAll('#grBox [data-go^="fiche:"]').length===7&&d.querySelectorAll('#grBox [data-go^="ex:"]').length>=8,'mental : univers complet');
     {const bad=[];for(const f of GD.FICHES)if(!GD.U.some(u=>u[0]===f[1]))bad.push(f[0]);const ids=GD.EX.map(e=>e[0]);if(new Set(ids).size!==ids.length)bad.push('doublon exercice');ok(!bad.length,'grandir : contenus cohérents '+bad.join(','))}
     // liens des parcours
-    {const C=w.ELYRA_CONTENT,bad=[],pages=['roue','valeurs','forces','bilan','defis','carte'];let jours=0;
-     for(const p of GD.PARCOURS){if(![7,14,30].includes(p[5].length))bad.push(p[0]+' longueur');for(const dd of p[5]){jours++;if(dd.length!==6||dd.some(x=>!x||(typeof x==='string'&&x.length<8)))bad.push(p[0]+' jour incomplet');const go=dd[3][0];const [k,v]=go.split(':');
+    {const C=w.ELYRA_CONTENT,bad=[],pages=['roue','valeurs','forces','bilan','defis','carte','scenes','rouevie','habitudes'];let jours=0;
+     for(const p of GD.PARCOURS){if(![7,14,30].includes(p[5].length))bad.push(p[0]+' longueur');for(const dd of p[5]){jours++;if(dd.length!==6||dd.some(x=>!x)||[1,2,4,5].some(j=>dd[j].length<12))bad.push(p[0]+' jour incomplet');const go=dd[3][0];const [k,v]=go.split(':');
       const okk=k==='ex'?GD.EX.some(e=>e[0]===v):k==='fiche'?GD.FICHES.some(f=>f[0]===v):k==='med'?C.meds.some(m=>m.k===v):pages.includes(go);if(!okk)bad.push(go)}}
      const txt=GD.PARCOURS.flatMap(p=>p[5].map(dd=>dd[1]+dd[2]));ok(new Set(txt).size===txt.length,'parcours : aucune journée répétée');
-     ok(!bad.length&&jours===35,'parcours : '+jours+' journées complètes, liens valides '+bad.join(','))}
-    GR.ouvrir('parcours');ok(d.querySelectorAll('#grBox .gr-pcrow').length===4,'parcours : 4 parcours');
+     ok(!bad.length&&jours===70,'parcours : '+jours+' journées complètes, liens valides '+bad.join(','))}
+    GR.ouvrir('parcours');ok(d.querySelectorAll('#grBox .gr-pcrow').length===8,'parcours : 8 parcours');
     click('#grBox [data-go="pc:confiance7"]');ok(d.querySelectorAll('#grBox .gr-jour').length===7&&/Commencer le jour 1/.test($('#grBox').textContent),'parcours : 7 jours');
     click('#grBox [data-go="jour:confiance7|0"]');ok(d.querySelectorAll('#grBox .gr-day .gr-sec').length===5&&/La notion/.test($('#grBox').textContent)&&/La petite action/.test($('#grBox').textContent),'jour : intro, notion, exercice, question, action');
     $('#grDQ').value='Au travail, en réunion.';click('#grBox [data-dgo]');ok(/Estime, confiance, affirmation/.test($('#v-grandir h1').textContent),'jour : l\'exercice s\'ouvre');click('#grBox [data-gr="retour"]');
@@ -320,6 +320,38 @@ w.addEventListener('load',async()=>{try{
     // suggestion reliée à l'anxiété
     {const p0=w.ElyraApp.st().prof;const old=p0.tag;p0.tag={cur:'m1',m:{m1:{}}};const sg=[];for(let i=0;i<1;i++)sg.push(GR.suggestions().go);p0.tag=old;ok(sg.length===1,'suggestion : tient compte du travail sur l\'anxiété')}
     ok(w.ElyraRecherche.chercher('autocritique').some(x=>x.go==='gr:pc:critique14'),'recherche : parcours');
+   }
+   // Grandir, étape 3 : objectifs, relations, épanouissement
+   {const GR=w.ElyraGrandir,GD=w.ELYRA_GRANDIR,gS=()=>GR.P();
+    ok(GD.U.filter(u=>u[6]).length===7&&!GD.U.find(u=>u[0]==='blessures')[6],'grandir : 7 univers complets, blessures à venir');
+    for(const id of ['objectifs','relations','epanouir']){GR.ouvrir('u:'+id);ok(!/Bientôt/.test($('#grBox').textContent)&&d.querySelectorAll('#grBox .gr-outil').length===4&&d.querySelectorAll('#grBox [data-go^="fiche:"]').length>=5&&d.querySelectorAll('#grBox [data-go^="ex:"]').length>=2,id+' : univers complet')}
+    // objectif SMART → profil
+    {const n0=gS().prof.obj.length;GR.ouvrir('ex:smart');const vals={envie:'Bouger plus',s:'Marcher après le dîner',m:'15 minutes, trois soirs',r:'Ma santé',t:'Un mois',obj:'Marcher 15 min trois soirs par semaine',pas:'Préparer mes baskets'};
+     for(const st of GD.EX.find(e=>e[0]==='smart')[6]){if(st.t==='court')$('#grIn').value=vals[st.k];click('#grBox [data-gr="suiv"]')}click('#grBox [data-gr="garder"]');
+     const o=gS().prof.obj[gS().prof.obj.length-1];ok(gS().prof.obj.length===n0+1&&o.txt==='Marcher 15 min trois soirs par semaine'&&o.pas==='Préparer mes baskets'&&o.smart.m,'SMART : objectif ajouté au profil');
+     GR.ouvrir('profil');ok(/Premier pas : Préparer mes baskets/.test($('#grBox').textContent),'SMART : premier pas visible')}
+    // habitudes
+    GR.ouvrir('habitudes');$('#grHA').value='après mon café';$('#grHT').value='je bois un grand verre d\'eau';click('#grBox [data-gr="hadd"]');
+    {const h=gS().hab[0];ok(h&&h.ancre==='mon café'&&h.txt==='bois un grand verre d\'eau'&&/Après mon café/.test($('#grBox').textContent),'habitudes : ajoutée, formule « après…, je… »');
+     click(`#grBox [data-hab="${h.id}"]`);ok(Object.keys(gS().hab[0].log).length===1&&/1 jour sur les 7 derniers/.test($('#grBox').textContent)&&d.querySelectorAll('#grBox .gr-hdots i.on').length===1,'habitudes : cochée aujourd\'hui');
+     click(`#grBox [data-hab="${h.id}"]`);ok(!Object.keys(gS().hab[0].log).length,'habitudes : décochée');
+     click(`#grBox [data-hdel="${h.id}"]`);click(`#grBox [data-hdelok="${h.id}"]`);ok(!gS().hab.length,'habitudes : retirée après confirmation')}
+    // roue de vie
+    GR.ouvrir('rouevie');ok(d.querySelectorAll('#grBox [data-vie]').length===8&&!!$('#grBox .gr-radar .c'),'roue de vie : 8 domaines, radar');
+    {const r=$('#grBox [data-vie="repos"]');r.value='2';r.dispatchEvent(new w.Event('input',{bubbles:true}));click('#grBox [data-gr="viesave"]');ok(gS().vie[0].sc.repos===2&&/Repos/.test($('#grBox .card h3').textContent),'roue de vie : enregistrée, piste sur le domaine le moins nourri');
+     click('#grBox [data-gr="vieedit"]');const r2=$('#grBox [data-vie="repos"]');r2.value='6';r2.dispatchEvent(new w.Event('input',{bubbles:true}));click('#grBox [data-gr="viesave"]');ok(gS().vie.length===2&&!!$('#grBox .gr-radar .p'),'roue de vie : comparaison avec la précédente')}
+    // mises en situation
+    GR.ouvrir('scenes');ok(d.querySelectorAll('#grBox [data-go^="scene:"]').length===GD.SCENES.length&&GD.SCENES.length>=6,'mises en situation : liste');
+    ok(GD.SCENES.every(x=>x[4].length===3&&x[4].filter(o=>o[1]==='affirme').length===1),'mises en situation : une réponse affirmée par situation');
+    click('#grBox [data-go="scene:collegue"]');{const opts=[...d.querySelectorAll('#grBox [data-sch]')];ok(opts.length===3,'mise en situation : 3 réponses');const pas=opts.find(b=>/d'accord/.test(b.textContent));click(pas);
+     ok(/S'effacer/.test($('#grBox .gr-retourscene').textContent)&&/Une réponse affirmée/.test($('#grBox .gr-retourscene').textContent),'mise en situation : retour et réponse affirmée');ok(gS().scenes.collegue!=null,'mise en situation : gardée');
+     click('#grBox [data-gr="screset"]');ok(!$('#grBox .gr-retourscene'),'mise en situation : réessayer');click('#grBox [data-sch]');click('#grBox [data-go="scene:repas"]');ok(/repas/.test($('#v-grandir h1').textContent),'mise en situation : suivante')}
+    // bilan d'une relation : ressource si peur
+    GR.ouvrir('ex:bilanrel');$('#grIn').value='X';click('#grBox [data-gr="suiv"]');click('#grBox [data-opt="2"]');click('#grBox [data-gr="suiv"]');click('#grBox [data-opt="3"]');click('#grBox [data-gr="suiv"]');click('#grBox [data-opt="2"]');click('#grBox [data-gr="suiv"]');$('#grIn').value='';click('#grBox [data-gr="suiv"]');
+    ok(/0800 30 030/.test($('#grBox').textContent)&&!!$('#grBox a[href="tel:080030030"]')&&!!$('#grBox a[href="tel:112"]')&&!/toxique/i.test($('#grBox').textContent),'bilan relation : ressources si peur, sans étiquette');click('#grBox [data-gr="nogarder"]');
+    GR.ouvrir('fiche:rel-desequilibre');ok(/0800 30 030/.test($('#grBox').textContent),'fiche : numéro d\'écoute violences conjugales');
+    ok(!/toxique/i.test(JSON.stringify(GD).replace(/« toxique »/g,'')),'aucune étiquette « toxique »');
+    ok(w.ElyraRecherche.chercher('habitudes').some(x=>x.go==='gr:habitudes')&&w.ElyraRecherche.chercher('violence couple').some(x=>/0800/.test(x.d)),'recherche : étape 3');
    }
    // Accueil rangé : guide, recherche, Mes espaces
    go('#accueil');await wait(300);w.ElyraEspaces.home();
