@@ -78,3 +78,10 @@ FILTRE = ('highpass=f=70,equalizer=f=200:t=q:w=1:g=2.5,equalizer=f=3200:t=q:w=1.
           'treble=g=-2.5:f=7000,lowpass=f=9500,'
           'aecho=0.9:0.88:38|67:0.10|0.06,'
           'loudnorm=I=-19:TP=-2:LRA=7,aresample=24000,adelay=250,apad=pad_dur=0.4')
+
+# Voix K (Kyutai) : plus nette et plus proche. Pas d'écho, un peu de présence pour l'articulation,
+# un léger souffle d'aigus, la boue des bas-médiums retirée, et une compression douce comme un micro tout près.
+FILTRE_K = ('highpass=f=75,equalizer=f=130:t=q:w=1:g=1.5,equalizer=f=350:t=q:w=1.2:g=-2.5,'
+            'equalizer=f=2800:t=q:w=1.4:g=2.5,treble=g=2:f=7500,lowpass=f=11500,'
+            'acompressor=threshold=-20dB:ratio=2.5:attack=8:release=120:makeup=1.5,'
+            'loudnorm=I=-18:TP=-1.5:LRA=6,aresample=24000,adelay=250,apad=pad_dur=0.4')

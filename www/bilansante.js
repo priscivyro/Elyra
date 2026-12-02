@@ -56,6 +56,7 @@ function reco(){const all=L(),last=k=>all.filter(x=>x.q===k).slice(-1)[0],prev=k
   else if(p&&p.s>=5)obj.push('moral');
   if(s&&s.s>=27){out.push(['#relacher','Relâcher le corps anxieux',"Pour apaiser les tensions accumulées par le stress."]);obj.push('tensions')}
   else if(s&&s.s>=14&&obj.length<2)obj.push('tensions');
+  if(g&&g.s>=5&&p&&p.s>=10)out.push(['#pleine','Pleine conscience en 8 semaines',"Recommandée pour prévenir les rechutes quand le moral est bas, et utile contre l'anxiété."]);
   if(dif('gad7')<=-5)out.push(['#rechute','Garder ce qui marche',"Ton anxiété a bien baissé. Note ce qui t'a aidé{e} dans ton plan, pour plus tard."]);
   const t=Math.max(...[g,p,s].filter(Boolean).map(x=>x.t));
   return {out:out.filter((x,i,a)=>a.findIndex(y=>y[0]===x[0])===i).slice(0,4),obj:[...new Set(obj)].slice(0,3),min,t}}

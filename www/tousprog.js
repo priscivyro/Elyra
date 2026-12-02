@@ -1,10 +1,10 @@
-/* ELYRA — Mes programmes : un seul endroit pour les 29 programmes de l'appli (Relâcher le corps, TAG, parcours courts,
+/* ELYRA — Mes programmes : un seul endroit pour les 30 programmes de l'appli (Relâcher le corps, TAG, parcours courts,
    programmes santé de 7, 14 et 30 jours), rangés par thème, avec ceux en cours en premier. */
 (function(){
 const A=window.ElyraApp;if(!A)return;const {$,esc,G}=A;
 const FAM=[['anx','🌀','Anxiété et pensées'],['liens','🤝','Relations et proches'],['corps','💪','Corps et tensions'],['som','🌙','Sommeil'],['moral','💛','Moral et émotions'],['quot','☀️','Énergie, travail, habitudes'],['sante','🌸','Santé et hormones']];
 /* [source, id, thème] — les titres et la durée viennent de chaque module. */
-const LISTE=[['rel','relacher','corps'],['tag','tag','anx'],['ra','appliquee','anx'],['mc','metacog','anx'],['sp','serenite30','anx'],['sp','act14','anx'],
+const LISTE=[['rel','relacher','corps'],['tag','tag','anx'],['p8','pleine','anx'],['ra','appliquee','anx'],['mc','metacog','anx'],['sp','serenite30','anx'],['sp','act14','anx'],
  ['pc','anx','anx'],['pc','panique','anx'],['pc','anticip','anx'],['pc','controle','anx'],['pc','rumi','anx'],['pc','perfection','anx'],['sp','securite','anx'],
  ['sp','tensions','corps'],['pc','sommeil','som'],['sp','dormir','som'],
  ['sp','relations','liens'],['sp','emotions','anx'],['pc','confiance','moral'],['pc','emotions','moral'],['pc','soin','moral'],['pc','elan','moral'],
@@ -16,6 +16,7 @@ function info([src,id,fam]){const P=A.st().prof;
   if(src==='rel'){const n=Object.keys((P.relach||{}).done||{}).length;return{t:'Relâcher le corps anxieux',d:'30 jours pour apaiser les tensions et l\'hypervigilance',len:'30 jours',n,tot:30,go:'#relacher',fam}}
   if(src==='tag'){const T=window.ELYRA_TAG,m=(P.tag&&P.tag.m)||{},n=T?T.mods.filter(x=>{const s=m[x.id]||{};return s.fini||(s.ex&&s.synth)}).length:0;
     return{t:'Programme TAG',d:'Apprivoiser l\'anxiété généralisée, inspiré des TCC et de l\'ACT',len:(T?T.mods.length:8)+' modules',n,tot:T?T.mods.length:8,go:'#programme',fam}}
+  if(src==='p8'){const R=window.ElyraPleine;if(!R)return null;const i=R.info();return{t:'Pleine conscience en 8 semaines',d:'Inspiré de la MBSR et de la MBCT : une pratique guidée chaque semaine, et l\'espace de respiration',len:'8 semaines',n:i.started?i.n:0,tot:i.tot,go:'#pleine',fam}}
   if(src==='ra'){const R=window.ElyraAppliquee;if(!R)return null;const i=R.info();return{t:'La relaxation appliquée',d:'7 étapes pour apprendre une détente express, à utiliser dans la vraie vie',len:'7 étapes',n:i.started?i.n:0,tot:i.tot,go:'#appliquee',fam}}
   if(src==='mc'){const M=window.ElyraMetacog;if(!M)return null;const i=M.info();return{t:"Mes pensées sur l'inquiétude",d:"Revoir ses croyances sur l'inquiétude et entraîner son attention (approche métacognitive)",len:'à ton rythme',n:i.started?i.n:0,tot:i.tot,go:'#metacog',fam}}
   if(src==='pc'){const p=((window.ELYRA_CONTENT||{}).progs||[]).find(x=>x.id===id);if(!p)return null;const n=((P.prog||{}).done||{})[id]||[];

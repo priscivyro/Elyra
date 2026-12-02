@@ -36,7 +36,7 @@ def nom(texte, ton):
     if MOTEUR == 'kyutai':
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         from rythme import prononce
-        return hashlib.sha1(f'k1|{ton}|{prononce(texte)}'.encode('utf-8')).hexdigest()[:14] + '.mp3'
+        return hashlib.sha1(f'k2|{ton}|{prononce(texte)}'.encode('utf-8')).hexdigest()[:14] + '.mp3'
     # Les phrases corrigées pour la prononciation (« sans ») ont un nouveau nom : elles sont refaites.
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     from rythme import prononce
@@ -84,7 +84,7 @@ def plan(lignes_path, deja, plan_dir):
 
 def rendre_k(lot_path, out, minutes_max):
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-    from rythme import phrases, pause_apres, assemble, FILTRE, prononce
+    from rythme import phrases, pause_apres, assemble, FILTRE_K as FILTRE, prononce
     import torch
     from moshi.models.loaders import CheckpointInfo
     from moshi.models.tts import DEFAULT_DSM_TTS_REPO, TTSModel
@@ -126,7 +126,7 @@ def rendre_k(lot_path, out, minutes_max):
             w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr)
             w.writeframes((np.clip(audio, -1, 1) * 32767).astype('<i2').tobytes())
         subprocess.run(['ffmpeg', '-v', 'fatal', '-y', '-i', tmp, '-af', f"atempo={r['tempo']}," + FILTRE, '-ac', '1', '-ar', '24000',
-                        '-c:a', 'libmp3lame', '-b:a', '48k', dst], check=True)
+                        '-c:a', 'libmp3lame', '-b:a', '64k', dst], check=True)
         os.remove(tmp); faits += 1
         print(f'[{faits}/{len(lot)}] {ton:10s} {len(texte):4d} car. en {time.time() - t0:.0f} s', flush=True)
     print(f'Lot terminé : {faits} phrases en {(time.time() - debut) / 60:.0f} min')

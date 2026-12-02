@@ -174,7 +174,15 @@ w.addEventListener('load',async()=>{try{
    click(`#mcBox [data-mc="exp:${S0.meta.exp[0].id}"]`);$('#mcAp').value='40';$('#mcRes').value='Rien de grave';click('#mcBox [data-mc="fin"]');ok(S0.meta.exp[0].fin&&S0.meta.exp[0].ap===40,'pensées sur l’inquiétude : bilan, croyance revue');
    click('#mcBox [data-mc="att:att_court"]');await wait(30);ok($('#player').classList.contains('on')&&/attention/.test($('#plT').textContent),'entraînement de l’attention : lecture avec plusieurs sons');click('#plClose');await wait(10);
    ok(!!$('#mcAtt'),'entraînement de l’attention : avant / après');submit('#mcAtt');await wait(5);ok(S0.meta.att.length===1,'entraînement de l’attention : noté');
-   w.ElyraApp.setP(p=>{p.plan=null;p.ra=null;p.meta=null})}
+   go('#pleine');await wait(30);ok(d.querySelectorAll('#p8Box .p8-w button').length===8&&/Sortir du pilote automatique/.test($('#p8Box').textContent)&&/Le scan du corps/.test($('#p8Box').textContent),'pleine conscience : 8 semaines, semaine 1 et ses pratiques');
+   click('#p8Box [data-p8="med:pc_raisin"]');await wait(30);ok($('#player').classList.contains('on')&&/raisin/i.test($('#plT').textContent),'pleine conscience : exercice du raisin');click('#plClose');await wait(10);
+   ok(/1 jour de pratique/.test($('#p8Box').textContent)&&!!$('#p8Note'),'pleine conscience : pratique du jour notée, remarque facultative');$('#p8NoteT').value='Très surprenant';submit('#p8Note');await wait(5);ok(S0.p8.log.length===1,'pleine conscience : remarque gardée');
+   click('#p8Box [data-p8="suite"]');ok(S0.p8.w===1&&/Vivre dans sa tête/.test($('#p8Box').textContent),'pleine conscience : semaine 2');
+   click('#p8Box [data-p8="car"]');$('#p8Sit').value='Le soleil sur la terrasse';$('#p8Corps').value='Chaleur';submit('#p8Car');await wait(5);ok(S0.p8.agre.length===1&&/Le soleil sur la terrasse/.test($('#p8Box').textContent),'pleine conscience : carnet des moments agréables');
+   click('#p8Box [data-p8="voir:6"]');$('#p8NourT').value='Le trajet du matin';submit('#p8Nour');await wait(5);ok(S0.p8.nourr.length===1&&!!$('#p8Box a[href="#rechute"]'),'pleine conscience : semaine 7, ce qui nourrit, lien vers le plan');
+   click('#p8Box [data-p8="med:pc_er3"]');await wait(30);ok(/espace de respiration/i.test($('#plT').textContent),'pleine conscience : espace de respiration de 3 minutes');click('#plClose');await wait(10);
+   go('#programmes');await wait(30);w.ElyraTousProgrammes.render();ok(/Pleine conscience en 8 semaines/.test($('#pgAll').textContent),'pleine conscience : dans Mes programmes');
+   w.ElyraApp.setP(p=>{p.plan=null;p.ra=null;p.meta=null;p.p8=null})}
   // Programme sur mesure
   go('#programmes');await wait(80);w.ElyraTousProgrammes.render();
   {click('#pgAll [data-sm="new"]');await wait(10);click('#pgAll [data-smo="rumine"]');click('#pgAll [data-smo="emotions"]');await wait(5);click('#pgAll [data-sml="14"]');click('#pgAll [data-smm="5"]');await wait(5);click('#pgAll [data-sm="creer"]');await wait(20);
@@ -220,13 +228,13 @@ w.addEventListener('load',async()=>{try{
   // Calme
   go('calme');click($('#presets [data-k="vague"]'));click('#brBtn');ok($('#brBtn').textContent==='Arrêter','respiration démarre');click('#brBtn');
   click('#brFav');ok(/Vague/.test($('#favBox').textContent),'favori affiché');
-  click($('#calTabs [data-t="mediter"]'));ok(d.querySelectorAll('#meds .item').length===131,'131 séances');
+  click($('#calTabs [data-t="mediter"]'));ok(d.querySelectorAll('#meds .item').length===142,'142 séances');
   ok(d.querySelectorAll('#medSits .sitc .cov.art').length===14,'situations illustrées');ok(!!$('#meds .cov.art'),'couvertures illustrées');
   click($('#medCats [data-cat="eft"]'));ok(!$('#eftBox').hidden&&d.querySelectorAll('#meds .item').length===6,'catégorie EFT');click($('#eftChips [data-pt="CO"]'));ok(/Coin de l/.test($('#eftView').textContent)&&!!$('#eftView .ep.on[data-pt="CO"]'),'point EFT affiché');
   click($('#meds [data-ex="med:eftstress"]'));await wait(400);ok(!$('#plEft').hidden&&!!$('#plEft .ep.on[data-pt="MK"]'),'ronde EFT : point dans le lecteur');click('#plNext');click('#plNext');click('#plNext');click('#plNext');click('#plNext');click('#plNext');click('#plNext');click('#plNext');await wait(350);ok(!!$('#plEft .ep.on[data-pt="ST"]'),'ronde EFT : point suivant');click('#plClose');
   click($('#medCats [data-cat="tout"]'));
   click($('#medSits [data-sit="avant"]'));ok(d.querySelectorAll('#meds .item').length===5&&/examen/.test($('#meds').textContent),'séances par situation');
-  click($('#medSits [data-sit="avant"]'));ok(d.querySelectorAll('#meds .item').length===131,'situation désélectionnée');
+  click($('#medSits [data-sit="avant"]'));ok(d.querySelectorAll('#meds .item').length===142,'situation désélectionnée');
   click($('#lbMin [data-m="5"]'));click('#lbGo');ok(/En cours/.test($('#libre').textContent),'méditation libre démarre');click('#lbStop');ok(!!$('#lbGo'),'méditation libre arrêtée');
   click($('#medCats [data-cat="sommeil"]'));ok(d.querySelectorAll('#meds .item').length===5,'filtre sommeil');
   click($('#meds [data-ex="med:scandodo"]'));ok($('#player').classList.contains('on'),'lecteur ouvert');

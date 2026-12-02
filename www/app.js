@@ -43,7 +43,7 @@ for(const k in SOSF)EX['sos:'+k]=SOSF[k].n;C.sounds.forEach(s=>EX['snd:'+s[0]]=s
 window.ELYRA_TAG.mods.forEach((m,i)=>EX['tag:'+m.id]=`Module ${i+1} : ${m.n}`);
 for(const k in O.tools)EX['outil:'+k]=O.tools[k].n;
 PROGS.forEach(P=>EX['prog:'+P.id]=P.n);Object.assign(EX,{'tcc:dialogue':'Examiner une pensée avec ELYRA',pensee:'Démêler une pensée',sosopen:'Ouvrir le SOS',tcc:"Apprivoiser l'anxiété"});
-Object.assign(EX,{appliquee:'Relaxation appliquée (7 étapes)',metacog:"Mes pensées sur l'inquiétude (croyances, entraînement de l'attention)",rechute:'Mon plan si ça revient (signaux d’alerte)',inquietude:"Mon moment d'inquiétude (reporter les inquiétudes)",libre:'Méditation libre','calme:respirer':'Respiration guidée','calme:mediter':'Méditations guidées',expo:"Coach d'exposition",outils:'Ma boîte à outils',corps:'Mon corps',consult:'Préparer une consultation',nuit:'Réveil la nuit',programme:'Ouvrir le programme TAG',journal:'Ouvrir mon journal',kit:'Ouvrir mon kit',progres:'Ouvrir mes progrès',sommeil:'Ouvrir Sommeil',videtete:'Ouvrir le vide-tête',pensee:'Démêler une pensée',
+Object.assign(EX,{pleine:'Pleine conscience en 8 semaines',appliquee:'Relaxation appliquée (7 étapes)',metacog:"Mes pensées sur l'inquiétude (croyances, entraînement de l'attention)",rechute:'Mon plan si ça revient (signaux d’alerte)',inquietude:"Mon moment d'inquiétude (reporter les inquiétudes)",libre:'Méditation libre','calme:respirer':'Respiration guidée','calme:mediter':'Méditations guidées',expo:"Coach d'exposition",outils:'Ma boîte à outils',corps:'Mon corps',consult:'Préparer une consultation',nuit:'Réveil la nuit',programme:'Ouvrir le programme TAG',journal:'Ouvrir mon journal',kit:'Ouvrir mon kit',progres:'Ouvrir mes progrès',sommeil:'Ouvrir Sommeil',videtete:'Ouvrir le vide-tête',pensee:'Démêler une pensée',
   'chat:comprend':'En parler avec ELYRA','chat:accompagne':'En parler avec ELYRA','chat:encourage':'En parler avec ELYRA','chat:ecoute':'En parler avec ELYRA'});
 const findSess=k=>MEDS.find(m=>m.k===k)||STORIES.find(s=>s.k===k);
 const isStory=k=>STORIES.some(s=>s.k===k);
@@ -116,8 +116,8 @@ async function acVoice(url,rate){const my=++VA.n;try{const ac=SND.ctx();if(!ac)r
 function stopVoice(){VA.n++;if(VA.src){try{VA.src.stop()}catch(e){}VA.src=null}if(VO.el){try{VO.el.pause()}catch(e){}}const cap=CapTTS();if(cap){try{cap.stop().catch(()=>{})}catch(e){}}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}SND.duck(false)}
 
 /* ============ NAVIGATION ============ */
-const VIEWS=['rechute','appliquee','metacog','questionnaires','inquietude','avance','programmes','sante','relacher','instant','tcc','accueil','elyra','calme','journal','pensee','moi','programme','parcours','sommeil','progres','kit','espace','comprendre','outils','outil','expo','corps','consult'];
-const TABOF={rechute:'moi',appliquee:'programmes',metacog:'programmes',questionnaires:'sante',inquietude:'moi',avance:'moi',programmes:'programmes',relacher:'programmes',programme:'programmes',parcours:'programmes',tcc:'programmes',expo:'programmes',sante:'sante',corps:'sante',consult:'sante',instant:'calme',outils:'moi',outil:'moi',sommeil:'moi',progres:'moi',kit:'moi',espace:'moi',comprendre:'moi',journal:'moi',pensee:'moi'};
+const VIEWS=['pleine','rechute','appliquee','metacog','questionnaires','inquietude','avance','programmes','sante','relacher','instant','tcc','accueil','elyra','calme','journal','pensee','moi','programme','parcours','sommeil','progres','kit','espace','comprendre','outils','outil','expo','corps','consult'];
+const TABOF={pleine:'programmes',rechute:'moi',appliquee:'programmes',metacog:'programmes',questionnaires:'sante',inquietude:'moi',avance:'moi',programmes:'programmes',relacher:'programmes',programme:'programmes',parcours:'programmes',tcc:'programmes',expo:'programmes',sante:'sante',corps:'sante',consult:'sante',instant:'calme',outils:'moi',outil:'moi',sommeil:'moi',progres:'moi',kit:'moi',espace:'moi',comprendre:'moi',journal:'moi',pensee:'moi'};
 const TABS=[['accueil','Accueil','<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/>'],['elyra','Parler','<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/>'],
  ['calme','Méditer','<circle cx="12" cy="12" r="8"/><path d="M8 13c1.5-2 2.5-2 4 0s2.5 2 4 0"/>'],['programmes','Programmes','<path d="M4 19c4 0 4-6 8-6s4-6 8-6"/><circle cx="4" cy="19" r="1.5"/><circle cx="20" cy="7" r="1.5"/>'],
  ['sante','Santé','<path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/><path d="M8 12h2l1-2 2 4 1-2h2"/>']];
@@ -1372,7 +1372,7 @@ function cvUser(t){t=String(t).trim().slice(0,1500);if(!t)return;cvStopTalk();$(
 /* ELYRA répond, phrase par phrase */
 const TECH=/\n?\s*(EXERCICE|VISAGE|M[EÉ]MOIRE)\s*:/i;
 async function cvAsk(messages,greet){const c=cvP(),P=ST.prof,tk=++CV.ticket;CV.busy=true;CV.queue=[];if(!greet)CV.after=null;CV.abort=new AbortController();
-  const PRIO=['appliquee','metacog','rechute','inquietude','med:ra_eclair','med:att_court','med:meta_detache'];
+  const PRIO=['pleine','med:pc_er3','appliquee','metacog','rechute','inquietude','med:ra_eclair','med:att_court','med:meta_detache'];
   const exl=Object.entries(EX).filter(([k])=>/^(br|med|story|sos|outil):/.test(k)||['pensee','journal','videtete','expo',...PRIO].includes(k)).sort((a,b)=>(PRIO.includes(b[0])?1:0)-(PRIO.includes(a[0])?1:0));
   const last=c.memOn&&c.last?{last:c.last.txt,lastWhen:fmtD(c.last.t)}:{};
   const body=Object.assign({mode:CV.mode,name:P.name,genre:P.genre,memOn:!!c.memOn,mem:c.memOn?c.mem.map(x=>x.txt):[],ctx:P.ctxShare?ctxText():'',ex:exl,messages},last);
