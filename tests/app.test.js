@@ -182,7 +182,34 @@ w.addEventListener('load',async()=>{try{
    click('#p8Box [data-p8="voir:6"]');$('#p8NourT').value='Le trajet du matin';submit('#p8Nour');await wait(5);ok(S0.p8.nourr.length===1&&!!$('#p8Box a[href="#rechute"]'),'pleine conscience : semaine 7, ce qui nourrit, lien vers le plan');
    click('#p8Box [data-p8="med:pc_er3"]');await wait(30);ok(/espace de respiration/i.test($('#plT').textContent),'pleine conscience : espace de respiration de 3 minutes');click('#plClose');await wait(10);
    go('#programmes');await wait(30);w.ElyraTousProgrammes.render();ok(/Pleine conscience en 8 semaines/.test($('#pgAll').textContent),'pleine conscience : dans Mes programmes');
-   w.ElyraApp.setP(p=>{p.plan=null;p.ra=null;p.meta=null;p.p8=null})}
+   // Médecine chinoise
+   go('#mtc');await wait(30);ok(!!$('#mtcBox .mtc-tabs')&&d.querySelectorAll('#mtcBox g[data-mz]').length===7&&!$('#mtcBox .mtc-svg g[data-mpt]'),'médecine chinoise : vue d\'ensemble par zones, sans point approximatif');
+   const PTS=w.ElyraMTCArt.PTS,V=w.ElyraMTCArt.V;let place=0;for(const p of w.ElyraMTC.P){const xy=PTS[p.id],v=V[p.vue];if(xy&&v&&xy[0]>0&&xy[1]>0&&xy[0]<v.vb[0]&&xy[1]<v.vb[1])place++}
+   ok(place===8&&w.ElyraMTC.P.length===8,'médecine chinoise : 8 points, chacun placé par calcul sur sa planche');
+   // Vérification des constructions OMS : PC6 à 2/12 du pli du poignet vers le coude, SP6 à 3/13, ST36 à 3/16, Yintang au milieu des sourcils.
+   const near=(a,b)=>Math.abs(a-b)<.6;ok(near(PTS.pc6[1],420-2*30)&&near(PTS.sp6[1],540-3*(450/13))&&near(PTS.st36[1],104+480*3/16)&&near(PTS.yintang[0],150),'médecine chinoise : positions conformes aux proportions OMS');
+   click('#mtcBox [data-mz="avantbras"]');ok(d.querySelectorAll('#mtcBox .mtc-svg g[data-mpt]').length===2&&!!$('#mtcBox .mtc-regle'),'médecine chinoise : planche du poignet, règle graduée et 2 points');
+   let fiches=0;for(const p of w.ElyraMTC.P){w.ElyraMTC.fiche(p.id);await wait(2);const t=$('#mtcBox').textContent,autres=[...d.querySelectorAll('#mtcBox svg[data-seul] .mtc-c')].filter(g=>g.dataset.c!==p.id&&g.style.display!=='none').length;
+     if(/Repérer/.test(t)&&/Appuyer/.test(t)&&/La mesure exacte/.test(t)&&/Où le trouver/.test(t)&&/Précautions/.test(t)&&/Ce que dit la science/.test(t)&&$('#mtcBox .mtc-zoom .mtc-pouce')&&$('#mtcBox .mtc-src a[href^="https://"]')&&!autres)fiches++}
+   ok(fiches===8,'médecine chinoise : '+fiches+' fiches complètes (repère, geste, mesure, précautions, science, sources)');
+   w.ElyraMTC.fiche('li4');await wait(2);ok(/Grossesse/.test($('#mtcBox').textContent),'médecine chinoise : précaution grossesse sur LI4');
+   click('#mtcBox [data-mx="fav"]');ok(S0.mtc.fav.includes('li4'),'médecine chinoise : point en favori');click('#mtcBox [data-mx="back"]');
+   let vues=0;for(const v of ['visage','oreille','avantbras','maindos','jambeFace','jambeInt','pied']){click(`#mtcBox [data-mvue="${v}"]`);if($('#mtcBox .mtc-svg g[data-mpt]'))vues++}
+   ok(vues===7,'médecine chinoise : les 7 planches ont leurs points');
+   click('#mtcBox [data-mtab="seances"]');ok(d.querySelectorAll('#mtcBox [data-mse]').length===8,'médecine chinoise : 8 séances guidées');
+   ok(w.ElyraMTC.SE.every(s=>s.st.every(x=>!x[0]||PTS[x[0]])),'séances : uniquement des points vérifiés');
+   click('#mtcBox [data-mse="agitation"]');await wait(5);ok($('#mtcPl').classList.contains('on')&&/Quand tout s'agite/.test($('#mtcPl').textContent)&&!!$('#mtcRing'),'séance : lecteur, minuteur et progression');
+   click('#mtcPl [data-mp="next"]');ok(/Neiguan/.test($('#mtcPl').textContent)&&/Côté gauche/.test($('#mtcPl').textContent)&&!!$('#mtcPl .mtc-regle'),'séance : point suivant, avec sa planche');
+   click('#mtcPl [data-mp="pp"]');ok($('#mtcPP').textContent==='Reprendre','séance : pause');click('#mtcPl [data-mp="pp"]');ok($('#mtcPP').textContent==='Pause','séance : reprise');
+   click('#mtcPl [data-mp="prev"]');ok(/1\/6/.test($('#mtcPl .mtc-plh').textContent),'séance : point précédent');
+   for(let i=0;i<6;i++)click('#mtcPl [data-mp="next"]');await wait(5);ok(/Séance terminée/.test($('#mtcPl').textContent)&&S0.mtc.hist.length===1,'séance : terminée et notée');click('#mtcPl [data-mp="x"]');ok(!$('#mtcPl').classList.contains('on'),'séance : fermée');
+   click('#mtcBox [data-mtab="comprendre"]');ok(d.querySelectorAll('#mtcBox .mtc-cmp').length===7&&d.querySelectorAll('#mtcBox .mtc-dia').length>=3,'comprendre : 7 notions et leurs schémas');
+   click('#mtcBox [data-mtab="rituels"]');ok(d.querySelectorAll('#mtcBox [data-mrit]').length===5,'rituels : 5 rituels combinés');
+   const sel=$('#mtcAdd');sel.value='mtc:antistress';sel.dispatchEvent(new w.Event('change',{bubbles:true}));const sel2=$('#mtcAdd');sel2.value='med:expiration';sel2.dispatchEvent(new w.Event('change',{bubbles:true}));
+   ok(S0.mtc.rit.b.length===2&&/Anti-stress express/.test($('#mtcBox').textContent),'mon rituel : étapes ajoutées');
+   click('#mtcBox [data-mx="rgo"]');click('#mtcBox [data-mx="rnext"]');await wait(5);ok($('#mtcPl').classList.contains('on'),'mon rituel : première étape lancée');click('#mtcPl [data-mp="x"]');
+   ok(/Étape suivante/.test($('#mtcBox').textContent),'mon rituel : étape suivante proposée');
+   w.ElyraApp.setP(p=>{p.plan=null;p.ra=null;p.meta=null;p.p8=null;p.mtc=null})}
   // Programme sur mesure
   go('#programmes');await wait(80);w.ElyraTousProgrammes.render();
   {click('#pgAll [data-sm="new"]');await wait(10);click('#pgAll [data-smo="rumine"]');click('#pgAll [data-smo="emotions"]');await wait(5);click('#pgAll [data-sml="14"]');click('#pgAll [data-smm="5"]');await wait(5);click('#pgAll [data-sm="creer"]');await wait(20);

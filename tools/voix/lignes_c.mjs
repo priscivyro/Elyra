@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import vm from 'node:vm';
 const sandbox = { window: {} };
-for (const f of ['content.js', 'seances.js'])
+for (const f of ['content.js', 'seances.js', 'mtc-data.js'])
   vm.runInNewContext(fs.readFileSync(new URL('../../www/' + f, import.meta.url), 'utf8'), sandbox);
 const C = sandbox.window.ELYRA_CONTENT;
 
@@ -26,5 +26,10 @@ for (const k in C.sosf) for (const s of C.sosf[k].s) add(s[1], 'calme');
 for (const m of C.meds) for (const s of m.s) add(s[0], ton(m));
 for (const m of C.stories) for (const s of m.s) add(s[0], 'doux');
 ['Inspire', 'Expire', 'Retiens', 'Pause'].forEach(t => add(t, 'calme'));
+// Médecine chinoise : séances d'acupression guidées et « Pratiquer ce point ».
+const M = sandbox.window.ELYRA_MTC;
+for (const s of M.SE) for (const st of s.st) add(st[3], s.id === 'coucher' ? 'doux' : 'chaleureux');
+for (const p of M.P) { add(p.geste, 'chaleureux'); add('Installe-toi. Le point : ' + p.py + '.', 'chaleureux'); }
+['Change de côté.', "C'est terminé."].forEach(t => add(t, 'chaleureux'));
 add("Bonjour. Je suis la voix de tes séances. Prends ton temps, tu n'as rien à réussir.", 'chaleureux');
 process.stdout.write(JSON.stringify([...out]));

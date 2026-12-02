@@ -18,6 +18,7 @@ const RUB=[
  ['Relâcher le corps','30 jours contre les tensions','relacher tension tensions muscles nuque machoire epaules dos hypervigilance jambes flottement corps surveiller','#relacher'],
  ["Apprivoiser l'anxiété",'Pensées, peurs, TCC','anxiete tcc pensees peur peurs exposition evitement comprendre','#tcc'],
  ['Programme TAG','8 modules TCC et ACT','tag programme anxiete generalisee inquietudes act','#programme'],
+ ['Médecine chinoise','Atlas d\'acupression, séances guidées, rituels','medecine chinoise acupression acupuncture points atlas mtc qi yin yang meridiens shen men neiguan pc6 ht7 yintang oreille auriculo massage points','#mtc'],
  ['Pleine conscience en 8 semaines','Scan du corps, souffle, espace de respiration','pleine conscience mindfulness mbsr mbct 8 semaines scan corps souffle marche raisin espace respiration 3 minutes bienveillance meditation','#pleine'],
  ['La relaxation appliquée','7 étapes vers une détente en quelques secondes','relaxation appliquee ost detente eclair rapide mot signal calme jacobson tension tensions signaux','#appliquee'],
  ["Mes pensées sur l'inquiétude",'Croyances, expériences, entraînement de l\'attention','metacognitive metacognition croyances inquietude incontrolable dangereuse utile wells attention att entrainement tigre experiences','#metacog'],
