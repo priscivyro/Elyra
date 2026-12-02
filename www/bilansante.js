@@ -42,7 +42,28 @@ function resultat(box){const k=ui.k,q=Q[k],s=ui.res.s,danger=k==='phq9'&&ui.res.
    <p class="sub">${esc(G(s>=(k==='pss10'?27:10)?"Ce score indique que ça pèse beaucoup en ce moment. Ce n'est pas un diagnostic, mais c'est une bonne raison d'en parler avec ton médecin ou un psychologue : tu n'as pas à porter ça seul{e}.":"Ce n'est pas un diagnostic, juste un repère pour suivre ton évolution dans le temps."))}</p></div>
   ${danger?`<div class="card" style="border:2px solid #B8574A"><h3>Tu as indiqué avoir eu des pensées de mort ou de te faire du mal</h3><p>${esc(G("Merci de l'avoir dit, même ici. Ces pensées méritent d'être partagées avec quelqu'un. Tu peux en parler à ton médecin, à un proche, ou appeler une ligne d'écoute."))}</p>
    <div class="row mt"><a class="btn main" href="tel:080032123">Centre de Prévention du Suicide : 0800 32 123</a><a class="btn ghost" href="tel:107">Télé-Accueil : 107</a><a class="btn ghost" href="tel:112">Danger immédiat : 112</a></div></div>`:''}
+  ${recoHTML()}
   <div class="row"><button class="main" data-qx="fin">Terminer</button><a class="btn ghost" href="#consult">Préparer ma consultation</a></div>`}
+/* Ce qui pourrait aider, d'après les derniers questionnaires : des suggestions transparentes, jamais imposées.
+   Renvoie {out:[[lien,titre,pourquoi]], obj:[objectifs du programme sur mesure], min, t} */
+function reco(){const all=L(),last=k=>all.filter(x=>x.q===k).slice(-1)[0],prev=k=>all.filter(x=>x.q===k).slice(-2,-1)[0],dif=k=>{const a=last(k),b=prev(k);return a&&b?a.s-b.s:0};
+  const g=last('gad7'),p=last('phq9'),s=last('pss10'),out=[],obj=[];let min=10;
+  if(!g&&!p&&!s)return {out,obj,min,t:0};
+  if(dif('gad7')>=5||dif('phq9')>=5)out.push(['#rechute','Mon plan si ça revient',"Ton score a nettement augmenté depuis la dernière fois. C'est le bon moment pour ressortir ton plan, tôt."]);
+  if(g&&g.s>=10){out.push(['#appliquee','La relaxation appliquée',"L'une des méthodes les mieux étudiées pour l'anxiété généralisée."],['#metacog',"Mes pensées sur l'inquiétude","Pour desserrer l'emprise des inquiétudes, en revoyant ce que tu crois d'elles."],['#programme','Programme TAG',"Le parcours complet pour apprivoiser l'anxiété généralisée."]);obj.push('anxiete','rumine')}
+  else if(g&&g.s>=5){out.push(['#inquietude',"Mon moment d'inquiétude","Ranger les inquiétudes et leur donner rendez-vous."],['#appliquee','La relaxation appliquée',"Une détente qui s'apprend pas à pas, pour l'utiliser au quotidien."]);obj.push('anxiete')}
+  if(p&&p.s>=10){out.push(['med:moral_activ','Un petit pas vers le plaisir',"Quand le moral est bas, de petites activités agréables aident souvent plus que d'attendre l'envie."]);obj.push('moral');min=5}
+  else if(p&&p.s>=5)obj.push('moral');
+  if(s&&s.s>=27){out.push(['#relacher','Relâcher le corps anxieux',"Pour apaiser les tensions accumulées par le stress."]);obj.push('tensions')}
+  else if(s&&s.s>=14&&obj.length<2)obj.push('tensions');
+  if(dif('gad7')<=-5)out.push(['#rechute','Garder ce qui marche',"Ton anxiété a bien baissé. Note ce qui t'a aidé{e} dans ton plan, pour plus tard."]);
+  const t=Math.max(...[g,p,s].filter(Boolean).map(x=>x.t));
+  return {out:out.filter((x,i,a)=>a.findIndex(y=>y[0]===x[0])===i).slice(0,4),obj:[...new Set(obj)].slice(0,3),min,t}}
+function recoHTML(titre){const r=reco();if(!r.out.length)return '';
+  return `<div class="card"><h3>${esc(titre||'Ce qui pourrait t’aider maintenant')}</h3>${r.out.map(([go,t,d])=>`<button class="pga" data-qgo="${esc(go)}"><span class="pga-h"><b>${esc(t)}</b></span><small>${esc(G(d))}</small></button>`).join('')}
+   <p class="note">Des suggestions d'après tes réponses, rien d'obligatoire.</p></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-qgo]');if(!b)return;const g=b.dataset.qgo;
+  if(g.startsWith('med:'))A.doEx(g);else if(/^(sp|pc):/.test(g)&&window.ElyraTousProgrammes)window.ElyraTousProgrammes.ouvrir(g);else location.hash=g});
 document.addEventListener('click',e=>{const b=e.target.closest('#qstBox [data-qst],#qstBox [data-qv],#qstBox [data-qx]');if(!b)return;const d=b.dataset;
   if(d.qst){ui={k:d.qst,i:0,r:[],res:null};render();window.scrollTo(0,0);return}
   if(d.qv!=null){const q=Q[ui.k];ui.r[ui.i]=+d.qv;if(ui.i<q.it.length-1){ui.i++;render();return}
@@ -57,5 +78,5 @@ function homeHTML(){const l=L().filter(x=>x.q==='gad7').slice(-1)[0];if(l&&Date.
 addEventListener('hashchange',()=>{if(location.hash==='#questionnaires')render();if(/^#(accueil)?$/.test(location.hash))home()});
 function home(){const b=$('#homeQst');if(b)b.innerHTML=homeHTML()}
 setTimeout(()=>{if(location.hash==='#questionnaires')render();home()},300);
-window.ElyraQuestionnaires={render,texte,score,band,Q,home};
+window.ElyraQuestionnaires={render,texte,score,band,Q,home,reco,recoHTML};
 })();

@@ -143,6 +143,38 @@ w.addEventListener('load',async()=>{try{
    click('#qstBox [data-qx="fin"]');await wait(10);await passe('pss10',[2,2,2,2,2,2,2,2,2,2]);ok(S0.qst[3].s===20,'questionnaires : PSS-10 avec items inversés');
    ok(w.ElyraQuestionnaires.texte().some(x=>/GAD-7.*6\/21.*avant : 11\/21/.test(x)),'questionnaires : résumé pour le médecin');
    click('#qstBox [data-qx="fin"]');await wait(10);ok(!!d.querySelector('#qstBox svg polyline'),'questionnaires : courbe d’évolution');S0.qst=[];w.ElyraApp.setP(()=>{});}
+  // Suggestions d'après les questionnaires, plan si ça revient, relaxation appliquée, pensées sur l'inquiétude
+  {const S0=w.ElyraApp.st().prof,now=Date.now();
+   w.ElyraApp.setP(p=>{p.qst=[{q:'gad7',t:now-40*864e5,r:[],s:6},{q:'gad7',t:now,r:[],s:13}]});
+   const r=w.ElyraQuestionnaires.reco();ok(r.out[0][0]==='#rechute'&&r.out.some(x=>x[0]==='#appliquee')&&r.obj.includes('anxiete'),'questionnaires : suggestions (plan si ça revient, relaxation appliquée)');
+   go('#programmes');await wait(30);w.ElyraTousProgrammes.render();ok(/après ton dernier questionnaire/.test($('#pgAll').textContent)&&/La relaxation appliquée/.test($('#pgAll').textContent),'programmes : suggestions d’après le questionnaire, relaxation appliquée listée');
+   click('#pgAll [data-sm="new"]');await wait(5);ok($('#pgAll [data-smo="anxiete"]').getAttribute('aria-pressed')==='true'&&/Pré-rempli/.test($('#pgAll').textContent),'sur mesure : pré-rempli selon les scores');click('#pgAll [data-sm="annule"]');
+   w.ElyraApp.setP(p=>{p.sm={obj:['sommeil'],min:10,h:'',start:now-10*864e5,days:w.ElyraTousProgrammes.composer(['sommeil'],14,10),done:{0:1}}});w.ElyraTousProgrammes.render();
+   ok(/Ajuster les jours qui restent/.test($('#pgAll').textContent),'sur mesure : propose d’ajuster après un nouveau questionnaire');
+   const d0=S0.sm.days[0][0];click('#pgAll [data-sm="adapt"]');await wait(5);ok(S0.sm.days[0][0]===d0&&S0.sm.obj.includes('anxiete')&&!/Ajuster les jours/.test($('#pgAll').textContent),'sur mesure : jours restants ajustés, jours faits gardés');
+   w.ElyraApp.setP(p=>{p.sm=null;p.qst=[]});
+   go('#rechute');await wait(30);ok(/Commencer mon plan/.test($('#rpBox').textContent),'plan : invitation à le préparer');
+   click('#rpBox [data-rp="edit:sig"]');click('#rpBox [data-rpt="Je dors moins bien"]');click('#rpBox [data-rpt="Je rumine le soir"]');$('#rpAddI').value='Je me ronge les ongles';submit('#rpAdd');await wait(5);
+   ok(S0.plan.sig.length===3,'plan : signaux choisis et ajoutés');
+   click('#rpBox [data-rp="next"]');click('#rpBox [data-rp="next"]');click('#rpBox [data-rp="next"]');click(`#rpBox [data-rpt="Remettre mon moment d'inquiétude en place"]`);click('#rpBox [data-rp="next"]');
+   $('#rpMn').value='Dr Martin';$('#rpMp').value='02 123 45 67';click('#rpBox [data-rp="next"]');await wait(5);
+   ok(/Si mes signaux reviennent/.test($('#rpBox').textContent)&&/Dr Martin/.test($('#rpBox').textContent)&&!!$('#rpBox a[href="#inquietude"]'),'plan : trois niveaux, lien vers l’outil, médecin');
+   click('#rpBox [data-rp="ck"]');click('#rpBox [data-rpc="Je dors moins bien"]');click('#rpBox [data-rp="ckok"]');ok(/Quelques signaux/.test($('#rpBox').textContent)&&S0.plan.ck.length===1,'plan : faire le point → niveau jaune');
+   click('#rpBox [data-rp="fin"]');click('#rpBox [data-rp="ck"]');$('#rpLourd').checked=true;click('#rpBox [data-rp="ckok"]');ok(/pèse beaucoup/.test($('#rpBox').textContent)&&!!$('#rpBox a[href="tel:112"]'),'plan : trop lourd → numéros d’aide');click('#rpBox [data-rp="fin"]');
+   ok(/Mon plan, quand ça revient/.test(w.ElyraRechute.sosHTML()),'plan : visible dans le kit du SOS');
+   go('#appliquee');await wait(30);ok(d.querySelectorAll('#raBox .ra-s').length===7&&/Repérer mes premiers signaux/.test($('#raBox').textContent),'relaxation appliquée : 7 étapes, étape 1');
+   click('#raBox [data-ra="obs"]');$('#raSit').value='Mail du travail';$('#raSig').value='Mâchoire serrée';submit('#raObs');await wait(5);ok(S0.ra.obs.length===1,'relaxation appliquée : noter un signal');
+   click('#raBox [data-ra="suite"]');ok(S0.ra.e===1&&/Contracter, puis relâcher/.test($('#raBox').textContent),'relaxation appliquée : étape suivante');
+   click('#raBox [data-ra="log"]');$('#raAv').value='7';$('#raAp').value='3';submit('#raLog');await wait(5);ok(/baisse en moyenne de 4 points/.test($('#raBox').textContent),'relaxation appliquée : tension avant / après');
+   for(let i=0;i<4;i++)click('#raBox [data-ra="suite"]');ok(S0.ra.e===5&&!!$('#raRemOn'),'relaxation appliquée : rappels de relaxation éclair');
+   click('#raBox [data-ra="play"]');await wait(30);ok($('#player').classList.contains('on')&&/Relaxation éclair/.test($('#plT').textContent),'relaxation appliquée : séance éclair');click('#plClose');await wait(10);
+   go('#metacog');await wait(30);click('#mcBox [data-mc="cr"]');const rg=$('#mcBox [data-mcr="inc"]');rg.value='90';rg.dispatchEvent(new w.Event('input',{bubbles:true}));click('#mcBox [data-mc="crok"]');
+   ok(S0.meta.cr.length===1&&/90 %/.test($('#mcBox').textContent)&&!!$('#mcBox [data-mc="new:report"]'),'pensées sur l’inquiétude : croyances notées, expérience suggérée');
+   click('#mcBox [data-mc="new:pic"]');$('#mcAv').value='80';$('#mcPred').value='Je vais craquer';click('#mcBox [data-mc="go"]');ok(S0.meta.exp.length===1&&/Faire le bilan/.test($('#mcBox').textContent),'pensées sur l’inquiétude : expérience lancée');
+   click(`#mcBox [data-mc="exp:${S0.meta.exp[0].id}"]`);$('#mcAp').value='40';$('#mcRes').value='Rien de grave';click('#mcBox [data-mc="fin"]');ok(S0.meta.exp[0].fin&&S0.meta.exp[0].ap===40,'pensées sur l’inquiétude : bilan, croyance revue');
+   click('#mcBox [data-mc="att:att_court"]');await wait(30);ok($('#player').classList.contains('on')&&/attention/.test($('#plT').textContent),'entraînement de l’attention : lecture avec plusieurs sons');click('#plClose');await wait(10);
+   ok(!!$('#mcAtt'),'entraînement de l’attention : avant / après');submit('#mcAtt');await wait(5);ok(S0.meta.att.length===1,'entraînement de l’attention : noté');
+   w.ElyraApp.setP(p=>{p.plan=null;p.ra=null;p.meta=null})}
   // Programme sur mesure
   go('#programmes');await wait(80);w.ElyraTousProgrammes.render();
   {click('#pgAll [data-sm="new"]');await wait(10);click('#pgAll [data-smo="rumine"]');click('#pgAll [data-smo="emotions"]');await wait(5);click('#pgAll [data-sml="14"]');click('#pgAll [data-smm="5"]');await wait(5);click('#pgAll [data-sm="creer"]');await wait(20);
@@ -188,13 +220,13 @@ w.addEventListener('load',async()=>{try{
   // Calme
   go('calme');click($('#presets [data-k="vague"]'));click('#brBtn');ok($('#brBtn').textContent==='Arrêter','respiration démarre');click('#brBtn');
   click('#brFav');ok(/Vague/.test($('#favBox').textContent),'favori affiché');
-  click($('#calTabs [data-t="mediter"]'));ok(d.querySelectorAll('#meds .item').length===122,'122 séances');
+  click($('#calTabs [data-t="mediter"]'));ok(d.querySelectorAll('#meds .item').length===131,'131 séances');
   ok(d.querySelectorAll('#medSits .sitc .cov.art').length===14,'situations illustrées');ok(!!$('#meds .cov.art'),'couvertures illustrées');
   click($('#medCats [data-cat="eft"]'));ok(!$('#eftBox').hidden&&d.querySelectorAll('#meds .item').length===6,'catégorie EFT');click($('#eftChips [data-pt="CO"]'));ok(/Coin de l/.test($('#eftView').textContent)&&!!$('#eftView .ep.on[data-pt="CO"]'),'point EFT affiché');
   click($('#meds [data-ex="med:eftstress"]'));await wait(400);ok(!$('#plEft').hidden&&!!$('#plEft .ep.on[data-pt="MK"]'),'ronde EFT : point dans le lecteur');click('#plNext');click('#plNext');click('#plNext');click('#plNext');click('#plNext');click('#plNext');click('#plNext');click('#plNext');await wait(350);ok(!!$('#plEft .ep.on[data-pt="ST"]'),'ronde EFT : point suivant');click('#plClose');
   click($('#medCats [data-cat="tout"]'));
   click($('#medSits [data-sit="avant"]'));ok(d.querySelectorAll('#meds .item').length===5&&/examen/.test($('#meds').textContent),'séances par situation');
-  click($('#medSits [data-sit="avant"]'));ok(d.querySelectorAll('#meds .item').length===122,'situation désélectionnée');
+  click($('#medSits [data-sit="avant"]'));ok(d.querySelectorAll('#meds .item').length===131,'situation désélectionnée');
   click($('#lbMin [data-m="5"]'));click('#lbGo');ok(/En cours/.test($('#libre').textContent),'méditation libre démarre');click('#lbStop');ok(!!$('#lbGo'),'méditation libre arrêtée');
   click($('#medCats [data-cat="sommeil"]'));ok(d.querySelectorAll('#meds .item').length===5,'filtre sommeil');
   click($('#meds [data-ex="med:scandodo"]'));ok($('#player').classList.contains('on'),'lecteur ouvert');

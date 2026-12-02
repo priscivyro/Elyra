@@ -101,6 +101,7 @@
   <div id="homeUp"></div>
   <div id="homeInq"></div>
   <div id="homeQst"></div>
+  <div id="homePlan"></div>
 
   <div class="sect"><h2>Pour toi, maintenant</h2></div>
   <div class="tiles" id="homeTiles"></div>
@@ -263,6 +264,9 @@
   <div class="hub hub3">
     <a href="#programmes" class="hub-big"><svg viewBox="0 0 24 24"><path d="M4 19c4 0 4-6 8-6s4-6 8-6"/><circle cx="4" cy="19" r="1.5"/><circle cx="20" cy="7" r="1.5"/></svg><h3>Mes programmes</h3><p>Tous les programmes, rangés par thème, et ton programme sur mesure.</p></a>
     <a href="#tcc"><svg viewBox="0 0 24 24"><path d="M12 21c-5-3-8-6.5-8-10.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 3.5c0 4-3 7.5-8 10.5z"/></svg><h3>Apprivoiser l'anxiété</h3><p>Pensées, peurs, outils TCC</p></a>
+    <a href="#appliquee"><svg viewBox="0 0 24 24"><path d="M3 12h4l2-5 3 10 2-5h7"/></svg><h3>Relaxation appliquée</h3><p>Une détente express, en 7 étapes</p></a>
+    <a href="#metacog"><svg viewBox="0 0 24 24"><circle cx="12" cy="11" r="7"/><path d="M9 11h0M12 11h0M15 11h0M8 20l2-3M16 20l-2-3"/></svg><h3>Mes pensées sur l'inquiétude</h3><p>Croyances, expériences, attention</p></a>
+    <a href="#rechute"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><h3>Mon plan si ça revient</h3><p>Mes signaux, et quoi faire</p></a>
   </div>
   <h2 class="hub-h">💜 Ma santé</h2>
   <div class="hub hub3">
@@ -305,6 +309,27 @@
   <h1 id="qstT">Mes questionnaires</h1>
   <p class="sub">Trois questionnaires reconnus pour suivre ton anxiété, ton moral et ton stress, mois après mois.</p>
   <div id="qstBox"></div>
+</section>
+
+<section class="view" data-ph id="v-appliquee" style="--vph:url(photos/lac.webp)" aria-labelledby="raT">
+  <button class="back" data-back="moi">‹ Moi</button>
+  <h1 id="raT">La relaxation appliquée</h1>
+  <p class="sub">Apprendre, pas à pas, à te détendre en quelques secondes, au moment où l'anxiété arrive.</p>
+  <div id="raBox"></div>
+</section>
+
+<section class="view" data-ph id="v-metacog" style="--vph:url(photos/riviere.webp)" aria-labelledby="mcT">
+  <button class="back" data-back="moi">‹ Moi</button>
+  <h1 id="mcT">Mes pensées sur l'inquiétude</h1>
+  <p class="sub">Ce n'est pas tant le contenu des inquiétudes qui épuise, que ce qu'on croit d'elles. Ici, on le regarde de près, par l'expérience.</p>
+  <div id="mcBox"></div>
+</section>
+
+<section class="view" data-ph id="v-rechute" style="--vph:url(photos/foret.webp)" aria-labelledby="rpT">
+  <button class="back" data-back="moi">‹ Moi</button>
+  <h1 id="rpT">Mon plan si ça revient</h1>
+  <p class="sub">Préparé quand ça va, pour savoir quoi faire si l'anxiété reprend de la place.</p>
+  <div id="rpBox"></div>
 </section>
 
 <section class="view" data-ph id="v-inquietude" style="--vph:url(photos/riviere.webp)" aria-labelledby="inqT">
@@ -402,6 +427,7 @@
   <button class="back" data-back="moi">‹ Moi</button>
   <h1 id="kitT">Mon kit de secours</h1>
   <p class="sub">Tes repères à toi, à portée de main. Ils s'affichent aussi dans le mode SOS.</p>
+  <a class="card flat rp-link" href="#rechute"><b>Mon plan si ça revient</b><small>Mes signaux d'alerte, et ce que je fais quand ils reviennent.</small></a>
   <div class="card"><h3>Mes phrases rassurantes</h3><div id="kPhr"></div>
     <p class="note">Idées à ajouter d'un geste :</p><div class="row chips" id="kSug"></div>
     <form class="inl" id="kPhrF"><input type="text" id="kPhrI" maxlength="140" placeholder="Ta propre phrase…" aria-label="Nouvelle phrase"><button class="ghost">Ajouter</button></form></div>
@@ -607,6 +633,9 @@
 <script src="tousprog.js"></script>
 <script src="inquietude.js"></script>
 <script src="bilansante.js"></script>
+<script src="rechute.js"></script>
+<script src="appliquee.js"></script>
+<script src="metacog.js"></script>
 <script src="photos/recettes/index.js"></script>
 <script src="recettes.js"></script>
 <script src="programmes.js"></script>

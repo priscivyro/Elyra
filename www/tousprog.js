@@ -1,10 +1,10 @@
-/* ELYRA — Mes programmes : un seul endroit pour les 25 programmes de l'appli (Relâcher le corps, TAG, parcours courts,
+/* ELYRA — Mes programmes : un seul endroit pour les 29 programmes de l'appli (Relâcher le corps, TAG, parcours courts,
    programmes santé de 7, 14 et 30 jours), rangés par thème, avec ceux en cours en premier. */
 (function(){
 const A=window.ElyraApp;if(!A)return;const {$,esc,G}=A;
 const FAM=[['anx','🌀','Anxiété et pensées'],['liens','🤝','Relations et proches'],['corps','💪','Corps et tensions'],['som','🌙','Sommeil'],['moral','💛','Moral et émotions'],['quot','☀️','Énergie, travail, habitudes'],['sante','🌸','Santé et hormones']];
 /* [source, id, thème] — les titres et la durée viennent de chaque module. */
-const LISTE=[['rel','relacher','corps'],['tag','tag','anx'],['sp','serenite30','anx'],['sp','act14','anx'],
+const LISTE=[['rel','relacher','corps'],['tag','tag','anx'],['ra','appliquee','anx'],['mc','metacog','anx'],['sp','serenite30','anx'],['sp','act14','anx'],
  ['pc','anx','anx'],['pc','panique','anx'],['pc','anticip','anx'],['pc','controle','anx'],['pc','rumi','anx'],['pc','perfection','anx'],['sp','securite','anx'],
  ['sp','tensions','corps'],['pc','sommeil','som'],['sp','dormir','som'],
  ['sp','relations','liens'],['sp','emotions','anx'],['pc','confiance','moral'],['pc','emotions','moral'],['pc','soin','moral'],['pc','elan','moral'],
@@ -16,6 +16,8 @@ function info([src,id,fam]){const P=A.st().prof;
   if(src==='rel'){const n=Object.keys((P.relach||{}).done||{}).length;return{t:'Relâcher le corps anxieux',d:'30 jours pour apaiser les tensions et l\'hypervigilance',len:'30 jours',n,tot:30,go:'#relacher',fam}}
   if(src==='tag'){const T=window.ELYRA_TAG,m=(P.tag&&P.tag.m)||{},n=T?T.mods.filter(x=>{const s=m[x.id]||{};return s.fini||(s.ex&&s.synth)}).length:0;
     return{t:'Programme TAG',d:'Apprivoiser l\'anxiété généralisée, inspiré des TCC et de l\'ACT',len:(T?T.mods.length:8)+' modules',n,tot:T?T.mods.length:8,go:'#programme',fam}}
+  if(src==='ra'){const R=window.ElyraAppliquee;if(!R)return null;const i=R.info();return{t:'La relaxation appliquée',d:'7 étapes pour apprendre une détente express, à utiliser dans la vraie vie',len:'7 étapes',n:i.started?i.n:0,tot:i.tot,go:'#appliquee',fam}}
+  if(src==='mc'){const M=window.ElyraMetacog;if(!M)return null;const i=M.info();return{t:"Mes pensées sur l'inquiétude",d:"Revoir ses croyances sur l'inquiétude et entraîner son attention (approche métacognitive)",len:'à ton rythme',n:i.started?i.n:0,tot:i.tot,go:'#metacog',fam}}
   if(src==='pc'){const p=((window.ELYRA_CONTENT||{}).progs||[]).find(x=>x.id===id);if(!p)return null;const n=((P.prog||{}).done||{})[id]||[];
     return{t:G(p.n),d:G(p.d||''),len:p.s.length+' jours',n:n.length,tot:p.s.length,go:'pc:'+id,fam}}
   const E=window.ElyraProgrammes,p=E&&E.P.find(x=>x[0]===id);if(!p)return null;const n=Object.keys((((P.sante||{}).prog||{})[id]||{}).done||{}).length;
@@ -39,6 +41,8 @@ const OBJ=[['anxiete','Apaiser mon anxiété',['respi','act_place','act_ciel','m
  ['confiance','Confiance en moi',['estime','force','act_valeurs','act_pas','hypconfiance','eftestime']]];
 const MED=k=>((window.ELYRA_CONTENT||{}).meds||[]).find(m=>m.k===k),dur=m=>m.s.reduce((a,x)=>a+x[1],0)/60;
 const SM=()=>A.st().prof.sm||null;let smEdit=null;
+const reco=()=>{try{return window.ElyraQuestionnaires.reco()}catch(e){return {out:[],obj:[],min:10,t:0}}};
+const objN=o=>(OBJ.find(x=>x[0]===o)||[,''])[1];
 function composer(obj,len,min){const pools=obj.map(o=>{const d=OBJ.find(x=>x[0]===o);return {o:d,L:d[2].map(MED).filter(m=>m&&dur(m)<=min+1.5)}}).filter(x=>x.L.length),J=[];
   for(let i=0;i<len;i++){if((i+1)%7===0||i===len-1){J.push(['bilan',i===len-1?'Bilan de ton programme':'Bilan de la semaine']);continue}
     const P=pools[i%pools.length],k=Math.floor(i/pools.length),tool=P.o[3];
@@ -49,6 +53,7 @@ function smHTML(){const sm=SM();if(smEdit)return smForm();
   if(!sm)return `<div class="card sm-new"><h2 style="margin:0">Mon programme sur mesure</h2><p class="sub">Choisis ce qui compte pour toi, ELYRA compose un parcours avec les séances et les outils qui y répondent.</p><button class="main mt" data-sm="new">Créer mon programme</button></div>`;
   const n=Object.keys(sm.done).length,i=sm.days.findIndex((_,j)=>!sm.done[j]),d=sm.days[i];
   return `<div class="card sm-card"><span class="tag">Sur mesure · ${sm.obj.map(o=>(OBJ.find(x=>x[0]===o)||[,''])[1]).join(' · ')}</span>
+   ${(()=>{const r=reco();return i>=0&&r.t>Math.max(sm.start,sm.adj||0)&&r.obj.length&&r.obj.join()!==sm.obj.join()?`<div class="sm-adapt mt"><p>${esc(G(`D'après ton dernier questionnaire, tu pourrais mettre l'accent sur : ${r.obj.map(objN).join(', ').toLowerCase()}. Ajuster les jours qui restent ?`))}</p><div class="row"><button class="main sm" data-sm="adapt">Ajuster</button><button class="ghost sm" data-sm="noadapt">Garder tel quel</button></div></div>`:''})()}
    <h2 class="mt">${i<0?'Programme terminé, bravo !':`Jour ${i+1} sur ${sm.days.length}`}</h2>
    <span class="pga-bar"><i style="width:${Math.round(n/sm.days.length*100)}%"></i></span>
    ${d?`<p class="mt">${esc(d[1])}</p><div class="row mt">${d[0]==='bilan'?`<button class="main" data-sm="bilan:${i}">Faire mon bilan</button>`:`<button class="main" data-sm="go:${i}">Commencer</button><button class="ghost" data-sm="ok:${i}">C'est fait</button>`}</div>`:''}
@@ -56,6 +61,7 @@ function smHTML(){const sm=SM();if(smEdit)return smForm();
    <div class="row mt"><button class="ghost" data-sm="edit">Modifier</button><button class="ghost" data-sm="stop">Arrêter ce programme</button></div></div>`}
 function smForm(){const f=smEdit;
   return `<div class="card"><h2 style="margin:0">Mon programme sur mesure</h2>
+   ${f.auto?`<p class="note">Pré-rempli d'après tes derniers questionnaires. Change ce que tu veux.</p>`:''}
    <h3 class="mt2">Ce qui compte pour moi (jusqu'à 3)</h3><div class="row chips">${OBJ.map(o=>`<button data-smo="${o[0]}" aria-pressed="${f.obj.includes(o[0])}">${esc(o[1])}</button>`).join('')}</div>
    <h3 class="mt2">Combien de jours</h3><div class="row chips">${[7,14,21,30].map(n=>`<button data-sml="${n}" aria-pressed="${f.len===n}">${n} jours</button>`).join('')}</div>
    <h3 class="mt2">Temps par jour</h3><div class="row chips">${[5,10,15].map(n=>`<button data-smm="${n}" aria-pressed="${f.min===n}">${n} min</button>`).join('')}</div>
@@ -68,7 +74,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('#pgAll [data-sm]
   if(d.smo){const i=smEdit.obj.indexOf(d.smo);if(i>=0)smEdit.obj.splice(i,1);else if(smEdit.obj.length<3)smEdit.obj.push(d.smo);return render()}
   if(d.sml){smEdit.len=+d.sml;return render()}if(d.smm){smEdit.min=+d.smm;return render()}
   const [a,i]=(d.sm||'').split(':');const sm=SM();
-  if(a==='new'||a==='edit'){smEdit=sm?{obj:sm.obj.slice(),len:sm.days.length,min:sm.min,h:sm.h}:{obj:[],len:14,min:10,h:''};return render()}
+  if(a==='new'||a==='edit'){const r=reco();smEdit=sm?{obj:sm.obj.slice(),len:sm.days.length,min:sm.min,h:sm.h}:{obj:r.obj.slice(),len:14,min:r.obj.length?r.min:10,h:'',auto:r.obj.length>0};return render()}
+  if(a==='adapt'){const r=reco();if(!r.obj.length||!sm)return;A.setP(()=>{const nd=composer(r.obj,sm.days.length,Math.min(sm.min,r.min));sm.days=sm.days.map((x,j)=>sm.done[j]?x:nd[j]);sm.obj=r.obj;sm.min=Math.min(sm.min,r.min);sm.adj=Date.now()});return render()}
+  if(a==='noadapt'){A.setP(()=>{sm.adj=Date.now()});return render()}
   if(a==='annule'){smEdit=null;return render()}
   if(a==='creer'){const h=($('#smH')||{}).value||'';const f=smEdit;A.setP(p=>{p.sm={obj:f.obj,min:f.min,h,start:Date.now(),days:composer(f.obj,f.len,f.min),done:{}}});smEdit=null;smRappel(h);return render()}
   if(a==='stop'){if(window.confirm&&!window.confirm('Arrêter ce programme ? Tes séances faites restent dans ton historique.'))return;A.setP(p=>{p.sm=null});smRappel('');return render()}
@@ -81,12 +89,13 @@ function carte(x,i){const pc=Math.round(x.n/x.tot*100),fini=x.n>=x.tot;
    ${x.n?`<span class="pga-bar"><i style="width:${pc}%"></i></span><small class="pga-s">${fini?'✓ Terminé, tu peux le refaire quand tu veux':`${x.n} sur ${x.tot} · continuer`}</small>`:''}</button>`}
 function render(){const box=$('#pgAll');if(!box)return;const L=LISTE.map(info).filter(Boolean);box._l=L;
   const cours=L.map((x,i)=>[x,i]).filter(([x])=>x.n>0&&x.n<x.tot);
-  box.innerHTML=`${smHTML()}${cours.length?`<h2 class="hub-h">▶️ En cours</h2>${cours.map(([x,i])=>carte(x,i)).join('')}`:`<div class="card mt"><p>Tu ne suis aucun programme pour l'instant. Si tu hésites, « 30 jours pour apprivoiser l'anxiété » est un bon point de départ : un petit pas par jour.</p><button class="main mt" data-pga="${L.findIndex(x=>x.go==='sp:serenite30')}">Commencer</button></div>`}
+  const qr=window.ElyraQuestionnaires&&!smEdit?window.ElyraQuestionnaires.recoHTML('D\u2019après ton dernier questionnaire'):'';
+  box.innerHTML=`${smHTML()}${qr}${cours.length?`<h2 class="hub-h">▶️ En cours</h2>${cours.map(([x,i])=>carte(x,i)).join('')}`:`<div class="card mt"><p>Tu ne suis aucun programme pour l'instant. Si tu hésites, « 30 jours pour apprivoiser l'anxiété » est un bon point de départ : un petit pas par jour.</p><button class="main mt" data-pga="${L.findIndex(x=>x.go==='sp:serenite30')}">Commencer</button></div>`}
    <div class="row chips mt2" role="group" aria-label="Thèmes"><button data-pgf="" aria-pressed="${!filtre}">Tous</button>${FAM.map(([k,ic,n])=>`<button data-pgf="${k}" aria-pressed="${filtre===k}">${ic} ${esc(n)}</button>`).join('')}</div>
    ${FAM.filter(f=>!filtre||f[0]===filtre).map(([k,ic,n])=>`<h2 class="hub-h">${ic} ${esc(n)}</h2>${L.map((x,i)=>x.fam===k?carte(x,i):'').join('')}`).join('')}`}
 document.addEventListener('click',e=>{const f=e.target.closest('#pgAll [data-pgf]');if(f){filtre=f.dataset.pgf;render();return}
   const b=e.target.closest('#pgAll [data-pga]');if(!b)return;const x=$('#pgAll')._l[+b.dataset.pga];if(x)ouvrir(x.go)});
 addEventListener('hashchange',()=>{if(location.hash==='#programmes')render()});
 if(location.hash==='#programmes')setTimeout(render,50);
-window.ElyraTousProgrammes={render,LISTE,info,composer,OBJ};
+window.ElyraTousProgrammes={render,LISTE,info,composer,OBJ,ouvrir};
 })();

@@ -43,7 +43,7 @@ for(const k in SOSF)EX['sos:'+k]=SOSF[k].n;C.sounds.forEach(s=>EX['snd:'+s[0]]=s
 window.ELYRA_TAG.mods.forEach((m,i)=>EX['tag:'+m.id]=`Module ${i+1} : ${m.n}`);
 for(const k in O.tools)EX['outil:'+k]=O.tools[k].n;
 PROGS.forEach(P=>EX['prog:'+P.id]=P.n);Object.assign(EX,{'tcc:dialogue':'Examiner une pensée avec ELYRA',pensee:'Démêler une pensée',sosopen:'Ouvrir le SOS',tcc:"Apprivoiser l'anxiété"});
-Object.assign(EX,{libre:'Méditation libre','calme:respirer':'Respiration guidée','calme:mediter':'Méditations guidées',expo:"Coach d'exposition",outils:'Ma boîte à outils',corps:'Mon corps',consult:'Préparer une consultation',nuit:'Réveil la nuit',programme:'Ouvrir le programme TAG',journal:'Ouvrir mon journal',kit:'Ouvrir mon kit',progres:'Ouvrir mes progrès',sommeil:'Ouvrir Sommeil',videtete:'Ouvrir le vide-tête',pensee:'Démêler une pensée',
+Object.assign(EX,{appliquee:'Relaxation appliquée (7 étapes)',metacog:"Mes pensées sur l'inquiétude (croyances, entraînement de l'attention)",rechute:'Mon plan si ça revient (signaux d’alerte)',inquietude:"Mon moment d'inquiétude (reporter les inquiétudes)",libre:'Méditation libre','calme:respirer':'Respiration guidée','calme:mediter':'Méditations guidées',expo:"Coach d'exposition",outils:'Ma boîte à outils',corps:'Mon corps',consult:'Préparer une consultation',nuit:'Réveil la nuit',programme:'Ouvrir le programme TAG',journal:'Ouvrir mon journal',kit:'Ouvrir mon kit',progres:'Ouvrir mes progrès',sommeil:'Ouvrir Sommeil',videtete:'Ouvrir le vide-tête',pensee:'Démêler une pensée',
   'chat:comprend':'En parler avec ELYRA','chat:accompagne':'En parler avec ELYRA','chat:encourage':'En parler avec ELYRA','chat:ecoute':'En parler avec ELYRA'});
 const findSess=k=>MEDS.find(m=>m.k===k)||STORIES.find(s=>s.k===k);
 const isStory=k=>STORIES.some(s=>s.k===k);
@@ -116,8 +116,8 @@ async function acVoice(url,rate){const my=++VA.n;try{const ac=SND.ctx();if(!ac)r
 function stopVoice(){VA.n++;if(VA.src){try{VA.src.stop()}catch(e){}VA.src=null}if(VO.el){try{VO.el.pause()}catch(e){}}const cap=CapTTS();if(cap){try{cap.stop().catch(()=>{})}catch(e){}}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}SND.duck(false)}
 
 /* ============ NAVIGATION ============ */
-const VIEWS=['questionnaires','inquietude','avance','programmes','sante','relacher','instant','tcc','accueil','elyra','calme','journal','pensee','moi','programme','parcours','sommeil','progres','kit','espace','comprendre','outils','outil','expo','corps','consult'];
-const TABOF={questionnaires:'sante',inquietude:'moi',avance:'moi',programmes:'programmes',relacher:'programmes',programme:'programmes',parcours:'programmes',tcc:'programmes',expo:'programmes',sante:'sante',corps:'sante',consult:'sante',instant:'calme',outils:'moi',outil:'moi',sommeil:'moi',progres:'moi',kit:'moi',espace:'moi',comprendre:'moi',journal:'moi',pensee:'moi'};
+const VIEWS=['rechute','appliquee','metacog','questionnaires','inquietude','avance','programmes','sante','relacher','instant','tcc','accueil','elyra','calme','journal','pensee','moi','programme','parcours','sommeil','progres','kit','espace','comprendre','outils','outil','expo','corps','consult'];
+const TABOF={rechute:'moi',appliquee:'programmes',metacog:'programmes',questionnaires:'sante',inquietude:'moi',avance:'moi',programmes:'programmes',relacher:'programmes',programme:'programmes',parcours:'programmes',tcc:'programmes',expo:'programmes',sante:'sante',corps:'sante',consult:'sante',instant:'calme',outils:'moi',outil:'moi',sommeil:'moi',progres:'moi',kit:'moi',espace:'moi',comprendre:'moi',journal:'moi',pensee:'moi'};
 const TABS=[['accueil','Accueil','<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/>'],['elyra','Parler','<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/>'],
  ['calme','Méditer','<circle cx="12" cy="12" r="8"/><path d="M8 13c1.5-2 2.5-2 4 0s2.5 2 4 0"/>'],['programmes','Programmes','<path d="M4 19c4 0 4-6 8-6s4-6 8-6"/><circle cx="4" cy="19" r="1.5"/><circle cx="20" cy="7" r="1.5"/>'],
  ['sante','Santé','<path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/><path d="M8 12h2l1-2 2 4 1-2h2"/>']];
@@ -364,7 +364,9 @@ function openPlayer(k,from){const m=findSess(k);if(!m)return;SND.ctx();if(brMain
   $('#plT').textContent=G(m.t);$('#plSub').textContent=G(m.d);syncPlLen();$('#plTag').textContent=story?'Histoire':(C.cats.find(c=>c[0]===m.c)||['',''])[1];
   $('#plTot').textContent=mmss(PL.tot);setPlay(true);syncPlVoice();syncPlFav();
   // Fond sonore retenu : il revient tout seul à chaque séance, et la voix le baisse quand elle parle.
-  PL.autoAmb=false;if(!SND.active().length&&ST.prof.plAmb&&ST.prof.plAmb!=='none'&&!m.sos){try{SND.only(ST.prof.plAmb);PL.autoAmb=true}catch(e){}}syncAmb();
+  PL.autoAmb=false;if(!SND.active().length&&ST.prof.plAmb&&ST.prof.plAmb!=='none'&&!m.sos&&!m.att){try{SND.only(ST.prof.plAmb);PL.autoAmb=true}catch(e){}}
+  // Entraînement de l'attention : plusieurs sons distincts en même temps, arrêtés à la fin.
+  if(m.att){try{SND.stopAll();m.att.forEach(x=>SND.on(x,.7));PL.autoAmb=true}catch(e){}}syncAmb();
   $('#player').classList.add('on');document.body.style.overflow='hidden';SND.bell();
   clearInterval(PL.iv);PL.iv=setInterval(tick,250);step(start);$('#plPlay').focus()}
 function step(i){PL.i=i;PL.stepEl=0;const t=G(PL.m.s[i][0]);if(PL.m.eft)eftShow($('#plEft'),PL.m.s[i][2]);const say=$('#plSay');say.classList.add('fade');
@@ -373,7 +375,7 @@ function tick(){if(PL.paused||PL.done)return;PL.stepEl+=.25;PL.el+=.25;updBar();
 function advance(){if(PL.i+1>=PL.m.s.length)return finish();step(PL.i+1)}
 function updBar(){$('#plBar').style.width=Math.min(100,PL.el/PL.tot*100)+'%';$('#plEl').textContent=mmss(PL.el)}
 function setPlay(playing){$('#plPlay').innerHTML=`<svg class="icon"><use href="#i-${playing?'pause':'play'}"/></svg>`;$('#plPlay').setAttribute('aria-label',playing?'Pause':'Lecture')}
-function finish(){PL.done=true;clearInterval(PL.iv);stopVoice();SND.bell();sparkle(PL.m.eft?$('#plEft'):$('#plCov'),0,20);const t=isStory(PL.m.k)?'Bonne nuit.':"Merci de t'être offert ce moment.";
+function finish(){PL.done=true;clearInterval(PL.iv);stopVoice();if(PL.m.att&&PL.autoAmb){try{SND.stopAll()}catch(e){}PL.autoAmb=false}SND.bell();sparkle(PL.m.eft?$('#plEft'):$('#plCov'),0,20);const t=isStory(PL.m.k)?'Bonne nuit.':"Merci de t'être offert ce moment.";
   $('#plSay').textContent=t;PL.el=PL.tot;updBar();setPlay(false);
   setP(p=>{if(p.resume&&p.resume.k===PL.m.k)p.resume=null});askHelp(addItem({kind:'pratique',ex:PL.key,label:PL.m.t,min:Math.max(1,Math.round(PL.tot/60))}))}
 function closePlayer(){clearInterval(PL.iv);stopVoice();if(PL.autoAmb){try{SND.stopAll()}catch(e){}PL.autoAmb=false}$('#player').classList.remove('on');document.body.style.overflow=$('#sos').classList.contains('on')?'hidden':'';
@@ -467,7 +469,7 @@ function sosKit(){const k=ST.prof.kit;
   const con=k.con.length?k.con.map(c=>`<a class="btn ghost" style="justify-content:space-between;width:100%;margin-top:8px" href="tel:${esc(c.p.replace(/[^\d+]/g,''))}"><span>${esc(c.n)}</span><b>${esc(c.p)}</b></a>`).join(''):`<p class="sub">Tu n'as pas encore de contact de confiance. Tu peux en ajouter dans ton kit.</p>`;
   const phr=(k.phr.length?k.phr:C.kitsug.slice(0,2)).map(p=>`<p class="phr">${esc(p)}</p>`).join('');
   const tech=k.tech.filter(t=>EX[t]).map(t=>`<button data-ex="${esc(t)}">${esc(EX[t])}</button>`).join('');
-  sosRender(`<h2 id="sosT">Ton kit de secours</h2>${phr}${tech?`<p class="mt" style="font-weight:600">Ce qui t'aide</p><div class="row chips">${tech}</div>`:''}<p class="mt" style="font-weight:600">Tes contacts</p>${con}${k.notes?`<p class="mt" style="font-weight:600">Tes notes</p><p style="white-space:pre-wrap">${esc(k.notes)}</p>`:''}
+  sosRender(`<h2 id="sosT">Ton kit de secours</h2>${phr}${tech?`<p class="mt" style="font-weight:600">Ce qui t'aide</p><div class="row chips">${tech}</div>`:''}<p class="mt" style="font-weight:600">Tes contacts</p>${con}${k.notes?`<p class="mt" style="font-weight:600">Tes notes</p><p style="white-space:pre-wrap">${esc(k.notes)}</p>`:''}${(()=>{try{return window.ElyraRechute?window.ElyraRechute.sosHTML():''}catch(e){return ''}})()}
    <button class="ghost mt2" data-sosend="1" style="width:100%">Ça va un peu mieux</button>`,true)}
 let sosRec=null,sosAct=null;
 function sosEnd(){sosRec=null;sosAct=null;const k=ST.prof.kit;const L=[...k.phr.slice(0,3),...O.recul.map(G)].filter((x,i,a)=>a.indexOf(x)===i);
@@ -1370,7 +1372,8 @@ function cvUser(t){t=String(t).trim().slice(0,1500);if(!t)return;cvStopTalk();$(
 /* ELYRA répond, phrase par phrase */
 const TECH=/\n?\s*(EXERCICE|VISAGE|M[EÉ]MOIRE)\s*:/i;
 async function cvAsk(messages,greet){const c=cvP(),P=ST.prof,tk=++CV.ticket;CV.busy=true;CV.queue=[];if(!greet)CV.after=null;CV.abort=new AbortController();
-  const exl=Object.entries(EX).filter(([k])=>/^(br|med|story|sos|outil):/.test(k)||['pensee','journal','videtete','expo'].includes(k));
+  const PRIO=['appliquee','metacog','rechute','inquietude','med:ra_eclair','med:att_court','med:meta_detache'];
+  const exl=Object.entries(EX).filter(([k])=>/^(br|med|story|sos|outil):/.test(k)||['pensee','journal','videtete','expo',...PRIO].includes(k)).sort((a,b)=>(PRIO.includes(b[0])?1:0)-(PRIO.includes(a[0])?1:0));
   const last=c.memOn&&c.last?{last:c.last.txt,lastWhen:fmtD(c.last.t)}:{};
   const body=Object.assign({mode:CV.mode,name:P.name,genre:P.genre,memOn:!!c.memOn,mem:c.memOn?c.mem.map(x=>x.txt):[],ctx:P.ctxShare?ctxText():'',ex:exl,messages},last);
   let full='',spoken=0,done=false;
@@ -1385,7 +1388,7 @@ async function cvAsk(messages,greet){const c=cvP(),P=ST.prof,tk=++CV.ticket;CV.b
     if(r.body&&r.body.getReader){const rd=r.body.getReader(),dec=new TextDecoder();let buf='';for(;;){const {value,done:d}=await rd.read();if(d)break;buf+=dec.decode(value,{stream:true});const i=buf.lastIndexOf('\n');if(i>=0){take(buf.slice(0,i));buf=buf.slice(i+1)}}take(buf)}
     else take(await r.text());
     done=true;if(tk!==CV.ticket)return;feed();CV.busy=false;
-    const ex=(full.match(/EXERCICE\s*:\s*([a-z]+(?::[a-z0-9]+)?)/i)||[])[1],vi=(full.match(/VISAGE\s*:\s*(\w+)/i)||[])[1],me=(full.match(/M[EÉ]MOIRE\s*:\s*(.+)/i)||[])[1];
+    const ex=(full.match(/EXERCICE\s*:\s*([a-z]+(?::[a-z0-9_]+)?)/i)||[])[1],vi=(full.match(/VISAGE\s*:\s*(\w+)/i)||[])[1],me=(full.match(/M[EÉ]MOIRE\s*:\s*(.+)/i)||[])[1];
     const text=full.split(TECH)[0].trim()||'Je suis là.';cvPush('assistant',text);if(vi)CV.face.expr(vi.toLowerCase());
     if(ex&&EX[ex.toLowerCase()])cvExtra(`<button class="sage cv-ex" data-cvex="${esc(ex.toLowerCase())}">Faire maintenant : ${esc(EX[ex.toLowerCase()])}</button>`,true);
     if(me&&c.memOn){const m=me.replace(/^\s*[a-z]+\s*\|\s*/i,'').trim().slice(0,200);if(m)cvExtra(`<div class="memp cv-card"><span>ELYRA propose de retenir : <b>${esc(m)}</b></span><div class="row mt"><button class="main" data-cvkeep="${esc(m)}">Garder</button><button class="ghost" data-cvno="1">Non merci</button></div></div>`,true)}
