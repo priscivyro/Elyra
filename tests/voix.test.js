@@ -46,8 +46,8 @@ w.addEventListener('load',async()=>{try{
   click('#cvEnd');await wait(400);ok(!$('#conv').classList.contains('on'),'conversation terminée');ok(/stress pour demain/.test(P().cv.last&&P().cv.last.txt),'résumé gardé pour la prochaine fois');
   go('espace');ok(/stress pour demain/.test($('#cvMemBox').textContent)&&!!$('#cvMemBox [data-cvedit]'),'mémoire consultable dans Mon espace');
   click($('#cvMemBox [data-cvforget="last"]'));await wait(350);ok(!P().cv.last,'oublier la dernière conversation');
-  go('accueil');$('#talkIn').value='Bonjour ELYRA';$('#talkBar').dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));await wait(400);
-  ok($('#conv').classList.contains('on')&&calls.filter(x=>x.u.endsWith('/chat')).pop().b.messages.pop().content==='Bonjour ELYRA','« Parle-moi » envoie le message à ELYRA');
+  go('accueil');click('#talkHome');await wait(400);$('#cvIn').value='Bonjour ELYRA';$('#cvForm').dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));await wait(400);
+  ok($('#conv').classList.contains('on')&&calls.filter(x=>x.u.endsWith('/chat')).pop().b.messages.pop().content==='Bonjour ELYRA','le bouton Parler (en haut) ouvre la conversation avec ELYRA');
   // reprise : la dernière fois
   $('#cvIn').value='Et toi ?';$('#cvForm').dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));await wait(300);
   click('#cvEnd');await wait(400);const before=calls.length;click('#talkHome');await wait(400);
