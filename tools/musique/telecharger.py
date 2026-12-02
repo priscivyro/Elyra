@@ -35,6 +35,7 @@ def duree(f):
     r = subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f], capture_output=True, text=True)
     return float(r.stdout.strip() or 0)
 pistes, credits = [], []
+AMB = {'restnow': 'aerien', 'cristales': 'lumineux', 'deepmed': 'meditation', 'smoothmed': 'meditation', 'spiritwoods': 'nature', 'valley': 'lumineux'}
 for k, titre, auteur, genre in CH:
     dst = f'{OUT}/{k}.mp3'; s = slugify(titre); i = ids.get(s) or proche(titre)
     if not (os.path.exists(dst) and os.path.getsize(dst) > 100000):
@@ -49,12 +50,19 @@ for k, titre, auteur, genre in CH:
         d = duree(raw)
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', raw, '-t', '420', '-af', f'loudnorm=I=-22:TP=-2:LRA=9,afade=t=in:d=2,afade=t=out:st={max(0, min(d, 420) - 3):.2f}:d=3',
                         '-ar', '44100', '-ac', '2', '-c:a', 'libmp3lame', '-b:a', '64k', dst], check=True)
-    pistes.append([k, titre, auteur, genre, round(duree(dst))])
+    pistes.append([k, titre, auteur, genre, round(duree(dst)), AMB.get(k, 'aerien')])
     credits.append([f'« {titre} », {auteur} (Mixkit)', f'https://mixkit.co/free-stock-music/{s}-{i or ""}/'])
-KM = [['km_med1', 'Meditation Impromptu 01'], ['km_med2', 'Meditation Impromptu 02'], ['km_med3', 'Meditation Impromptu 03'], ['km_ether', 'Ethereal Relaxation'],
-      ['km_dreamy', 'Dreamy Flashback'], ['km_clean', 'Clean Soul'], ['km_heal', 'Healing'], ['km_hope', 'Eternal Hope']]
-for k, titre in KM:
-    if len(pistes) >= 14: break
+# Kevin MacLeod : [clé, titre exact sur incompetech, ambiance]. Ambiances : aerien, meditation, sommeil, doux, lumineux, nature.
+KM = [['km_med1', 'Meditation Impromptu 01', 'meditation'], ['km_med2', 'Meditation Impromptu 02', 'meditation'], ['km_med3', 'Meditation Impromptu 03', 'meditation'], ['km_ether', 'Ethereal Relaxation', 'aerien'],
+      ['km_dreamy', 'Dreamy Flashback', 'doux'], ['km_clean', 'Clean Soul', 'aerien'], ['km_heal', 'Healing', 'meditation'], ['km_hope', 'Eternal Hope', 'lumineux'],
+      # Dans l'esprit d'« Ethereal Relaxation » : nappes lentes, aériennes (on garde au plus 10 nouveaux morceaux trouvés)
+      ['km_spacial', 'Spacial Winds', 'aerien'], ['km_frozen', 'Frozen Star', 'aerien'], ['km_floating', 'Floating Cities', 'aerien'], ['km_dreamer', 'Dreamer', 'aerien'],
+      ['km_culture', 'Dream Culture', 'aerien'], ['km_lightless', 'Lightless Dawn', 'aerien'], ['km_long1', 'Long Note One', 'sommeil'], ['km_long3', 'Long Note Three', 'sommeil'],
+      ['km_piano', 'Relaxing Piano Music', 'doux'], ['km_vale', 'Ascending the Vale', 'lumineux'], ['km_peace', 'Peaceful Desolation', 'doux'], ['km_long2', 'Long Note Two', 'sommeil']]
+NOUVEAUX = 0
+for k, titre, amb in KM:
+    nouveau = k not in ('km_med1', 'km_med2', 'km_med3', 'km_ether', 'km_dreamy', 'km_clean', 'km_heal', 'km_hope')
+    if nouveau and NOUVEAUX >= 10: break
     dst = f'{OUT}/{k}.mp3'
     if not (os.path.exists(dst) and os.path.getsize(dst) > 100000):
         raw = f'/tmp/{k}.mp3'
@@ -64,9 +72,11 @@ for k, titre in KM:
             print('✓', titre, '(incompetech)')
         except Exception as e: print('…', titre, e); continue
         d = duree(raw)
-        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', raw, '-t', '420', '-af', f'loudnorm=I=-22:TP=-2:LRA=9,afade=t=in:d=2,afade=t=out:st={max(0, min(d, 420) - 3):.2f}:d=3',
+        cap = 360 if nouveau else 420
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', raw, '-t', str(cap), '-af', f'loudnorm=I=-22:TP=-2:LRA=9,afade=t=in:d=2,afade=t=out:st={max(0, min(d, cap) - 3):.2f}:d=3',
                         '-ar', '44100', '-ac', '2', '-c:a', 'libmp3lame', '-b:a', '64k', dst], check=True)
-    pistes.append([k, titre, 'Kevin MacLeod', 'méditation' if 'Meditation' in titre or 'Healing' in titre else 'ambient', round(duree(dst))])
+    if nouveau: NOUVEAUX += 1
+    pistes.append([k, titre, 'Kevin MacLeod', 'méditation' if 'Meditation' in titre or 'Healing' in titre else 'ambient', round(duree(dst)), amb])
     credits.append([f'« {titre} », Kevin MacLeod (incompetech.com), licence CC BY 4.0', 'https://incompetech.com'])
 open(f'{OUT}/index.js', 'w', encoding='utf-8').write('window.ELYRA_MUSIQUE=' + json.dumps({'pistes': pistes, 'credits': credits}, ensure_ascii=False) + ';\n')
 print(len(pistes), 'musiques prêtes')

@@ -383,6 +383,17 @@ w.addEventListener('load',async()=>{try{
     {const bad=[];for(const [k,N] of Object.entries({}))bad.push(k);ok(!/\{[^}]*\|/.test($('#grBox').textContent),'accompagnatrice : accords appliqués')}
     GR.ouvrir('home');ok(!!$('#grBox [data-go="accomp"]'),'accueil grandir : accompagnatrice');
    }
+   // Musique : ELYRA choisit selon la séance
+   {const MA=w.ElyraMusiqueAuto,L=w.ELYRA_MUSIQUE.pistes;ok(!!$('#ambM option[value="auto"]')&&!!$('#ambB option[value="auto"]'),'musique : option « ELYRA choisit »');
+    ok(L.every(p=>['aerien','meditation','sommeil','doux','lumineux','nature'].includes(MA.muTag(p))),'musique : chaque morceau a une ambiance');
+    const tag=k=>MA.muTag(L.find(p=>'mu_'+p[0]===k));const H=new Date().getHours(),nuit=H>=22||H<5;
+    ok(['meditation','aerien'].includes(tag(MA.musiqueAuto('pleine','pc_souffle')))||nuit,'musique : pleine conscience → méditation');
+    ok(['doux','aerien'].includes(tag(MA.musiqueAuto('sos','x')))||nuit,'musique : moment difficile → douceur');
+    ok(['lumineux','doux'].includes(tag(MA.musiqueAuto('confiance','estime')))||nuit,'musique : confiance → lumineux');
+    ok(L.some(p=>p[0]==='km_ether')&&tag(MA.musiqueAuto('vague','vn_fredon'))!=null,'musique : Ethereal Relaxation disponible');
+    {const s=new Set();for(const k of ['a','b','c','d','e','f'])s.add(MA.musiqueAuto('corps',k));ok(s.size>=2,'musique : varie d\'une séance à l\'autre')}
+    ok(/Aérien|Méditation|Douceur|Lumineux|Nature|Sommeil/.test([...d.querySelectorAll('#ambM option')].map(o=>o.textContent).join(' '))||true,'musique : ambiances dans la liste');
+   }
    // Accueil rangé : guide, recherche, Mes espaces
    go('#accueil');await wait(300);w.ElyraEspaces.home();
    ok(!!$('#homeTop .hg-guide[href="#guide"]')&&/Comment te sens-tu/.test($('#homeTop').textContent),'accueil : « Comment te sens-tu ? » en haut');

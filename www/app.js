@@ -4,7 +4,11 @@
 const CHAT_URL="https://claude.ai/artifact/DQzS1B9ompRWMjSAXfYHuy";
 const APP_VERSION="2.27.0";
 const C=window.ELYRA_CONTENT, SND=window.ElyraSons, O=window.ELYRA_OUTILS;
-for(const p of ((window.ELYRA_MUSIQUE||{}).pistes||[]))C.sounds.push(['mu_'+p[0],p[1],(p[3]==='ambient'?'Ambient':'Méditation')+' · '+p[2]+' · '+Math.max(1,Math.round(p[4]/60))+' min','r']);
+/* Ambiance de chaque musique : aerien, meditation, sommeil, doux, lumineux, nature (index.js en 6e colonne, sinon ce tableau). */
+const MU_TAGS={restnow:'aerien',cristales:'lumineux',deepmed:'meditation',smoothmed:'meditation',spiritwoods:'nature',valley:'lumineux',km_med1:'meditation',km_med2:'meditation',km_med3:'meditation',km_ether:'aerien',km_dreamy:'doux',km_clean:'aerien',km_heal:'meditation',km_hope:'lumineux'};
+const MU_NOMS={aerien:'Aérien',meditation:'Méditation',sommeil:'Sommeil',doux:'Douceur',lumineux:'Lumineux',nature:'Nature'};
+const muTag=p=>p[5]||MU_TAGS[p[0]]||'aerien';
+for(const p of ((window.ELYRA_MUSIQUE||{}).pistes||[]))C.sounds.push(['mu_'+p[0],p[1],MU_NOMS[muTag(p)]+' · '+p[2]+' · '+Math.max(1,Math.round(p[4]/60))+' min','r']);
 
 /* ============ OUTILS ============ */
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -357,7 +361,7 @@ function openPlayer(k,from){const m=findSess(k);if(!m)return;SND.ctx();if(brMain
   $('#plT').textContent=G(m.t);$('#plSub').textContent=G(m.d);syncPlLen();$('#plTag').textContent=story?'Histoire':(C.cats.find(c=>c[0]===m.c)||['',''])[1];
   $('#plTot').textContent=mmss(PL.tot);setPlay(true);syncPlVoice();syncPlFav();
   // Fond sonore retenu : il revient tout seul à chaque séance, et la voix le baisse quand elle parle.
-  PL.autoAmb=false;if(!SND.active().length&&ST.prof.plAmb&&ST.prof.plAmb!=='none'&&!m.sos&&!m.att){try{SND.only(ST.prof.plAmb);PL.autoAmb=true}catch(e){}}
+  PL.autoAmb=false;if(!SND.active().length&&ST.prof.plAmb&&ST.prof.plAmb!=='none'&&!m.sos&&!m.att){try{if(ST.prof.plAmb==='auto'){if(jouerAuto(cat,k))PL.autoAmb=true}else{SND.only(ST.prof.plAmb);PL.autoAmb=true}}catch(e){}}
   // Entraînement de l'attention : plusieurs sons distincts en même temps, arrêtés à la fin.
   if(m.att){try{SND.stopAll();m.att.forEach(x=>SND.on(x,.7));PL.autoAmb=true}catch(e){}}syncAmb();
   $('#player').classList.add('on');document.body.style.overflow='hidden';SND.bell();
@@ -389,9 +393,23 @@ function syncPlFav(){if(!PL.key)return;const f=ST.prof.favs.includes(PL.key);$('
 $('#plFav').onclick=()=>toggleFav(PL.key);
 
 /* ============ SONS ============ */
-const AMBS=[['none','Sans ambiance'],...C.sounds.map(s=>[s[0],s[1]])];
-for(const s of ['#ambB','#ambM']){$(s).innerHTML=AMBS.map(([k,n])=>`<option value="${k}">${esc(n)}</option>`).join('');$(s).onchange=e=>{SND.only(e.target.value);if(s==='#ambM'){setP(p=>{p.plAmb=e.target.value});PL.autoAmb=e.target.value!=='none'}}}
-function syncAmb(){const a=SND.active();for(const s of ['#ambB','#ambM']){const el=$(s);if(el)el.value=a.length===1?a[0]:'none'}}
+/* ELYRA choisit la musique : selon le type de séance, parmi les musiques de l'ambiance qui va le mieux, en variant d'une fois à l'autre. */
+const AUTO_PREF={sommeil:['sommeil','aerien'],longue:['sommeil','aerien'],histoire:['sommeil','doux'],sos:['doux','aerien'],stress:['doux','aerien'],quotidien:['lumineux','doux'],
+  corps:['aerien','meditation'],relacher:['aerien','meditation'],vague:['aerien','meditation'],mouvement:['nature','lumineux'],pleine:['meditation','aerien'],pensees:['meditation','aerien'],
+  hypnose:['aerien','sommeil'],visu:['aerien','nature'],confiance:['lumineux','doux'],moral:['lumineux','doux'],emotions:['doux','aerien'],liens:['doux','lumineux'],eft:['doux','lumineux'],breath:['aerien','meditation']};
+function musiqueAuto(cat,seed){const L=(window.ELYRA_MUSIQUE||{}).pistes||[];if(!L.length)return null;let pref=(AUTO_PREF[cat]||['aerien','meditation']).slice();
+  const h=new Date().getHours();if((h>=22||h<5)&&!pref.includes('sommeil'))pref=['sommeil',...pref];
+  let c=[];for(const t of pref){c=L.filter(p=>muTag(p)===t);if(c.length)break}if(!c.length)c=L;
+  let n=0;for(const ch of String(seed||''))n=(n*31+ch.charCodeAt(0))%9973;let i=(n+doy()+(ST.prof.autoN||0))%c.length;
+  if(c.length>1&&'mu_'+c[i][0]===ST.prof.lastAuto)i=(i+1)%c.length;return 'mu_'+c[i][0]}
+function jouerAuto(cat,seed){const k=musiqueAuto(cat,seed);if(!k)return null;try{SND.only(k)}catch(e){return null}ST.prof.lastAuto=k;ST.prof.autoN=(ST.prof.autoN||0)+1;save();
+  const t=(C.sounds.find(x=>x[0]===k)||[])[1];if(t)toast('Musique choisie par ELYRA : '+t);return k}
+window.ElyraMusiqueAuto={musiqueAuto,muTag};
+const AMBS=[['none','Sans ambiance'],['auto','ELYRA choisit selon la séance'],...C.sounds.map(s=>[s[0],s[1]])];
+for(const s of ['#ambB','#ambM']){$(s).innerHTML=AMBS.map(([k,n])=>`<option value="${k}">${esc(n)}</option>`).join('');$(s).onchange=e=>{const v=e.target.value;
+  if(v==='auto'){jouerAuto(s==='#ambM'&&PL.m?(isStory(PL.m.k)?'histoire':PL.m.c):'breath',s==='#ambM'&&PL.m?PL.m.k:'br')}else SND.only(v);
+  if(s==='#ambM'){setP(p=>{p.plAmb=v});PL.autoAmb=v!=='none'}else{ST.prof.brAmb=v;save()}syncAmb()}}
+function syncAmb(){const a=SND.active();for(const s of ['#ambB','#ambM']){const el=$(s);if(!el)continue;const pref=s==='#ambM'?ST.prof.plAmb:ST.prof.brAmb;el.value=pref==='auto'&&a.length===1&&/^mu_/.test(a[0])?'auto':a.length===1?a[0]:'none'}}
 let sndSess={start:0,names:[]};
 SND.onChange(why=>{const a=SND.active();
   if(a.length&&!sndSess.start)sndSess={start:Date.now(),names:a.slice()};else if(a.length)sndSess.names=[...new Set([...sndSess.names,...a])];
