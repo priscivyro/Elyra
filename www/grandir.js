@@ -40,7 +40,7 @@ const ic=(k,c)=>`<svg viewBox="0 0 24 24" class="${c||'gr-ic'}" aria-hidden="tru
 
 /* ---------- État de l'interface ---------- */
 const ui={p:'home',arg:null,pile:[],keep:false,step:0,rep:{},emo:[],fam:null,nu:null,bes:[],jq:'',jc:'',jedit:null,jdel:null,jnew:false,vstep:0,bilanR:{},roueSel:[]};
-function aller(p,arg,push=true){if(push&&ui.p!==p)ui.pile.push([ui.p,ui.arg]);ui.p=p;ui.arg=arg;
+function aller(p,arg,push=true){if(push&&(ui.p!==p||ui.arg!==arg))ui.pile.push([ui.p,ui.arg]);ui.p=p;ui.arg=arg;
   if(location.hash!=='#grandir'){ui.keep=true;location.hash='#grandir'}render();try{window.scrollTo(0,0)}catch(e){}}
 function retour(){const x=ui.pile.pop();if(x){ui.p=x[0];ui.arg=x[1]}else{ui.p='home';ui.arg=null}render();try{window.scrollTo(0,0)}catch(e){}}
 const back=()=>`<button class="back gr-back" data-gr="retour">‹ Retour</button>`;
@@ -66,7 +66,7 @@ function home(){const g=P(),h=new Date().getHours(),nm=A.st().prof.name;entete('
   return `<div class="gr-hello"><b>${h<5||h>=18?'Bonsoir':'Bonjour'}${nm?' '+esc(nm):''}</b><p>${H("Ici, on prend le temps de se comprendre. Pas pour devenir quelqu'un d'autre : pour être un peu plus libre d'être soi. Explore à ton rythme, rien n'est obligatoire.")}</p></div>
   ${s?`<button class="gr-sugg" data-go="${esc(s.go)}"><small>Pour toi aujourd'hui · ${esc(s.tag)}</small><b>${H(s.t)}</b><span>${H(s.d)}</span>${ic('fleche','gr-ch')}</button>`:''}
   <div class="gr-trio">
-   <button class="gr-mini" data-gr="parler">${ic('bulle')}<b>Parler avec ELYRA</b><small>Ce que tu vis</small></button>
+   <button class="gr-mini" data-go="accomp">${ic('bulle')}<b>Mon accompagnatrice</b><small>Parler, explorer</small></button>
    <button class="gr-mini" data-go="journal">${ic('carnet')}<b>Mon journal</b><small>${g.j.length?g.j.length+' entrée'+(g.j.length>1?'s':''):'d\'évolution'}</small></button>
    <button class="gr-mini" data-go="profil">${ic('moi')}<b>Mon profil</b><small>${obj.length?obj.length+' objectif'+(obj.length>1?'s':''):'Objectifs, thèmes'}</small></button></div>
   <h2 class="hg-h">Les huit univers</h2>
@@ -81,12 +81,17 @@ function univers(id){const u=U(id);if(!u)return home();entete(u[1],u[2],u[3]);co
   const outils=id==='emotions'?[['roue','La roue des émotions','Trouver le mot juste pour ce que tu ressens','roue'],['ex:analyse','Analyser une situation','Faits, émotions, pensées, besoins','loupe']]
    :id==='soi'?[['carte','Ma carte','Ce que tu découvres sur toi, réuni','carte'],['valeurs','Mes valeurs','Ce qui compte vraiment','boussole'],['forces','Mes forces','Ce qui est déjà là','etoile'],['bilan','Mes besoins','Un petit bilan de ce qui te nourrit','coeur']]
    :id==='confiance'?[['defis','Mes défis','De petits pas pour oser','cible'],['ex:reussites','Mes réussites','Trois réussites du jour','etoile'],['ex:critique','Ma voix critique','Lui répondre autrement','bulle'],['ex:pausecomp','Pause de bienveillance','Trois phrases, trois minutes','coeur']]
+   :id==='blessures'?[['ex:ancrage','Revenir ici','Quand une émotion submerge','feuille'],['ex:lieusur','Mon lieu sûr','Un refuge intérieur','coeur'],['ex:reveil','Une vieille blessure','Distinguer maintenant et avant','boussole'],['fiche:bl-aide','Vers qui se tourner','Se faire aider en Belgique','bulle']]
    :id==='objectifs'?[['ex:smart','Un objectif SMART','Transformer une envie en objectif','cible'],['habitudes','Mes habitudes','Petites, accrochées à un repère','feuille'],['ex:woop','WOOP','Prévoir l\'obstacle','boussole'],['ex:cinqmin','Commencer 5 minutes','Pour la tâche qu\'on repousse','etoile']]
    :id==='relations'?[['scenes','Mises en situation','S\'entraîner sans enjeu','bulle'],['ex:limite','Poser une limite','Dire où tu t\'arrêtes','cible'],['ex:relsit','Une situation qui coince','Comprendre ce qui s\'est joué','loupe'],['ex:conversation','Une conversation difficile','La préparer','liens']]
    :id==='epanouir'?[['rouevie','Ma roue de vie','Où en es-tu, domaine par domaine','roue'],['ex:cercle','Ce qui dépend de moi','Les trois cercles','boussole'],['ex:ressources','Mes ressources','Ce qui te fait du bien','soleil'],['ex:ralentir','Ralentir','Une chose, lentement','feuille']]
    :id==='mental'?[['ex:pieges','Repérer le piège','Les pensées qui déforment','loupe'],['ex:defusion','Prendre de la distance','Avoir une pensée sans l\'être','pensee'],['ex:rumination','Sortir d\'une rumination','Du pourquoi au comment','boussole'],['ex:troisbonnes','Trois bonnes choses','Le soir, ce qui a été bon','soleil']]:[];
   const fiches=D.FICHES.filter(f=>f[1]===id),exos=D.EX.filter(e=>e[1]===id&&!outils.some(o=>o[0]==='ex:'+e[0])),pcs=(D.PARCOURS||[]).filter(x=>x[3]===id);
   const deja=(D.DEJA[id]||[]).map(([go,t,d])=>`<button class="gr-row" data-sortie="${esc(go)}"><span><b>${H(t)}</b><small>${H(d)}</small></span>${ic('fleche','gr-ch')}</button>`).join('');
+  if(id==='blessures'&&!g.blOk&&D.BL_SEUIL){const S=D.BL_SEUIL;return `${back()}<p class="gr-intro" style="--c:${u[4]}">${H(D.INTRO[id])}</p>
+   <div class="card gr-seuil"><h3>${H(S[0])}</h3><p class="sub">${H(S[1])}</p><ul>${S[2].map(x=>`<li>${H(x)}</li>`).join('')}</ul>
+   <div class="row mt"><button class="main" data-gr="blok">J'entre, à mon rythme</button><button class="ghost" data-gr="retour">Pas maintenant</button></div></div>
+   <button class="gr-row" data-go="fiche:bl-aide"><span><b>Vers qui se tourner</b><small>Se faire aider en Belgique</small></span>${ic('fleche','gr-ch')}</button>`}
   return `${back()}<p class="gr-intro" style="--c:${u[4]}">${H(D.INTRO[id])}</p>
   ${u[6]?`${outils.length?`<div class="gr-outils">${outils.map(([go,t,d,i])=>`<button class="gr-outil" data-go="${go}" style="--c:${u[4]}">${ic(i)}<b>${H(t)}</b><small>${H(d)}</small></button>`).join('')}</div>`:''}
    ${pcs.length?`<h2 class="hg-h">Parcours</h2><div class="gr-list">${pcs.map(pcRow).join('')}</div>`:''}
@@ -125,7 +130,7 @@ function exo(id){const e=EXO(id);if(!e)return home();const u=U(e[1]);entete(e[2]
   else if(s.t==='besoins')champ=besPicker();
   else if(s.t==='choix')champ=`<div class="gr-choix">${s.o.map((o,i)=>`<button class="gr-opt" data-opt="${i}" aria-pressed="${v===G(o)}">${H(o)}</button>`).join('')}</div>`;
   else if(s.t==='multi')champ=`<div class="gr-choix multi">${s.o.map((o,i)=>`<button class="gr-opt" data-mopt="${i}" aria-pressed="${Array.isArray(v)&&v.includes(G(o))}">${H(o)}</button>`).join('')}</div>`;
-  return `${back()}<div class="gr-exo"><div class="gr-pbar"><i style="width:${Math.round(ui.step/S.length*100)}%"></i></div><small class="gr-etape">Étape ${ui.step+1} sur ${S.length}</small>
+  return `${back()}${e[1]==='blessures'&&e[0]!=='ancrage'?'<button class="gr-chip gr-ancre" data-gr="ancrer">Revenir ici, maintenant</button>':''}<div class="gr-exo"><div class="gr-pbar"><i style="width:${Math.round(ui.step/S.length*100)}%"></i></div><small class="gr-etape">Étape ${ui.step+1} sur ${S.length}</small>
   <h2 class="gr-q">${H(q)}</h2>${s.aide?`<p class="gr-aide">${H(s.aide)}</p>`:''}${champ}
   <div class="row gr-nav">${ui.step?'<button class="ghost" data-gr="prec">Précédent</button>':''}<button class="main" data-gr="suiv">${ui.step===S.length-1?'Terminer':'Suivant'}</button></div></div>`}
 function lire(e){const s=e[6][ui.step];if(!s)return;const k=s.k||('s'+ui.step),el=$('#grIn');
@@ -150,7 +155,8 @@ function finir(garder){const e=EXO(ui.arg);if(!e)return;const reps=reponses(e);
     if(e[0]==='smart'&&(ui.rep.obj||ui.rep.s))g.prof.obj.push({id:uid(),t:Date.now(),txt:String(ui.rep.obj||ui.rep.s).slice(0,160),u:'objectifs',pas:ui.rep.pas||'',smart:{s:ui.rep.s||'',m:ui.rep.m||'',r:ui.rep.r||'',t:ui.rep.t||''}});
     if(garder&&reps.length){const it={id:uid(),t:Date.now(),cat:e[8],titre:G(e[2]),txt:e[7]==='@cnv'?cnvPhrase():'',ex:e[0],rep:reps};
       if(Array.isArray(ui.rep.emo))it.emo=ui.rep.emo.slice();const ints=['int','avant','croit1'].map(k=>ui.rep[k]).find(x=>typeof x==='number');if(typeof ints==='number')it.int=ints;g.j.unshift(it)}});
-  toast(e[0]==='smart'?'Objectif ajouté à ton profil':garder?'Gardé dans ton journal':'Bravo');ui.rep={};ui.step=0;ui.emo=[];ui.bes=[];retour()}
+  const st=ui.stash;
+  toast(e[0]==='smart'?'Objectif ajouté à ton profil':garder?'Gardé dans ton journal':'Bravo');ui.rep={};ui.step=0;ui.emo=[];ui.bes=[];retour();if(st&&e[0]==='ancrage'&&ui.p==='ex'&&ui.arg===st.arg){ui.stash=null;ui.step=st.step;ui.rep=st.rep;prepEtape(EXO(st.arg));render()}}
 
 /* ---------- La roue des émotions ---------- */
 function roueSVG(){const cx=150,cy=150,r0=46,r1=142,n=D.ROUE.length,sel=ui.fam;
@@ -361,15 +367,77 @@ function scene(id){const x=SC(id);if(!x)return scenes();entete(x[2],'Mise en sit
    ${x[4][ch][1]!=='affirme'?`<p class="mt"><small>Une réponse affirmée pourrait être :</small><br>${H((x[4].find(o=>o[1]==='affirme')||[''])[0])}</p>`:''}<p class="mt sub">${H(x[5])}</p></div>
    <div class="row gr-nav"><button class="ghost" data-gr="screset">Essayer une autre réponse</button>${nx?`<button class="main" data-go="scene:${nx[0]}">Situation suivante</button>`:`<button class="main" data-go="scenes">Toutes les situations</button>`}</div>`:''}`}
 
+/* ---------- Mon accompagnatrice : dialogue guidé local (pas une IA) ---------- */
+const CRISE=/(suicid|me tuer|me suicider|mourir|en finir|plus envie de vivre|disparaître pour toujours|me faire du mal|me blesser|scarif|automutil|me foutre en l'air)/i;
+const DOMS={confiance:['La confiance en moi',"Qu'est-ce qui te fait douter de toi en ce moment ?","Et que dirait de toi quelqu'un qui t'aime bien ?",['ex:critique','pc:confiance7','defis']],
+ relations:['Mes relations',"Avec qui, et que se passe-t-il ?","De quoi aurais-tu besoin dans cette relation ?",['ex:relsit','scenes','ex:limite']],
+ emotions:['Mes émotions',"Quelle émotion prend le plus de place en ce moment ?","Quand est-elle la plus forte ?",['roue','ex:analyse','pc:emotions7']],
+ mental:['Mes pensées qui tournent',"Quelle pensée revient le plus ?","Est-ce qu'y penser t'aide à avancer, ou est-ce que ça tourne en rond ?",['ex:rumination','ex:pieges','ex:defusion']],
+ objectifs:['Avancer, m\'organiser',"Qu'est-ce que tu aimerais faire avancer ?","Qu'est-ce qui te freine, à ton avis ?",['ex:cinqmin','ex:smart','habitudes']],
+ blessures:['Mon histoire, le passé',"Qu'est-ce qui se réveille en toi en ce moment ? Tu n'as pas besoin de raconter de souvenir.","Qu'est-ce qui t'aiderait à te sentir un peu plus en sécurité aujourd'hui ?",['ex:ancrage','ex:lieusur','fiche:bl-aide']],
+ epanouir:['Le sens, l\'équilibre',"Qu'est-ce qui manque le plus à ta vie en ce moment ?","Qu'est-ce qui, avant, te faisait du bien ?",['rouevie','ex:ressources','pc:lacher7']]};
+const FAMEX={joie:['ex:savourer','ex:troisbonnes'],tendresse:['ex:appels','ex:savourer'],surprise:['ex:analyse','ex:nommer'],peur:['ex:vague','ex:incertitude','ex:defusion'],tristesse:['ex:pausecomp','ex:ressources','ex:ecrire'],colere:['ex:stop','ex:colere','ex:cnv'],degout:['ex:analyse','ex:limite'],honte:['ex:camembert','ex:ami','ex:critique']};
+const BESEX={'Sécurité':'ex:lieusur','Lien':'ex:appels','Autonomie':'ex:limite','Estime':'ex:reussites','Sens':'ex:momentsens','Corps':'fiche:epa-repos','Légèreté':'ex:creer','Paix':'ex:cercle'};
+const PAGES={roue:'La roue des émotions',valeurs:'Mes valeurs',forces:'Mes forces',bilan:'Mes besoins',defis:'Mes défis',carte:'Ma carte',scenes:'Mises en situation',rouevie:'Ma roue de vie',habitudes:'Mes habitudes',journal:'Mon journal',profil:'Mon profil'};
+function titreDe(go){const [k,v]=go.split(':');if(k==='ex'&&EXO(v))return [EXO(v)[2],'Exercice · '+EXO(v)[4]+' min'];if(k==='fiche'&&FI(v))return [FI(v)[2],'À lire'];if(k==='pc'&&PC(v))return [PC(v)[1],'Parcours · '+PC(v)[5].length+' jours'];return [PAGES[go]||go,'Outil']}
+const famNom=id=>(D.ROUE.find(f=>f[0]===id)||[,''])[1];
+const AC={
+ start:{say:d=>{const h=new Date().getHours(),nm=A.st().prof.name;return [`${h<5||h>=18?'Bonsoir':'Bonjour'}${nm?' '+nm:''}. Je suis là, sans jugement.`,"De quoi as-tu envie ?"]},
+  ch:[['Parler de ce que je ressens','ress'],['Explorer une difficulté','diff'],['Réfléchir à une situation','sit'],['Faire le point sur mes progrès','prog'],['Trouver un exercice adapté','exo'],['Je ne sais pas trop','flou']]},
+ ress:{say:()=>["Je t'écoute. Quelle famille d'émotions se rapproche le plus de ce que tu ressens ?"],ch:()=>D.ROUE.map(f=>[f[1],'ressInt',{fam:f[0]}])},
+ ressInt:{say:d=>[`${famNom(d.fam)}… C'est fort à quel point ?`],ch:[['Un peu','ressQuoi',{int:1}],['Assez fort','ressQuoi',{int:2}],['Très fort','fort',{int:3}]]},
+ fort:{say:()=>["Ça a l'air vraiment intense. Avant d'en parler, on peut d'abord t'aider à redescendre un peu, si tu veux."],ch:[['Revenir au calme (2 min)','@ex:ancrage'],['Ouvrir le SOS','@sos'],['Je préfère en parler','ressQuoi']]},
+ ressQuoi:{say:()=>["Tu veux me dire ce qui se passe ? Quelques mots suffisent. Tu peux aussi passer cette étape."],input:['txt','ressBesoin']},
+ ressBesoin:{say:d=>[`Merci de me le confier. Si je résume : tu ressens ${d.int===3?'une':d.int===2?'une assez forte':'un peu de'} ${famNom(d.fam).toLowerCase()}${d.int===3?' très intense':''}${d.txt?', et ce que tu vis compte':''}.`,"À ton avis, de quoi aurais-tu besoin ?"],ch:()=>[...D.BESOINS.map(b=>[b[0],'ressFin',{bes:b[0]}]),['Je ne sais pas','ressFin',{bes:''}]]},
+ ressFin:{say:d=>[d.bes?`Un besoin de ${d.bes.toLowerCase()}… c'est précieux de le savoir.`:"Ce n'est pas toujours facile à savoir, et c'est normal.","Voici ce qui pourrait t'aider, si tu en as envie :"],sugg:d=>[...(FAMEX[d.fam]||[]),BESEX[d.bes]].filter(Boolean)},
+ diff:{say:()=>["D'accord. Dans quel domaine se trouve cette difficulté ?"],ch:()=>Object.entries(DOMS).map(([k,v])=>[v[0],'diffQ',{dom:k}])},
+ diffQ:{say:d=>[DOMS[d.dom][1]],input:['txt','diffQ2']},
+ diffQ2:{say:d=>[d.txt?"Merci. Prends ton temps.":"D'accord, pas besoin d'en dire plus.",DOMS[d.dom][2]],input:['txt2','diffFin']},
+ diffFin:{say:()=>["Merci pour ta confiance. Voici ce que je te propose, si tu en as envie :"],sugg:d=>DOMS[d.dom][3]},
+ sit:{say:()=>["Prenons cette situation calmement. Que s'est-il passé ? Juste les faits, comme une caméra les aurait filmés."],input:['faits','sit2']},
+ sit2:{say:()=>["Et qu'est-ce que tu t'es dit, à ce moment-là ?"],input:['pensee','sit3']},
+ sit3:{say:()=>["Quelle émotion était la plus forte ?"],ch:()=>D.ROUE.map(f=>[f[1],'sit4',{fam:f[0]}])},
+ sit4:{say:d=>[`${famNom(d.fam)}… c'est compréhensible.`,"Si ta meilleure amie avait vécu exactement la même chose, que lui dirais-tu ?"],input:['ami','sitFin']},
+ sitFin:{say:d=>[d.ami?"Ce que tu dirais à ton amie, tu peux te le dire aussi.":"Ce n'est pas toujours facile de prendre du recul.","Pour aller plus loin, si tu veux :"],sugg:d=>['ex:analyse','ex:regard',...(FAMEX[d.fam]||[]).slice(0,1)]},
+ prog:{say:()=>{const g=P(),n=Object.values(g.fait).reduce((a,b)=>a+b,0),pc=Object.keys(g.pc).filter(id=>PC(id)).map(id=>`${G(PC(id)[1])} (${pcFaits(id)}/${PC(id)[5].length})`),obj=g.prof.obj.filter(o=>o.fait).length;
+   const L=[n?`Tu as fait ${n} exercice${n>1?'s':''} et écrit ${g.j.length} entrée${g.j.length>1?'s':''} dans ton journal.`:"Tu commences à peine, et c'est déjà un pas."];
+   if(pc.length)L.push('Tes parcours : '+pc.join(', ')+'.');if(obj)L.push(`Tu as atteint ${obj} objectif${obj>1?'s':''}. Bravo.`);if(g.val.top.length)L.push(`Ta boussole : ${g.val.top.slice(0,3).join(', ')}.`);
+   L.push("Ce qui compte n'est pas la quantité, c'est d'être revenu{|e} vers toi. De quoi es-tu le plus fi{er|ère} ces derniers temps ?");return L.map(G)},input:['fier','progFin']},
+ progFin:{say:d=>[d.fier?"C'est une vraie réussite. Je l'ajoute à ton journal si tu gardes ce moment.":"Même sans trouver les mots, tu avances.","Pour la suite, si tu veux :"],sugg:()=>{const g=P(),en=Object.keys(g.pc).find(id=>PC(id)&&pcFaits(id)<PC(id)[5].length);return [en?'pc:'+en:'parcours-choix','ex:reussites','rouevie'].filter(x=>x!=='parcours-choix'||true).map(x=>x==='parcours-choix'?'pc:confiance7':x)}},
+ exo:{say:()=>["Combien de temps as-tu devant toi ?"],ch:[['Deux minutes','exo2',{temps:3}],['Environ cinq minutes','exo2',{temps:6}],['Un quart d\'heure ou plus','exo2',{temps:20}]]},
+ exo2:{say:()=>["Et là, maintenant, tu te sens plutôt…"],ch:()=>[[G('Agité{|e}'),'exoFin',{etat:'agite'}],['Triste','exoFin',{etat:'triste'}],[G('Tendu{|e}'),'exoFin',{etat:'tendu'}],[G('Préoccupé{|e}'),'exoFin',{etat:'souci'}],['Plutôt bien','exoFin',{etat:'bien'}]]},
+ exoFin:{say:()=>["Voici ce que je te propose :"],sugg:d=>{const M={agite:['stop','ancrage','vague','nommer'],triste:['pausecomp','ressources','ami','ecrire'],tendu:['ralentir','vague','cercle','nommer'],souci:['rumination','defusion','incertitude','cercle'],bien:['savourer','troisbonnes','momentsens','creer']}[d.etat];return M.filter(id=>EXO(id)&&EXO(id)[4]<=d.temps).slice(0,3).map(id=>'ex:'+id).concat(M.filter(id=>EXO(id)&&EXO(id)[4]<=d.temps).length?[]:['ex:'+M[0]])}},
+ flou:{say:()=>["Pas de souci, ça arrive souvent. Commençons simplement : comment est ton énergie ?"],ch:[['Basse','flou2',{en:0}],['Moyenne','flou2',{en:1}],['Bonne','flou2',{en:2}]]},
+ flou2:{say:()=>["Et ton humeur ?"],ch:[['Plutôt lourde','flouFin',{hu:0}],['Neutre','flouFin',{hu:1}],['Plutôt légère','flouFin',{hu:2}]]},
+ flouFin:{say:d=>[d.hu===0?"Merci de me le dire. Quand c'est lourd, on commence tout doucement.":"D'accord.","Voici quelques idées, à ton rythme :"],sugg:d=>d.hu===0?(d.en===0?['ex:pausecomp','ex:ressources']:['ex:nommer','ex:ressources','ex:ami']):d.en===2?['ex:creer','defis','ex:momentsens']:['ex:troisbonnes','ex:ralentir','roue']},
+ crise:{say:()=>["Ce que tu écris me touche, et je m'inquiète pour toi. Tu n'as pas à traverser ça seul{|e}.".replace('{|e}',A.st().prof.genre==='f'?'e':''),"Je ne suis qu'un dialogue guidé : parle tout de suite à une personne qui peut t'écouter vraiment. Le Centre de Prévention du Suicide répond jour et nuit, gratuitement : 0800 32 123. En cas de danger immédiat, appelle le 112."],ch:[['Ouvrir le SOS','@sos'],['Continuer à parler ici','start']]}};
+function acInit(){ui.ac={n:'start',d:{},log:[]};acDire('start')}
+function acDire(n){const N=AC[n];ui.ac.n=n;for(const m of N.say(ui.ac.d))ui.ac.log.push(['ely',G(m)]);if(N.sugg)ui.ac.sugg=[...new Set(N.sugg(ui.ac.d))].filter(go=>titreDe(go)[0]!==go||PAGES[go]);else ui.ac.sugg=null}
+function acAvance(label,next,set){const a=ui.ac;if(label)a.log.push(['moi',label]);Object.assign(a.d,set||{});
+  if(next.startsWith('@')){const x=next.slice(1);if(x==='sos'){const b=document.getElementById('sosOpen');if(b)b.click()}else ouvrir(x);return}
+  acDire(next)}
+function accomp(){entete('Mon accompagnatrice','Un dialogue pour réfléchir, à ton rythme.','lumiere');if(!ui.ac)acInit();const a=ui.ac,N=AC[a.n];
+  const ch=typeof N.ch==='function'?N.ch(a.d):N.ch;
+  return `${back()}<div class="card gr-acnote"><p>${H("Ce dialogue est guidé : il suit des chemins préparés à l'avance, ce n'est pas une intelligence artificielle. Pour une vraie conversation libre, parle avec ELYRA.")}</p><button class="ghost" data-gr="parler">Parler librement avec ELYRA</button></div>
+  ${a.d.crise?`<div class="card gr-crise"><b>${H("Tu n'es pas seul{|e}.")}</b><div class="row mt"><a class="btn main" href="tel:080032123">0800 32 123</a><a class="btn ghost" href="tel:112">112</a><a class="btn ghost" href="tel:107">107</a></div></div>`:''}
+  <div class="gr-chat" aria-live="polite">${a.log.map(([w,t])=>`<div class="gr-msg ${w}">${w==='ely'?'<i class="gr-orb" aria-hidden="true"></i>':''}<p>${esc(t)}</p></div>`).join('')}</div>
+  ${a.sugg?`<div class="gr-list gr-acsugg">${a.sugg.map(go=>{const [t,d]=titreDe(go);return `<button class="gr-row" data-acgo="${esc(go)}"><span><b>${H(t)}</b><small>${H(d)}</small></span>${ic('fleche','gr-ch')}</button>`}).join('')}</div>
+   <div class="row gr-nav"><button class="main" data-gr="acgarder">Garder ce moment dans mon journal</button><button class="ghost" data-gr="acreset">Recommencer</button></div>`
+  :N.input?`<div class="gr-acin"><textarea id="grAcIn" rows="3" maxlength="1500" placeholder="Écris ici…" aria-label="Ta réponse"></textarea><div class="row"><button class="main" data-gr="acenv">Envoyer</button><button class="ghost" data-gr="acpasse">Passer</button></div></div>`
+  :ch?`<div class="gr-acch">${ch.map((c,i)=>`<button class="gr-chip" data-ach="${i}">${H(c[0])}</button>`).join('')}</div>`:''}
+  ${!a.sugg&&a.log.length>2?'<button class="gr-acreset" data-gr="acreset">Recommencer la conversation</button>':''}`}
+function acGarder(){const a=ui.ac,txt=a.log.map(([w,t])=>(w==='ely'?'ELYRA : ':'Moi : ')+t).join('\n');
+  save(g=>{g.j.unshift({id:uid(),t:Date.now(),cat:'pensee',titre:'Un échange avec mon accompagnatrice',txt});if(a.n==='progFin'&&a.d.fier)g.j.unshift({id:uid(),t:Date.now(),cat:'reussite',titre:'Ce dont je suis fi'+(A.st().prof.genre==='f'?'ère':'er'),txt:a.d.fier});g.fait.accomp=(g.fait.accomp||0)+1});toast('Gardé dans ton journal')}
+
 /* ---------- Rendu ---------- */
 function render(){const box=$('#grBox');if(!box)return;P();let h='';
   try{switch(ui.p){case 'u':h=univers(ui.arg);break;case 'fiche':h=fiche(ui.arg);break;case 'ex':h=exo(ui.arg);break;case 'roue':h=roue();break;case 'journal':h=journal();break;
-    case 'profil':h=profil();break;case 'valeurs':h=valeurs();break;case 'forces':h=forces();break;case 'bilan':h=bilan();break;case 'carte':h=carte();break;case 'cat':h=seancesCat(ui.arg);break;case 'parcours':h=parcours();break;case 'pc':h=pcPage(ui.arg);break;case 'jour':h=jourPage(ui.arg);break;case 'defis':h=defis();break;case 'habitudes':h=habitudes();break;case 'rouevie':h=rouevie();break;case 'scenes':h=scenes();break;case 'scene':h=scene(ui.arg);break;default:ui.p='home';h=home()}}
+    case 'profil':h=profil();break;case 'valeurs':h=valeurs();break;case 'forces':h=forces();break;case 'bilan':h=bilan();break;case 'carte':h=carte();break;case 'cat':h=seancesCat(ui.arg);break;case 'parcours':h=parcours();break;case 'pc':h=pcPage(ui.arg);break;case 'jour':h=jourPage(ui.arg);break;case 'defis':h=defis();break;case 'habitudes':h=habitudes();break;case 'accomp':h=accomp();break;case 'rouevie':h=rouevie();break;case 'scenes':h=scenes();break;case 'scene':h=scene(ui.arg);break;default:ui.p='home';h=home()}}
   catch(e){console.error(e);ui.p='home';h=home()}
-  box.innerHTML=h;if(ui.p==='jour'&&ui.brouillon&&ui.brouillon.k===ui.arg&&$('#grDQ')){$('#grDQ').value=ui.brouillon.v;ui.brouillon=null}const v=document.getElementById('v-grandir');if(v)v.querySelector('.back[data-back]')?.toggleAttribute('hidden',ui.p!=='home')}
+  box.innerHTML=h;if(ui.p==='accomp'&&ui.acScroll){ui.acScroll=false;const L=box.querySelectorAll('.gr-msg');const m=L[Math.max(0,L.length-3)];if(m&&m.scrollIntoView)try{m.scrollIntoView({block:'start',behavior:'smooth'})}catch(e){}}if(ui.p==='jour'&&ui.brouillon&&ui.brouillon.k===ui.arg&&$('#grDQ')){$('#grDQ').value=ui.brouillon.v;ui.brouillon=null}const v=document.getElementById('v-grandir');if(v)v.querySelector('.back[data-back]')?.toggleAttribute('hidden',ui.p!=='home')}
 function ouvrir(go){if(!go)return;if(go.startsWith('u:'))return aller('u',go.slice(2));if(go.startsWith('pc:'))return aller('pc',go.slice(3));if(go.startsWith('jour:'))return aller('jour',go.slice(5));if(go.startsWith('scene:')){ui.sch=null;return aller('scene',go.slice(6))}if(go==='rouevie'){ui.vedit=false;ui.vsc=null}if(go.startsWith('med:'))return sortie(go);if(go.startsWith('fiche:'))return aller('fiche',go.slice(6));
   if(go.startsWith('ex:')){const id=go.slice(3),pre=id==='analyse'&&ui.emo.length?ui.emo.slice():null;ui.step=0;ui.rep=pre?{emo:pre}:{};ui.bes=[];ui.emo=[];prepEtape(EXO(id)||[0,0,0,0,0,0,[]]);return aller('ex',id)}
-  if(go==='valeurs'){ui.vstep=-1}if(go==='bilan'){ui.bilanR={}}if(go==='home'){ui.pile=[];ui.p='home';ui.arg=null;if(location.hash!=='#grandir'){ui.keep=true;location.hash='#grandir'}return render()}
+  if(go==='valeurs'){ui.vstep=-1}if(go==='accomp'&&!ui.ac)acInit();if(go==='bilan'){ui.bilanR={}}if(go==='home'){ui.pile=[];ui.p='home';ui.arg=null;if(location.hash!=='#grandir'){ui.keep=true;location.hash='#grandir'}return render()}
   aller(go,null)}
 
 /* ---------- Événements ---------- */
@@ -411,8 +479,16 @@ document.addEventListener('click',e=>{const box=$('#grBox');if(!box||!e.target.c
   if((b=t.closest('[data-hdel]'))){ui.hdel=b.dataset.hdel;return render()}
   if((b=t.closest('[data-hdelok]'))){const id=b.dataset.hdelok;save(g=>{g.hab=g.hab.filter(x=>x.id!==id)});ui.hdel=null;return render()}
   if((b=t.closest('[data-sch]'))){ui.sch=+b.dataset.sch;const id=ui.arg;save(g=>{g.scenes[id]=ui.sch;g.fait.scenes=Object.keys(g.scenes).length});return render()}
+  if((b=t.closest('[data-ach]'))){const N=AC[ui.ac.n],ch=typeof N.ch==='function'?N.ch(ui.ac.d):N.ch,c=ch[+b.dataset.ach];acAvance(G(c[0]),c[1],c[2]);ui.acScroll=true;if(ui.p==='accomp')render();return}
+  if((b=t.closest('[data-acgo]'))){const go=b.dataset.acgo;return go.startsWith('med:')?sortie(go):ouvrir(go)}
   if(!(b=t.closest('[data-gr]')))return;const a=b.dataset.gr;
   if(a==='retour')return retour();
+  if(a==='acenv'||a==='acpasse'){const v=a==='acenv'?($('#grAcIn').value||'').trim():'';const N=AC[ui.ac.n];
+    if(a==='acenv'&&!v){toast('Écris quelques mots, ou passe');return}ui.ac.d[N.input[0]]=v;if(v)ui.ac.log.push(['moi',v]);
+    if(v&&CRISE.test(v)){ui.ac.d.crise=true;acDire('crise')}else acDire(N.input[1]);ui.acScroll=true;return render()}
+  if(a==='acgarder'){acGarder();return render()}if(a==='acreset'){acInit();return render()}
+  if(a==='blok'){save(g=>{g.blOk=Date.now()});return render()}
+  if(a==='ancrer'){const ex=EXO(ui.arg);lire(ex);ui.stash={arg:ui.arg,step:ui.step,rep:JSON.parse(JSON.stringify(ui.rep))};return ouvrir('ex:ancrage')}
   if(a==='hadd'){const an=$('#grHA').value.trim(),tx=$('#grHT').value.trim();if(!an||!tx){toast('Complète les deux parties');return}save(g=>{g.hab.push({id:uid(),t:Date.now(),ancre:an.replace(/^après\s+/i,''),txt:tx.replace(/^je\s+/i,''),log:{}})});toast('Habitude ajoutée');return render()}
   if(a==='hannule'){ui.hdel=null;return render()}
   if(a==='viesave'){const sc={...ui.vsc};save(g=>{g.vie.unshift({t:Date.now(),sc});g.fait.rouevie=(g.fait.rouevie||0)+1});ui.vedit=false;ui.vsc=null;try{window.scrollTo(0,0)}catch(e){}return render()}

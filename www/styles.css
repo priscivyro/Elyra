@@ -1140,3 +1140,17 @@ button.sm,.btn.sm{padding:6px 12px;font-size:.88em;min-height:0;margin-top:10px}
 .gr-retourscene{border-left:4px solid var(--lav)}.gr-retourscene small{font-weight:700;opacity:.65}
 .gr-aidepro{background:#F6E3DF;border-color:transparent}
 .gr-radar{width:min(100%,380px)}
+/* Grandir : blessures, accompagnatrice */
+.gr-seuil ul{margin:10px 0;padding-left:20px;line-height:1.65}.gr-seuil h3{margin:0}
+.gr-ancre{margin:0 0 10px;background:var(--sages);border-color:transparent}
+.gr-acnote{background:var(--lavs);border-color:transparent}.gr-acnote p{margin:0 0 10px;font-size:.92rem;line-height:1.5}.gr-acnote .ghost{padding:7px 13px;min-height:0}
+.gr-crise{background:#F6E3DF;border-color:transparent}.gr-crise .btn{padding:8px 14px;min-height:0}
+.gr-chat{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.gr-msg{display:flex;gap:8px;align-items:flex-end;max-width:88%}.gr-msg p{margin:0;padding:10px 14px;border-radius:18px;line-height:1.5;white-space:pre-wrap}
+.gr-msg.ely p{background:var(--card);border:1px solid var(--line);border-bottom-left-radius:6px}
+.gr-msg.moi{align-self:flex-end}.gr-msg.moi p{background:var(--lav);color:#fff;border-bottom-right-radius:6px}
+.gr-orb{flex:none;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0%,#E9E2FF 30%,#A99CEC 70%,#8FD6CB 100%)}
+.gr-acch{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
+.gr-acin textarea{width:100%;box-sizing:border-box;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:8px}
+.gr-acsugg{margin-top:6px}
+.gr-acreset{display:block;margin:14px auto 0;background:none;border:0;color:inherit;opacity:.6;text-decoration:underline;font:inherit;font-size:.88rem;cursor:pointer;min-height:0}

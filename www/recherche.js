@@ -72,6 +72,12 @@ const RUB=[
  ['Ma roue de vie','Domaine par domaine','roue vie equilibre domaines','gr:rouevie'],
  ['Lâcher prise','Ce qui dépend de moi','lacher prise controle cercle','gr:ex:cercle'],
  ['Violences dans le couple','Écoute Violences Conjugales 0800 30 030','violence violences conjugales couple peur menace coups','gr:fiche:rel-desequilibre'],
+ ['Blessures du passé','Comprendre son histoire, en douceur','blessures passe histoire enfance abandon rejet attachement trauma','gr:u:blessures'],
+ ['Revenir ici','Quand une émotion submerge','ancrage revenir present submerge flash','gr:ex:ancrage'],
+ ['Mon lieu sûr','Un refuge intérieur','lieu sur refuge securite','gr:ex:lieusur'],
+ ['Vers qui se tourner','Psychologue, écoute, numéros utiles','psychologue therapeute aide professionnel numero ecoute rembourse','gr:fiche:bl-aide'],
+ ['Mon accompagnatrice','Un dialogue guidé pour réfléchir','accompagnatrice dialogue parler explorer difficulte','gr:accomp'],
+ ['30 jours pour prendre soin de soi','Parcours de 30 jours','30 jours mois parcours prendre soin','gr:pc:soin30'],
  ['Dire les choses sans blesser','Communication non violente','cnv communication non violente dire conflit message','gr:ex:cnv'],
  ['Mon espace','Profil, voix, mémoire, sauvegarde','espace profil reglages voix memoire sauvegarde donnees prenom theme','#espace']];
 
