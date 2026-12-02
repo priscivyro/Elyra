@@ -150,7 +150,7 @@ nuit: {
 rappels: [
  {k:'humeur',n:'Le matin : comment ça va ?',h:'09:00',b:"Comment ça va ce matin ? Un petit mot dans ton journal, si tu en as envie.",go:'journal',id:11},
  {k:'pause',n:'Une pause pour respirer',h:'13:00',b:"Une minute pour respirer ? Rien d'obligatoire, juste une pause pour toi.",go:'calme',id:12},
- {k:'soucis',n:"Mon moment d'inquiétude",h:'18:00',b:"C'est ton moment d'inquiétude : 15 minutes pour regarder ta boîte à soucis, puis on range.",go:'outils',id:13},
+ {k:'soucis',n:"Mon moment d'inquiétude",h:'18:00',b:"C'est ton moment d'inquiétude : 15 minutes pour regarder ta boîte à soucis, puis on range.",go:'inquietude',id:13},
  {k:'soir',n:'La routine du soir',h:'21:30',b:"Ta routine du soir t'attend, tout en douceur.",go:'sommeil',id:14}
 ]
 };

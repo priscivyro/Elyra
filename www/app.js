@@ -2,7 +2,7 @@
 {
 /* ============ CONFIGURATION ============ */
 const CHAT_URL="https://claude.ai/artifact/DQzS1B9ompRWMjSAXfYHuy";
-const APP_VERSION="2.25.1";
+const APP_VERSION="2.26.0";
 const C=window.ELYRA_CONTENT, SND=window.ElyraSons, O=window.ELYRA_OUTILS;
 for(const p of ((window.ELYRA_MUSIQUE||{}).pistes||[]))C.sounds.push(['mu_'+p[0],p[1],(p[3]==='ambient'?'Ambient':'Méditation')+' · '+p[2]+' · '+Math.max(1,Math.round(p[4]/60))+' min','r']);
 
@@ -76,7 +76,7 @@ const VO={idx:null,el:null,tts:null};
 const CapTTS=()=>{try{return window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.TextToSpeech||null}catch(e){return null}};
 const isNative=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
 /* raccourcis Android (appui long sur l'icône) : elyra://sos, elyra://respirer */
-try{const AP=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App;if(AP){const go=u=>{const m=/elyra:\/\/(\w+)/.exec(u||'');if(m)setTimeout(()=>shortcut(m[1]),300)};
+try{const AP=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App;if(AP){const go=u=>{const m=/elyra:\/\/(\w+)(?:\/(\d+))?/.exec(u||'');if(m)setTimeout(()=>shortcut(m[1],m[2]),300)};
   AP.addListener('appUrlOpen',e=>go(e&&e.url));AP.getLaunchUrl&&AP.getLaunchUrl().then(r=>go(r&&r.url)).catch(()=>{})}}catch(e){}
 let voices=[];
 function loadVoices(){try{if(window.speechSynthesis){voices=speechSynthesis.getVoices().filter(v=>/^fr/i.test(v.lang));renderVoiceSel()}}catch(e){}}
@@ -116,15 +116,19 @@ async function acVoice(url,rate){const my=++VA.n;try{const ac=SND.ctx();if(!ac)r
 function stopVoice(){VA.n++;if(VA.src){try{VA.src.stop()}catch(e){}VA.src=null}if(VO.el){try{VO.el.pause()}catch(e){}}const cap=CapTTS();if(cap){try{cap.stop().catch(()=>{})}catch(e){}}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}SND.duck(false)}
 
 /* ============ NAVIGATION ============ */
-const VIEWS=['programmes','sante','relacher','instant','tcc','accueil','elyra','calme','journal','pensee','moi','programme','parcours','sommeil','progres','kit','espace','comprendre','outils','outil','expo','corps','consult'];
-const TABOF={programmes:'programmes',relacher:'programmes',programme:'programmes',parcours:'programmes',tcc:'programmes',expo:'programmes',sante:'sante',corps:'sante',consult:'sante',instant:'calme',outils:'moi',outil:'moi',sommeil:'moi',progres:'moi',kit:'moi',espace:'moi',comprendre:'moi',journal:'moi',pensee:'moi'};
+const VIEWS=['inquietude','avance','programmes','sante','relacher','instant','tcc','accueil','elyra','calme','journal','pensee','moi','programme','parcours','sommeil','progres','kit','espace','comprendre','outils','outil','expo','corps','consult'];
+const TABOF={inquietude:'moi',avance:'moi',programmes:'programmes',relacher:'programmes',programme:'programmes',parcours:'programmes',tcc:'programmes',expo:'programmes',sante:'sante',corps:'sante',consult:'sante',instant:'calme',outils:'moi',outil:'moi',sommeil:'moi',progres:'moi',kit:'moi',espace:'moi',comprendre:'moi',journal:'moi',pensee:'moi'};
 const TABS=[['accueil','Accueil','<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/>'],['elyra','Parler','<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/>'],
  ['calme','Méditer','<circle cx="12" cy="12" r="8"/><path d="M8 13c1.5-2 2.5-2 4 0s2.5 2 4 0"/>'],['programmes','Programmes','<path d="M4 19c4 0 4-6 8-6s4-6 8-6"/><circle cx="4" cy="19" r="1.5"/><circle cx="20" cy="7" r="1.5"/>'],
  ['sante','Santé','<path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/><path d="M8 12h2l1-2 2 4 1-2h2"/>']];
 $('#nav').addEventListener('click',e=>{const a=e.target.closest('a[data-k="sante"]');if(a&&window.ElyraSante)setTimeout(()=>window.ElyraSante.render('hub'),30)});
 $('#nav').innerHTML=TABS.map(([k,n,p])=>`<a href="#${k}" data-k="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>${n}</a>`).join('');
 const cur=()=>{const v=(location.hash||'#accueil').slice(1);return VIEWS.includes(v)?v:'accueil'};
-function shortcut(k){if(k==='sos'){location.replace('#accueil');setTimeout(openSOS,60);return true}if(k==='respirer'){location.replace('#calme');setTimeout(()=>calTab('respirer'),60);return true}return false}
+function shortcut(k,v){if(k==='sos'){location.replace('#accueil');setTimeout(openSOS,60);return true}if(k==='respirer'){location.replace('#calme');setTimeout(()=>calTab('respirer'),60);return true}
+  if(k==='humeur'&&+v>=1&&+v<=5){addItem({kind:'humeur',mood:+v});location.replace('#accueil');toast(`Humeur notée : ${MOODS[+v-1][1].toLowerCase()}.`);return true}
+  if(k==='seance'){const r=ST.prof.relach;location.replace(r&&r.done&&Object.keys(r.done).length&&Object.keys(r.done).length<30?'#relacher':'#programmes');return true}
+  if(k==='inquietude'){location.replace('#inquietude');setTimeout(()=>{const i=$('#inqTxt');i&&i.focus()},400);return true}
+  if(k==='avance'){location.replace('#avance');return true}return false}
 function route(){if(shortcut((location.hash||'').slice(1)))return;const v=cur();$('#rate').classList.remove('on');$$('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));enter($('#v-'+v));const tab=TABOF[v]||v;
   $$('#nav a').forEach(a=>{const on=a.dataset.k===tab;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   if(v!=='calme'&&brMain&&brMain.on)brMain.stop(false);
@@ -201,7 +205,7 @@ function renderHome(){const h=new Date().getHours();const nm=ST.prof.name?' '+ST
   const fd=FICHES[doy()%FICHES.length];$('#ficheDayT').textContent=fd.t;$('#ficheDayD').textContent=fd.d;$('#ficheDayGo').onclick=()=>openFiche(fd.k);
   const k=ST.prof.kit;$('#kitHint').textContent=(k.phr.length||k.con.length||k.tech.length)?`${k.phr.length} phrase(s), ${k.con.length} contact(s), ${k.tech.length} technique(s)`:"Tes phrases, tes contacts, ce qui t'aide.";
   const today=dkey();const soon=ST.prof.up.filter(u=>u.date>=today).sort((a,b)=>a.date<b.date?-1:1).filter(u=>{const [y,m,d2]=u.date.split('-').map(Number);return (new Date(y,m-1,d2)-dstart(now))/DAY<=3});
-  $('#homeUp').innerHTML=soon.map(u=>`<div class="card" style="background:var(--lavs)"><span class="tag lav">Bientôt · ${esc(u.date===today?"aujourd'hui":fmtKey(u.date))}</span><h3 class="mt">${esc(u.txt)}</h3>
+  $('#homeUp').innerHTML=window.ElyraAvance?window.ElyraAvance.homeHTML():soon.map(u=>`<div class="card" style="background:var(--lavs)"><span class="tag lav">Bientôt · ${esc(u.date===today?"aujourd'hui":fmtKey(u.date))}</span><h3 class="mt">${esc(u.txt)}</h3>
     <p class="sub">Tu veux t'y préparer en douceur ?</p><div class="row mt"><button class="ghost" data-ex="med:avant">Avant un moment important</button><button class="main" data-prep="${esc(u.id)}">Préparer avec ELYRA</button></div></div>`).join('');
   const P=PROGS.find(p=>p.id===ST.prof.prog.id);const box=$('#homeProg');
   if(!P){box.innerHTML=`<span class="tag">Mon parcours</span><h3 class="mt">Choisis un programme</h3><p class="sub">Anxiété, sommeil, ruminations, confiance… ${PROGS.length} programmes courts, à ton rythme.</p><a class="btn ghost mt" href="#parcours">Voir les parcours</a>`}
@@ -652,7 +656,7 @@ function renderProgres(){renderBilan($('#bilan'));try{window.ElyraBilans&&window
   $('#wins').innerHTML=ST.items.filter(x=>x.kind==='victoire').slice(0,12).map(w=>`<div class="entry"><div><small>${esc(fmtD(w.t))}</small><p>${esc(w.note)}</p></div><button class="del" data-del="${esc(w.id)}">Supprimer</button></div>`).join('')}
 $('#upDate').value=dkey(Date.now()+DAY);
 $('#upForm').onsubmit=e=>{e.preventDefault();const d=$('#upDate').value,t=$('#upTxt').value.trim();if(!d||!t){toast('Indique une date et une situation.');return}
-  setP(p=>{p.up.push({id:'u'+uid(),date:d,txt:t.slice(0,140)});p.up=p.up.filter(u=>u.date>=dkey(Date.now()-7*DAY))});$('#upTxt').value='';toast('Ajouté. Tu le verras sur l’accueil.')};
+  setP(p=>{p.up.push({id:'u'+uid(),date:d,txt:t.slice(0,140)});p.up=p.up.filter(u=>u.date>=dkey(Date.now()-7*DAY))});$('#upTxt').value='';toast('Ajouté. Tu le verras sur l’accueil.');try{window.ElyraAvance&&window.ElyraAvance.sched()}catch(x){}};
 $('#goalForm').onsubmit=e=>{e.preventDefault();const t=$('#goalTxt').value.trim();if(!t)return;setP(p=>p.goals.push({id:'g'+uid(),txt:t.slice(0,120),done:false}));$('#goalTxt').value=''};
 $('#winForm').onsubmit=e=>{e.preventDefault();const t=$('#winTxt').value.trim();if(!t)return;addItem({kind:'victoire',note:t.slice(0,160)});$('#winTxt').value='';toast('Bravo, elle compte !');haptic(25)};
 $('#v-progres').addEventListener('change',e=>{const g=e.target.closest('[data-goal]');if(g)setP(p=>{const x=p.goals.find(y=>y.id===g.dataset.goal);if(x)x.done=g.checked})});
@@ -1273,7 +1277,7 @@ function downloadIcs(){const on=O.rappels.filter(r=>remOf(r).on);if(!on.length){
   const ev=on.map(r=>{const [h,m]=remOf(r).h.split(':');const b=G(r.b).replace(/[,;]/g,'\\$&');return ['BEGIN:VEVENT',`UID:elyra-${r.k}@elyra.local`,`DTSTAMP:${st}`,`DTSTART:${ymd}T${h}${m}00`,'DURATION:PT5M','RRULE:FREQ=DAILY',`SUMMARY:ELYRA · ${r.n.replace(/[,;]/g,'\\$&')}`,`DESCRIPTION:${b}`,'BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:PT0M',`DESCRIPTION:${b}`,'END:VALARM','END:VEVENT'].join('\r\n')});
   const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//ELYRA//Rappels doux//FR','CALSCALE:GREGORIAN',...ev,'END:VCALENDAR'].join('\r\n');
   try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));a.download='elyra-rappels.ics';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}catch(e){toast("Le calendrier n'a pas pu s'ouvrir ici.")}}
-try{const ln=LN();if(ln){ln.addListener('localNotificationActionPerformed',a=>{const g=a&&a.notification&&a.notification.extra&&a.notification.extra.go;if(g)location.hash=g});applyRappels(false)}}catch(e){}
+try{const ln=LN();if(ln){ln.addListener('localNotificationActionPerformed',a=>{const x=(a&&a.notification&&a.notification.extra)||{};if(x.sit&&window.ElyraAvance){window.ElyraAvance.open(x.sit,x.step);return}if(x.go)location.hash=x.go});applyRappels(false)}}catch(e){}
 
 /* ============ CONVERSATION : CONTEXTE ET « PARLE-MOI » ============ */
 function ctxText(){const P=ST.prof;const L=[];if(P.name)L.push('Prénom : '+P.name);L.push(P.genre==='f'?"Elle souhaite qu'on s'adresse à elle au féminin":"Il souhaite qu'on s'adresse à lui au masculin");
@@ -1514,5 +1518,5 @@ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}ca
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!isNative){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&cur()==='accueil')renderHome()});
 /* Passerelle pour les modules ajoutés (instant.js). */
-window.ElyraApp={$,$$,esc,G,st:()=>ST,setP,addItem,wakeOn,wakeOff,SND,doEx,voixUrl:VOIX_URL};
+window.ElyraApp={$,$$,esc,G,st:()=>ST,setP,addItem,wakeOn,wakeOff,SND,doEx,voixUrl:VOIX_URL,toast,applyRappels,prepare,render:renderHome};
 }

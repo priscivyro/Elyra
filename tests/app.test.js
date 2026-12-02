@@ -111,6 +111,28 @@ w.addEventListener('load',async()=>{try{
   ok(d.querySelectorAll('#pgAll .pga').length>=25&&/En cours/.test($('#pgAll').textContent)&&/Relâcher le corps anxieux/.test($('#pgAll').textContent)&&/Programme TAG/.test($('#pgAll').textContent),'mes programmes : les 25 réunis, en cours en premier');
   click('#pgAll [data-pgf="som"]');await wait(15);ok(d.querySelectorAll('#pgAll .pga').length<8&&/Mieux dormir/.test($('#pgAll').textContent),'mes programmes : filtre par thème');
   click('#pgAll [data-pgf=""]');await wait(15);{const L=$('#pgAll')._l,i=L.findIndex(x=>x.go==='sp:act14');click(`#pgAll [data-pga="${i}"]`);await wait(200);ok(/Vivre avec l'anxiété autrement/.test($('#santeBox').textContent)&&/sur 14/.test($('#santeBox').textContent),'mes programmes : ouvre le programme de 14 jours');}
+  // Mon moment d'inquiétude : ranger, regarder, petit pas, laisser passer
+  go('#inquietude');await wait(60);w.ElyraInquietude.inqView();
+  {const S0=w.ElyraApp.st().prof;S0.soucis=[];const add=async t=>{$('#inqTxt').value=t;$('#inqForm').dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));await wait(15)};
+   await add('et si je rate la réunion');await add('les factures du mois');await add('ma santé');
+   ok(S0.soucis.length===3&&/3 inquiétudes rangées/.test($('#inqBox').textContent),'inquiétude : trois rangées dans la boîte');
+   click('#inqBox [data-inq="go"]');await wait(20);ok(/1 \/ 3/.test($('#inqBox').textContent)&&!!$('.inq-t'),'inquiétude : le moment commence, minuteur');
+   click('#inqBox [data-inq="parti"]');await wait(15);click('#inqBox [data-inq="pas"]');await wait(80);$('#pasTxt').value='Appeler la banque lundi';$('#pasForm').dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));await wait(15);
+   click('#inqBox [data-inq="nondep"]');await wait(15);ok(/Je remarque que j'ai la pensée que/.test($('#inqBox').textContent),'inquiétude : défusion proposée');click('#inqBox [data-inq="lache"]');await wait(15);
+   ok(/fini pour aujourd'hui/.test($('#inqBox').textContent)&&S0.soucis.length===0&&S0.pas.length===1&&S0.inqStats.parti===1,'inquiétude : fin, petit pas gardé, statistiques');
+   click('#inqBox [data-inq="fermer"]');await wait(15);const cb=d.querySelector('#inqBox [data-pasok]');cb.checked=true;cb.dispatchEvent(new w.Event('change',{bubbles:true}));await wait(15);
+   ok(S0.pas[0].done&&w.ElyraApp.st().items.some(x=>x.kind==='victoire'&&/Appeler la banque/.test(x.note)),'inquiétude : petit pas fait → petite victoire');}
+  // Mes moments à venir : préparation la veille, bilan prévu / vécu
+  go('#avance');await wait(60);w.ElyraAvance.avView();
+  {const S0=w.ElyraApp.st().prof,dm=new Date(Date.now()+864e5),k=dm.getFullYear()+'-'+String(dm.getMonth()+1).padStart(2,'0')+'-'+String(dm.getDate()).padStart(2,'0');
+   $('#avDate').value=k;$('#avTxt').value='Rendez-vous chez le cardiologue';$('#avForm').dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));await wait(20);
+   const u=S0.up.find(x=>x.txt==='Rendez-vous chez le cardiologue');ok(!!u&&/demain/.test($('#avBox').textContent),'à venir : moment ajouté');
+   w.ElyraAvance.open(u.id,'prep');await wait(80);click('#avBox [data-avx="8"]');await wait(10);click('#avBox [data-avh="Respirer doucement"]');await wait(10);$('#avPhr').value='Je peux être anxieuse et y aller quand même.';click('#avBox [data-av="garde"]');await wait(20);
+   ok(u.prep.ok&&u.prep.anx===8&&u.prep.aide.includes('Respirer doucement')&&/Je peux être anxieuse/.test(u.prep.phr),'à venir : préparation enregistrée');
+   ok(/Je peux être anxieuse/.test(w.ElyraAvance.homeHTML()),'à venir : la phrase revient sur l’accueil la veille');
+   u.date='2026-01-01';w.ElyraAvance.open(u.id,'apres');await wait(80);click('#avBox [data-ava="4"]');await wait(10);click('#avBox [data-av="fini"]');await wait(20);
+   ok(u.apres.anx===4&&/prévu 8\/10, vécu 4\/10/.test(w.ElyraApp.st().items.find(x=>x.kind==='victoire').note),'à venir : bilan, moins difficile que prévu → victoire');
+   {const St=w.ElyraApp.st();St.items=St.items.filter(x=>x.kind!=='victoire');S0.up=S0.up.filter(x=>x!==u);w.ElyraApp.setP(()=>{});}}
   // Recettes & menus : filtre allergies, fiche, portions, menu de 7 jours, remplacement, liste de courses
   w.ElyraSante.render('hub');click('#santeBox [data-sa="rec"]');await wait(20);
   ok(d.querySelectorAll('#santeBox .rc-c').length>0&&/masquée/.test($('#santeBox').textContent)&&![...d.querySelectorAll('#santeBox .rc-c b')].some(b=>/Pâtes|Tartines|Wrap/.test(b.textContent)),'recettes : liste filtrée selon les allergies (gluten)');

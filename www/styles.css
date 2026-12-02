@@ -868,3 +868,11 @@ html[data-theme=dark] .crise-g button{background:rgba(255,255,255,.08)}
 .moib svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 #v-moi.on~* .moib,.moib[aria-current]{background:var(--lavs)}
 .moib+.thm{margin-left:0}
+/* Moment d'inquiétude & moments à venir */
+.inq-q{font-family:var(--serif,Georgia),serif;font-size:1.15rem;line-height:1.4;margin:8px 0}
+.inq-t{font-variant-numeric:tabular-nums;font-weight:600;color:var(--soft)}
+.inq-ch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+.inq-ch button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:12px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;cursor:pointer}
+.inq-ch small{color:var(--soft);font-size:.78rem}
+.inq-pas{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)}.inq-pas small{display:block;color:var(--soft);font-size:.76rem}
+.inq-home .inq-n{font-size:.82rem;color:var(--lavd,#6a5bb0);text-decoration:none}

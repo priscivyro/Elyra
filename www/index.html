@@ -99,6 +99,7 @@
   </div>
 
   <div id="homeUp"></div>
+  <div id="homeInq"></div>
 
   <div class="sect"><h2>Pour toi, maintenant</h2></div>
   <div class="tiles" id="homeTiles"></div>
@@ -274,6 +275,8 @@
   </div>
   <h2 class="hub-h">☀️ Mon quotidien</h2>
   <div class="hub hub3">
+    <a href="#inquietude"><svg viewBox="0 0 24 24"><path d="M4 7h16v12H4z"/><path d="M4 7l3-3h10l3 3M9 11h6"/></svg><h3>Mon moment d'inquiétude</h3><p>Ranger, puis regarder à l'heure choisie.</p></a>
+    <a href="#avance"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16M10 15l2 2 3-4"/></svg><h3>Mes moments à venir</h3><p>Se préparer la veille, faire le bilan après.</p></a>
     <a href="#journal"><svg viewBox="0 0 24 24"><path d="M6 3h12v18H6z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><h3>Mon journal</h3><p>Humeur, émotions, notes.</p></a>
     <a href="#sommeil"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><h3>Sommeil</h3><p>Routine, audios, journal des nuits.</p></a>
     <a href="#progres"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><h3>Mes progrès</h3><p>Évolution, victoires, objectifs.</p></a>
@@ -295,6 +298,20 @@
 </section>
 
 <!-- PARCOURS -->
+<section class="view" data-ph id="v-inquietude" style="--vph:url(photos/riviere.webp)" aria-labelledby="inqT">
+  <button class="back" data-back="moi">‹ Moi</button>
+  <h1 id="inqT">Mon moment d'inquiétude</h1>
+  <p class="sub">Les inquiétudes reviennent sans cesse quand on essaie de les chasser. Ici, on les range, et on leur donne rendez-vous.</p>
+  <div id="inqBox"></div>
+</section>
+
+<section class="view" data-ph id="v-avance" style="--vph:url(photos/avant.webp)" aria-labelledby="avT">
+  <button class="back" data-back="moi">‹ Moi</button>
+  <h1 id="avT">Mes moments à venir</h1>
+  <p class="sub">Un rendez-vous, un trajet, une réunion qui t'inquiète ? On s'y prépare la veille, et on regarde après comment ça s'est vraiment passé.</p>
+  <div id="avBox"></div>
+</section>
+
 <section class="view" data-ph id="v-programmes" style="--vph:url(photos/foret.webp)" aria-labelledby="pgaT">
   <button class="back" data-back="moi">‹ Moi</button>
   <h1 id="pgaT">Mes programmes</h1>
@@ -579,6 +596,7 @@
 <script src="bilans.js"></script>
 <script src="recherche.js"></script>
 <script src="tousprog.js"></script>
+<script src="inquietude.js"></script>
 <script src="photos/recettes/index.js"></script>
 <script src="recettes.js"></script>
 <script src="programmes.js"></script>
