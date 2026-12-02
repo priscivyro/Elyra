@@ -116,8 +116,8 @@ async function acVoice(url,rate){const my=++VA.n;try{const ac=SND.ctx();if(!ac)r
 function stopVoice(){VA.n++;if(VA.src){try{VA.src.stop()}catch(e){}VA.src=null}if(VO.el){try{VO.el.pause()}catch(e){}}const cap=CapTTS();if(cap){try{cap.stop().catch(()=>{})}catch(e){}}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}SND.duck(false)}
 
 /* ============ NAVIGATION ============ */
-const VIEWS=['guide','vague','mtc','pleine','rechute','appliquee','metacog','questionnaires','inquietude','avance','programmes','sante','relacher','instant','tcc','accueil','elyra','calme','journal','pensee','moi','programme','parcours','sommeil','progres','kit','espace','comprendre','outils','outil','expo','corps','consult'];
-const TABOF={guide:'accueil',vague:'sante',mtc:'sante',pleine:'programmes',rechute:'moi',appliquee:'programmes',metacog:'programmes',questionnaires:'sante',inquietude:'moi',avance:'moi',programmes:'programmes',relacher:'programmes',programme:'programmes',parcours:'programmes',tcc:'programmes',expo:'programmes',sante:'sante',corps:'sante',consult:'sante',instant:'calme',outils:'moi',outil:'moi',sommeil:'moi',progres:'moi',kit:'moi',espace:'moi',comprendre:'moi',journal:'moi',pensee:'moi'};
+const VIEWS=['esp','guide','vague','mtc','pleine','rechute','appliquee','metacog','questionnaires','inquietude','avance','programmes','sante','relacher','instant','tcc','accueil','elyra','calme','journal','pensee','moi','programme','parcours','sommeil','progres','kit','espace','comprendre','outils','outil','expo','corps','consult'];
+const TABOF={esp:'accueil',guide:'accueil',vague:'sante',mtc:'sante',pleine:'programmes',rechute:'moi',appliquee:'programmes',metacog:'programmes',questionnaires:'sante',inquietude:'moi',avance:'moi',programmes:'programmes',relacher:'programmes',programme:'programmes',parcours:'programmes',tcc:'programmes',expo:'programmes',sante:'sante',corps:'sante',consult:'sante',instant:'calme',outils:'moi',outil:'moi',sommeil:'moi',progres:'moi',kit:'moi',espace:'moi',comprendre:'moi',journal:'moi',pensee:'moi'};
 const TABS=[['accueil','Accueil','<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/>'],['elyra','Parler','<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/>'],
  ['calme','Méditer','<circle cx="12" cy="12" r="8"/><path d="M8 13c1.5-2 2.5-2 4 0s2.5 2 4 0"/>'],['programmes','Programmes','<path d="M4 19c4 0 4-6 8-6s4-6 8-6"/><circle cx="4" cy="19" r="1.5"/><circle cx="20" cy="7" r="1.5"/>'],
  ['sante','Santé','<path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/><path d="M8 12h2l1-2 2 4 1-2h2"/>']];
@@ -180,7 +180,7 @@ $('#qSave').onclick=()=>{if(!qMood)return;const s=+$('#qStress').value;addItem({
   let sg=SUG[qMood];if(s>=8)sg=["Ton stress est haut. Le mode SOS peut t'aider tout de suite, une étape à la fois.",'sos'];
   $('#suggTxt').textContent=sg[0];sugAct=sg[1];$('#sugg').hidden=false;qMood=null;chipsMood('#moodQuick');$('#qStressBox').hidden=true;$('#qStress').value=5;$('#qsv').textContent='5'};
 $('#suggGo').onclick=()=>{if(sugAct==='sos')openSOS();else doEx(sugAct)};
-$('#quick').onclick=()=>{const b=bestBreath();location.hash='calme';calTab('respirer');selP(b);selD(1);startBr()};
+{const q=$('#quick');if(q)q.onclick=()=>{const b=bestBreath();location.hash='calme';calTab('respirer');selP(b);selD(1);startBr()};}
 function slot(){const h=new Date().getHours();return h>=5&&h<11?'matin':h>=11&&h<17?'jour':h>=17&&h<21?'soir':'nuit'}
 function homePicks(){const S={matin:['med:matin','br:coh','med:respi','med:minute','med:marche'],jour:['med:pause','med:pression','br:apaise','med:minute','med:marche'],
   soir:['med:soir','med:gratitude','br:vague','med:emotion','story:jardinnuit'],nuit:['med:scandodo','story:phare','br:dodo','med:dodo','story:cabane']}[slot()].slice();
@@ -196,24 +196,16 @@ function renderHome(){const h=new Date().getHours();const nm=ST.prof.name?' '+ST
   if(window.ElyraMascotte&&!$('#homeMasc .masc')){const hm=ElyraMascotte.create($('#homeMasc'),'repos');hm.svg.setAttribute('aria-label','ELYRA, touche-la pour dire bonjour');
     hm.svg.addEventListener('click',()=>{const l=TAPS();bubble(l[Math.floor(Math.random()*l.length)])});setTimeout(()=>bubble(greet()),700)}
   const wd=new Date().getDay();renderBilan($('#homeBilan'),true);if(!(wd===0||wd===1))$('#homeBilan').innerHTML='';
-  $('#homeTiles').innerHTML=homePicks().map(tileHTML).join('');
-  const ht=helpTop(1).slice(0,4);$('#homeHelp').innerHTML=ht.length?`<div class="sect"><h2>Ce qui t'aide</h2><a href="#outils">Ma boîte à outils</a></div><div class="tiles">${ht.map(([id])=>tileHTML(id)).join('')}</div>`:'';
   const hr=new Date().getHours();$('#homeNight').innerHTML=hr<5||hr>=23?`<div class="card nightc"><span class="tag lav">La nuit</span><h3 class="mt">${esc(G(hr<5?'Réveillé{e} cette nuit ?':'Pas encore endormi{e} ?'))}</h3><p class="sub">Un écran sombre et calme, pour te reposer sans pression.</p><button class="main mt" data-ex="nuit:1">Ouvrir l'écran de nuit</button></div>`:'';
-  const now=Date.now();$('#stMin').textContent=ST.items.filter(x=>isPrat(x)&&now-x.t<7*DAY).reduce((a,x)=>a+(+x.min||0),0);
-  $('#stDays').textContent=new Set(ST.items.filter(x=>now-x.t<7*DAY).map(x=>dkey(x.t))).size;
-  const lm=ST.items.find(x=>x.mood);$('#stMood').textContent=lm?MOODS[lm.mood-1][1]:'–';
-  $('#enc').textContent=G(C.enc[doy()%C.enc.length]);
-  const fd=FICHES[doy()%FICHES.length];$('#ficheDayT').textContent=fd.t;$('#ficheDayD').textContent=fd.d;$('#ficheDayGo').onclick=()=>openFiche(fd.k);
-  const k=ST.prof.kit;$('#kitHint').textContent=(k.phr.length||k.con.length||k.tech.length)?`${k.phr.length} phrase(s), ${k.con.length} contact(s), ${k.tech.length} technique(s)`:"Tes phrases, tes contacts, ce qui t'aide.";
-  const today=dkey();const soon=ST.prof.up.filter(u=>u.date>=today).sort((a,b)=>a.date<b.date?-1:1).filter(u=>{const [y,m,d2]=u.date.split('-').map(Number);return (new Date(y,m-1,d2)-dstart(now))/DAY<=3});
+  const now=Date.now(),today=dkey();const soon=ST.prof.up.filter(u=>u.date>=today).sort((a,b)=>a.date<b.date?-1:1).filter(u=>{const [y,m,d2]=u.date.split('-').map(Number);return (new Date(y,m-1,d2)-dstart(now))/DAY<=3});
   $('#homeUp').innerHTML=window.ElyraAvance?window.ElyraAvance.homeHTML():soon.map(u=>`<div class="card" style="background:var(--lavs)"><span class="tag lav">Bientôt · ${esc(u.date===today?"aujourd'hui":fmtKey(u.date))}</span><h3 class="mt">${esc(u.txt)}</h3>
     <p class="sub">Tu veux t'y préparer en douceur ?</p><div class="row mt"><button class="ghost" data-ex="med:avant">Avant un moment important</button><button class="main" data-prep="${esc(u.id)}">Préparer avec ELYRA</button></div></div>`).join('');
   const P=PROGS.find(p=>p.id===ST.prof.prog.id);const box=$('#homeProg');
-  if(!P){box.innerHTML=`<span class="tag">Mon parcours</span><h3 class="mt">Choisis un programme</h3><p class="sub">Anxiété, sommeil, ruminations, confiance… ${PROGS.length} programmes courts, à ton rythme.</p><a class="btn ghost mt" href="#parcours">Voir les parcours</a>`}
+  if(!P)box.innerHTML='';
   else{const done=ST.prof.prog.done[P.id]||[];const i=P.s.findIndex((_,j)=>!done.includes(j));
-    if(i<0)box.innerHTML=`<span class="tag">${esc(P.n)}</span><h3 class="mt">Parcours terminé</h3><p class="sub">Bravo pour ce chemin. Tu peux le refaire ou en choisir un autre.</p><a class="btn ghost mt" href="#parcours">Mes parcours</a>`;
-    else{const st=P.s[i];box.innerHTML=`<span class="tag">${esc(P.n)} · étape ${i+1}/${P.s.length}</span><h3 class="mt">${esc(st[0])}</h3><p class="sub">${esc(G(st[1]))}</p>
-      <div class="row mt">${st[2]?`<button class="main" data-ex="${esc(st[2])}">${esc(EX[st[2]]||'Commencer')}</button>`:''}<button class="ghost" data-stepdone="${esc(P.id)}:${i}">C'est fait</button></div>`}}}
+    if(i<0)box.innerHTML='';
+    else{const st=P.s[i];box.innerHTML=`<div class="card"><span class="tag">${esc(P.n)} · étape ${i+1}/${P.s.length}</span><h3 class="mt">${esc(st[0])}</h3><p class="sub">${esc(G(st[1]))}</p>
+      <div class="row mt">${st[2]?`<button class="main" data-ex="${esc(st[2])}">${esc(EX[st[2]]||'Commencer')}</button>`:''}<button class="ghost" data-stepdone="${esc(P.id)}:${i}">C'est fait</button></div></div>`}}}
 document.addEventListener('click',e=>{const d=e.target.closest('[data-stepdone]');if(d){sparkle(d);const [p,i]=d.dataset.stepdone.split(':');toggleStep(p,+i,true);toast('Étape notée. Bravo !');haptic()}
   const pr=e.target.closest('[data-prep]');if(pr){const u=ST.prof.up.find(x=>x.id===pr.dataset.prep);if(u)prepare(u)}});
 async function prepare(u){await copyThen(`J'ai bientôt quelque chose qui m'inquiète : ${u.txt} (${fmtKey(u.date)}). Tu peux m'aider à m'y préparer en douceur ?`);openChat('accompagne')}
@@ -875,10 +867,9 @@ function renderProgramme(){const box=$('#tagBox');if(!box)return;const keep=tagO
   const fb=$('#tagFini');if(fb)fb.onclick=()=>{setSec(id,'fini');renderProgramme();toast('Bravo pour ce module !');haptic(30)}}
 $('#tagBox').addEventListener('click',e=>{const b=e.target.closest('[data-mod]');if(b)openMod(b.dataset.mod);const s=e.target.closest('[data-secdone]');if(s){setSec(tagOpen,s.dataset.secdone);toast('Noté.')}});
 function renderHomeTag(){const el=$('#homeTag');if(!el)return;const t=tagM();const started=TAG.mods.filter(m=>modCount(m.id)>0);const done=TAG.mods.filter(m=>modDone(m.id)).length;
-  if(!started.length){el.innerHTML=`<span class="tag lav">Programme TAG</span><h3 class="mt">Apprivoiser l'anxiété, pas à pas</h3><p class="sub">8 modules inspirés des TCC et de l'ACT, à ton rythme.</p><button class="main mt" data-mod="m1">Commencer le module 1</button>`;return}
+  if(!started.length){el.innerHTML='';return}
   const cur=TAG.mods.find(m=>m.id===t.cur&&!modDone(m.id))||TAG.mods.find(m=>!modDone(m.id));
-  el.innerHTML=cur?`<span class="tag lav">Programme TAG · ${done}/8 terminé(s)</span><h3 class="mt">Module ${TAG.mods.indexOf(cur)+1} : ${esc(cur.n)}</h3><p class="sub">${modCount(cur.id)}/${SECS.length} étapes faites. Reprends où tu en étais.</p><button class="main mt" data-mod="${cur.id}">Continuer</button>`
-    :`<span class="tag lav">Programme TAG</span><h3 class="mt">Les 8 modules sont terminés</h3><p class="sub">Bravo pour ce chemin. Tu peux revenir sur n'importe quel module.</p><a class="btn ghost mt" href="#programme">Revoir le programme</a>`}
+  el.innerHTML=cur?`<div class="card"><span class="tag lav">Programme TAG · ${done}/8 terminé(s)</span><h3 class="mt">Module ${TAG.mods.indexOf(cur)+1} : ${esc(cur.n)}</h3><p class="sub">${modCount(cur.id)}/${SECS.length} étapes faites. Reprends où tu en étais.</p><button class="main mt" data-mod="${cur.id}">Continuer</button></div>`:''}
 document.addEventListener('click',e=>{const b=e.target.closest('#homeTag [data-mod]');if(b)openMod(b.dataset.mod)});
 
 /* ============ ÇA T'A AIDÉ ? (ELYRA apprend ce qui aide) ============ */
@@ -1295,7 +1286,7 @@ function ctxText(){const P=ST.prof;const L=[];if(P.name)L.push('Prénom : '+P.na
   const lm=ST.items.find(x=>x.mood&&Date.now()-x.t<3*DAY);if(lm)L.push('Humeur récente : '+MOODS[lm.mood-1][1].toLowerCase()+(lm.stress!=null?', stress '+lm.stress+'/10':''));
   if(P.kit.phr.length)L.push('Ses phrases rassurantes : '+P.kit.phr.slice(0,3).join(' / '));
   return L.join('. ').slice(0,700)}
-$('#talkBar').onsubmit=e=>{e.preventDefault();const v=$('#talkIn').value.trim();if(VOIX_URL()){$('#talkIn').value='';openConv(v?{text:v}:{voice:true});return}if(!v){openChat('ecoute');return}
+if($('#talkBar'))$('#talkBar').onsubmit=e=>{e.preventDefault();const v=$('#talkIn').value.trim();if(VOIX_URL()){$('#talkIn').value='';openConv(v?{text:v}:{voice:true});return}if(!v){openChat('ecoute');return}
   try{navigator.clipboard.writeText(v).catch(()=>{})}catch(x){}const a=document.createElement('a');a.href=chatHref('ecoute',v);a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
   $('#talkIn').value='';toast("Ton message t'attend dans la conversation (il est aussi copié).")};
 $('#nuit').addEventListener('keydown',e=>{if(e.key==='Escape')closeNuit()});

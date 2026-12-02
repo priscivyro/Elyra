@@ -57,6 +57,7 @@
 
 <header class="top"><div class="in">
   <a class="brand" href="#accueil" aria-label="ELYRA, accueil"><svg aria-hidden="true"><use href="#mk"/></svg>elyra</a>
+  <a class="thm talkb" id="talkHome" target="_blank" rel="noopener" aria-label="Parler à ELYRA" title="Parler à ELYRA"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v10.5H10l-4.5 3.5V16H4z"/><path d="M8 9.5h8M8 12.5h5"/></svg></a>
   <a class="thm moib" href="#moi" aria-label="Moi : mon espace, mes progrès, mon journal, réglages"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a>
   <button class="thm" id="thmBtn" type="button" aria-label="Mode sombre"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="moon" d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></svg></button>
   <button class="sosb" id="sosOpen" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/></svg>SOS</button>
@@ -70,25 +71,22 @@
     <h1 id="hello">Bonsoir</h1>
     <p class="sig">Tu n'as pas besoin de tout maîtriser pour avancer.</p>
     <div class="hwrap"><p class="hbub" id="homeBub" aria-live="polite"></p><div class="hmasc" id="homeMasc" title="Touche ELYRA"></div></div>
-    <nav class="doors" aria-label="Que veux-tu faire ?">
-      <a class="door d1" id="talkHome" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg><b>Parler</b><span>à ELYRA</span></a>
-      <a class="door d2" href="#tcc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5C6 4.5 9 4.5 12 6c3-1.5 6-1.5 8-.5V19c-2-1-5-1-8 .5C9 18 6 18 4 19z"/><path d="M12 6v13.5"/></svg><b>Apprivoiser</b><span>mon anxiété</span></a>
-      <a class="door d3" href="#calme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21c0-6 0-9 0-12M12 9c-4 0-6-2-6-5 4 0 6 2 6 5zM12 13c4 0 6-2 6-5-4 0-6 2-6 5z"/></svg><b>Un moment</b><span>pour moi</span></a>
-    </nav>
   </div>
 
-  <form class="talkbar" id="talkBar" autocomplete="off">
-    <svg class="face" aria-hidden="true"><use href="#face"/></svg>
-    <input type="text" id="talkIn" maxlength="600" placeholder="Parle-moi… qu'est-ce qui se passe ?" aria-label="Écrire à ELYRA">
-    <button class="round" aria-label="Envoyer à ELYRA"><svg class="icon"><use href="#i-send"/></svg></button>
-  </form>
-  <div id="homeBes" class="home-bes"></div>
-  <div class="row quickrow"><button class="sage" id="quick">Respirer 1 minute</button><a class="btn ghost" href="#outils">Ma boîte à outils</a></div>
+  <div id="homeTop" class="hg"></div>
+
+  <div id="homeNow" class="home-now">
   <div id="homeNight"></div>
   <div id="homeBilan"></div>
+  <div id="homeUp"></div>
+  <div id="homeProg"></div>
+  <div id="homeTag"></div>
+  <div id="homeQst"></div>
+  <div id="homePlan"></div>
+  </div>
 
   <div class="card">
-    <h3>Comment ça va, là, maintenant ?</h3>
+    <h3>Noter mon humeur du moment</h3>
     <div class="row chips mt" id="moodQuick"></div>
     <div id="qStressBox" hidden>
       <p class="mt" style="font-weight:600">Ton niveau de stress : <span id="qsv">5</span>/10</p>
@@ -98,33 +96,7 @@
     <div id="sugg" hidden><p id="suggTxt" class="mt"></p><button class="ghost mt" id="suggGo">Y aller</button></div>
   </div>
 
-  <div id="homeUp"></div>
-  <div id="homeInq"></div>
-  <div id="homeGuide"></div>
-  <div id="homeQst"></div>
-  <div id="homePlan"></div>
-
-  <div class="sect"><h2>Pour toi, maintenant</h2></div>
-  <div class="tiles" id="homeTiles"></div>
-  <div id="homeHelp"></div>
-
-  <div class="card" id="homeTag"></div>
-  <div class="card" id="homeProg"></div>
-
-  <div class="card row between">
-    <div><h3>Mon kit de secours</h3><p class="sub" id="kitHint">Tes phrases, tes contacts, ce qui t'aide.</p></div>
-    <a class="btn ghost" href="#kit">Ouvrir</a>
-  </div>
-
-  <a href="#progres" style="text-decoration:none;color:inherit" aria-label="Voir mes progrès">
-  <div class="stats">
-    <div class="stat"><b id="stMin">0</b><span>min de calme cette semaine</span></div>
-    <div class="stat"><b id="stDays">0</b><span>jour(s) avec un petit pas</span></div>
-    <div class="stat"><b id="stMood">–</b><span>dernière humeur</span></div>
-  </div></a>
-
-  <div class="card qcard"><span class="tag ch">Pensée du jour</span><p class="quote mt" id="enc"></p></div>
-  <div class="card row between"><div><span class="tag">Comprendre</span><h3 class="mt" id="ficheDayT"></h3><p class="sub" id="ficheDayD"></p></div><button class="ghost" id="ficheDayGo">Lire</button></div>
+  <div id="homeMoi"></div>
   <p class="note">ELYRA ne pose pas de diagnostic et ne remplace pas un professionnel de santé. En cas d'urgence : <b>112</b>.</p>
 </section>
 
@@ -145,6 +117,7 @@
 
 <!-- CALME -->
 <section class="view" data-ph id="v-sante" style="--vph:url(photos/jardin.webp)" aria-labelledby="saT"><h1 id="saT">Santé & Équilibre</h1><p class="sub">Ton cycle, tes hormones, ton corps et ton alimentation, à ton rythme.</p><a class="ip-door" href="#vague" style="--ip:url(photos/lac.webp)"><span><b>Nerf vague & équilibre nerveux</b><small>Apprendre à retrouver le calme, naturellement · schéma, exercices, programmes</small></span><span aria-hidden="true">→</span></a><a class="ip-door" href="#mtc" style="--ip:url(photos/jardin.webp)"><span><b>Médecine chinoise</b><small>Les traditions du bien-être et de l'équilibre corporel · atlas d'acupression, séances</small></span><span aria-hidden="true">→</span></a><div id="santeBox"></div></section>
+<section class="view" data-ph id="v-esp" style="--vph:url(photos/lac.webp)" aria-labelledby="espT"><button class="back" data-back="accueil">‹ Accueil</button><h1 id="espT">Mes espaces</h1><p class="sub"></p><div id="espBox"></div></section>
 <section class="view" data-ph id="v-vague" style="--vph:url(photos/lac.webp)" aria-labelledby="vgT"><button class="back" data-back="sante">‹ Santé</button><h1 id="vgT">Nerf vague & équilibre nerveux</h1><p class="sub">Apprendre à retrouver le calme, naturellement.</p><div id="vgBox"></div></section>
 <section class="view" data-ph id="v-guide" style="--vph:url(photos/relax.webp)" aria-labelledby="guT"><button class="back" data-back="accueil">‹ Accueil</button><h1 id="guT">Comment te sens-tu ?</h1><p class="sub">ELYRA te propose un enchaînement, et l'ajuste avec toi.</p><div id="guBox"></div></section>
 <section class="view" data-ph id="v-mtc" style="--vph:url(photos/jardin.webp)" aria-labelledby="mtcT"><button class="back" data-back="sante">‹ Santé</button><h1 id="mtcT">Médecine chinoise</h1><p class="sub">Les traditions du bien-être et de l'équilibre corporel.</p><div id="mtcBox"></div></section>
@@ -654,6 +627,7 @@
 <script src="mtc.js"></script>
 <script src="vague.js"></script>
 <script src="guide.js"></script>
+<script src="espaces.js"></script>
 <script src="photos/recettes/index.js"></script>
 <script src="recettes.js"></script>
 <script src="programmes.js"></script>

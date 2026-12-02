@@ -947,3 +947,64 @@ button.sm,.btn.sm{padding:6px 12px;font-size:.88em;min-height:0;margin-top:10px}
 .gu-etats .pga{width:100%}.gu-plan{padding-left:22px;margin:10px 0 0}.gu-plan li{margin:8px 0;line-height:1.4}.gu-plan li.fait{opacity:.6}.gu-plan li.cur b{color:var(--lav)}
 .gu-apres{background:var(--champs,#F3EBDD);border-radius:14px;padding:12px;margin-top:10px}.gu-msg{background:color-mix(in srgb,var(--sage) 18%,transparent);border-radius:12px;padding:8px 12px}
 .gu-fin{margin-top:10px}
+/* Accueil rangé : guide, recherche, « Mes espaces » */
+.hg{display:flex;flex-direction:column;gap:12px;margin:6px 0 18px}
+.hg-guide{position:relative;display:flex;align-items:center;gap:14px;padding:18px 16px;border-radius:26px;text-decoration:none;color:#2E2650;overflow:hidden;
+ background:linear-gradient(125deg,#CFC6F4 0%,#E6DDF6 45%,#F6E7CC 100%);box-shadow:0 10px 28px -14px rgba(101,82,200,.55),inset 0 1px 0 rgba(255,255,255,.6)}
+.hg-guide::after{content:"";position:absolute;right:-30px;top:-40px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.55),transparent 70%)}
+.hg-orb{flex:0 0 54px;height:54px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0%,#E9E2FF 30%,#A99CEC 70%,#8FD6CB 100%);box-shadow:0 0 0 6px rgba(255,255,255,.35),0 6px 18px -4px rgba(101,82,200,.6);animation:hgB 5s ease-in-out infinite}
+@keyframes hgB{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+.hg-t{flex:1;display:flex;flex-direction:column;gap:3px;position:relative;z-index:1}.hg-t b{font-family:"DM Serif Display",Georgia,serif;font-weight:400;font-size:1.32rem;line-height:1.15}.hg-t small{font-size:.9rem;opacity:.85}
+.hg-ch{width:20px;height:20px;flex:0 0 20px;opacity:.6;position:relative;z-index:1}
+.hg-search{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 16px;box-shadow:0 6px 18px -14px rgba(41,41,67,.5)}
+.hg-search .es-ic{width:20px;height:20px;color:var(--lavd)}.hg-search input{flex:1;border:0;background:transparent;font:inherit;color:inherit;padding:10px 0;outline:none;min-width:0}
+.hg-res{display:flex;flex-direction:column;gap:6px}
+.hg-h{font-size:1.35rem;margin:10px 2px 0}
+.hg-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.hg-tile{position:relative;display:flex;flex-direction:column;justify-content:space-between;min-height:142px;padding:12px;border-radius:22px;overflow:hidden;text-decoration:none;color:#fff;isolation:isolate;
+ background:var(--c);box-shadow:0 12px 24px -16px rgba(41,41,67,.7);transition:transform .2s}
+.hg-tile::before{content:"";position:absolute;inset:0;z-index:-2;background:var(--ph) center/cover no-repeat;transform:scale(1.02);transition:transform .5s}
+.hg-tile::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(30,24,48,0) 25%,rgba(30,24,48,.68) 100%),linear-gradient(160deg,color-mix(in srgb,var(--c) 35%,transparent),transparent 55%)}
+.hg-tile:active{transform:scale(.97)}.hg-tile:hover::before{transform:scale(1.07)}
+.hg-ti{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:14px;background:rgba(255,255,255,.82);color:var(--c,#6552C8);box-shadow:0 4px 12px -6px rgba(0,0,0,.35)}
+.hg-ti .es-ic{width:21px;height:21px}
+.hg-tt{display:flex;flex-direction:column;gap:2px}.hg-tt b{font-family:"DM Serif Display",Georgia,serif;font-weight:400;font-size:1.12rem;line-height:1.12;text-shadow:0 1px 8px rgba(0,0,0,.35)}.hg-tt small{font-size:.78rem;opacity:.92;line-height:1.25}
+.hg-moi{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:20px;background:var(--champs);color:inherit;text-decoration:none;border:1px solid color-mix(in srgb,var(--champ) 40%,transparent)}
+.hg-moi .hg-ti{--c:#8A6414}.hg-moi span:nth-child(2){flex:1;display:flex;flex-direction:column}.hg-moi small{opacity:.75}
+.es-list{display:flex;flex-direction:column;gap:10px}
+.es-item{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;cursor:pointer;box-shadow:0 8px 20px -18px rgba(41,41,67,.6)}
+.es-item>span:nth-child(2){flex:1;display:flex;flex-direction:column;gap:2px}.es-item small{opacity:.72}
+.es-dot{display:inline-flex;align-items:center;justify-content:center;flex:0 0 40px;height:40px;border-radius:14px;background:color-mix(in srgb,var(--c) 18%,var(--card));color:var(--c)}.es-dot .es-ic{width:21px;height:21px}
+.es-first{background:linear-gradient(125deg,color-mix(in srgb,var(--c) 26%,var(--card)),var(--card));border-color:color-mix(in srgb,var(--c) 40%,var(--line))}
+.es-autres{display:flex;flex-wrap:wrap;gap:8px}.es-chip{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;border:1px solid color-mix(in srgb,var(--c) 45%,var(--line));background:color-mix(in srgb,var(--c) 10%,var(--card));color:inherit;font:inherit;font-size:.9rem;cursor:pointer}
+.es-chip .es-ic{width:17px;height:17px;color:var(--c)}
+@media (prefers-reduced-motion:reduce){.hg-orb{animation:none}.hg-tile,.hg-tile::before{transition:none}}
+[data-theme=dark] .hg-guide{color:#EEE9FF;background:linear-gradient(125deg,#3D3470 0%,#2E2A52 50%,#3A3242 100%);box-shadow:0 10px 28px -14px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.08)}
+[data-theme=dark] .hg-guide::after{background:radial-gradient(circle,rgba(169,156,236,.25),transparent 70%)}
+[data-theme=dark] .hg-orb{box-shadow:0 0 0 6px rgba(169,156,236,.15),0 6px 18px -4px rgba(0,0,0,.6)}
+@media (prefers-reduced-motion:reduce){.hg-orb{animation:none}}
+/* En-tête : parler à ELYRA, à côté du logo */
+.talkb{margin-left:2px;margin-right:auto;background:var(--lav);border-color:transparent;color:#fff;box-shadow:0 6px 16px -8px rgba(101,82,200,.7)}
+.talkb~.moib{margin-left:0}
+/* Accueil : tuile « Toutes les pratiques » sur toute la largeur */
+.hg-wide{grid-column:1/-1;min-height:118px}
+.hg-wide .hg-tt small{max-width:30ch}
+/* Ce qui dépend du moment : rien n'apparaît s'il n'y a rien */
+.home-now>div:empty{display:none}
+#homeMoi{margin:4px 0 14px}
+/* Page « Toutes les pratiques » */
+.pr-list{display:flex;flex-direction:column;gap:8px;margin-bottom:6px}
+.pr-fam{border:1px solid var(--line);background:var(--card);border-radius:18px;overflow:hidden;transition:box-shadow .2s}
+.pr-fam.on{box-shadow:0 10px 24px -18px rgba(41,41,67,.6)}
+.pr-h{display:flex;align-items:center;gap:10px;width:100%;padding:13px 14px;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer;min-height:0}
+.pr-h>span{flex:1;display:flex;flex-direction:column;gap:2px}.pr-h small{opacity:.7;font-size:.86rem}
+.pr-h i{font-style:normal;font-size:.8rem;min-width:26px;text-align:center;padding:2px 8px;border-radius:999px;background:var(--lavs);color:var(--lavd)}
+.pr-ch{width:18px;height:18px;opacity:.5;transition:transform .2s}.pr-fam.on .pr-ch{transform:rotate(90deg)}
+.pr-items{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.pr-it{display:flex;justify-content:space-between;align-items:baseline;gap:10px;width:100%;padding:11px 14px 11px 18px;background:none;border:0;border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent);color:inherit;font:inherit;text-align:left;cursor:pointer;min-height:0}
+.pr-it:last-child{border-bottom:0}.pr-it b{font-weight:500}.pr-it small{flex:none;opacity:.6;font-size:.82rem}
+.pr-it:active{background:var(--lavs)}
+/* Héros plus court maintenant que les portes sont parties : le guide remonte */
+#v-accueil .hero{min-height:0;padding-bottom:14px}
+#v-accueil .hmasc{height:128px;width:128px;margin-top:-6px}
+#v-accueil .hwrap{align-items:center}

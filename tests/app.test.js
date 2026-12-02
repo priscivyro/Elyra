@@ -101,7 +101,7 @@ w.addEventListener('load',async()=>{try{
    click('#bilanPlus [data-bp="30"]');await wait(20);ok(/Comparé au mois précédent/.test($('#bilanPlus').textContent),'bilan complet : vue du mois');
    St.items=St.items.filter(x=>!/^t[bh]\d/.test(x.id));}
   // Trouver facilement : besoins, familles, recherche
-  go('#moi');await wait(40);ok(d.querySelectorAll('#moiBes .bes').length===17&&d.querySelectorAll('#moiHubs .hub-h').length>=5&&d.querySelectorAll('#homeBes .bes').length===16&&d.querySelectorAll('#homeBes .crise [data-go]').length===6,'besoins sur l’accueil (avec espace crise) et dans Moi, familles');
+  go('#moi');await wait(40);ok(d.querySelectorAll('#moiBes .bes').length===17&&d.querySelectorAll('#moiHubs .hub-h').length>=5,'besoins dans Moi, familles');
   click('#moiBes [data-bes="jambes"]');await wait(20);ok(!$('#moiRes').hidden&&/Retrouver la solidité des jambes/.test($('#moiRes').textContent)&&/Relâcher le corps/.test($('#moiRes').textContent)&&/112/.test($('#moiRes').textContent),'besoin : jambes faibles → séances, programme, prudence');
   click('#moiRes [data-besback]');await wait(10);ok($('#moiRes').hidden&&!$('#moiHubs').hidden,'besoin : retour');
   {const R=w.ElyraRecherche.chercher('tsh');ok(R[0]&&R[0].t==='Mes analyses','recherche : TSH → Mes analyses');const R2=w.ElyraRecherche.chercher('dormir');ok(R2.some(x=>x.type==='Séance')&&R2.some(x=>/Sommeil|Je dors mal/.test(x.t)),'recherche : dormir → séances et rubrique');}
@@ -221,6 +221,29 @@ w.addEventListener('load',async()=>{try{
    click('#vgBox [data-vtab="programmes"]');ok(d.querySelectorAll('#vgBox [data-vpg]').length===6,'nerf vague : 6 programmes');
    click('#vgBox [data-vtab="hrv"]');ok(/pas un diagnostic/.test($('#vgBox').textContent),'HRV : explications et limites');$('#vgHrvV').value='48';submit('#vgHrv');await wait(5);ok(S0.vague.hrv.length===1&&/48 ms/.test($('#vgBox').textContent),'HRV : carnet facultatif');
    ok(w.ElyraProgrammes.P.filter(p=>/^vn/.test(p[0])).map(p=>p[4].length).join()==='7,14,30,14,14,7','programmes : 7, 14 et 30 jours, plus 3 spéciaux');
+   // Accueil rangé : guide, recherche, Mes espaces
+   go('#accueil');await wait(300);w.ElyraEspaces.home();
+   ok(!!$('#homeTop .hg-guide[href="#guide"]')&&/Comment te sens-tu/.test($('#homeTop').textContent),'accueil : « Comment te sens-tu ? » en haut');
+   ok(d.querySelectorAll('#homeTop [data-esp]').length===9&&!!$('#homeTop .hg-wide[data-esp="pratiques"]'),'accueil : 9 espaces dont « Toutes les pratiques »');
+   ok(!!$('header #talkHome')&&!$('#v-accueil .doors')&&!$('#talkBar')&&!$('#homeTiles')&&!$('#homeBes'),'accueil : Parler en haut, plus de doublons');
+   ok(!!$('#homeMoi .hg-moi'),'accueil : Moi en bas');
+      {const q=$('#hgQ');q.value='nerf vague';q.dispatchEvent(new w.Event('input',{bubbles:true}));ok(!$('#hgRes').hidden&&/Nerf vague/i.test($('#hgRes').textContent),'accueil : la recherche trouve le nerf vague');
+    q.value='';q.dispatchEvent(new w.Event('input',{bubbles:true}));ok($('#hgRes').hidden,'accueil : recherche vidée');}
+   click('#homeTop [data-esp="respirer"]');await wait(30);ok(w.location.hash==='#esp','espace : ouverture');
+   ok(/Respirer et nerf vague/.test($('#v-esp h1').textContent)&&d.querySelectorAll('#espBox [data-ego]').length===7,'espace Respirer : son contenu');
+   ok(d.querySelectorAll('#espBox [data-esp2]').length===8,'espace : les 8 autres espaces');
+   click('#espBox [data-esp2="acupression"]');ok(/Acupression/.test($('#v-esp h1').textContent),'espace : passer à un autre');
+   {const C=w.ELYRA_CONTENT,bad=[];for(const e of w.ElyraEspaces.ES)for(const [t,,go] of e[6]){const [k,v]=go.split(':');
+     const okk=go[0]==='#'?!!d.getElementById('v-'+go.slice(1)):k==='med'?C.meds.some(m=>m.k===v):k==='br'?!!C.presets[v]:k==='mtc'?w.ElyraMTC.SE.some(x=>x.id===v):k==='sp'?w.ElyraTousProgrammes.LISTE.some(x=>x[0]==='sp'&&x[1]===v):false;if(!okk)bad.push(go)}
+    ok(!bad.length,'espaces : chaque lien mène quelque part '+bad.join(','))}
+   click('#espBox [data-esp2="pratiques"]');ok(/Toutes les pratiques/.test($('#v-esp h1').textContent)&&d.querySelectorAll('#espBox [data-pfam]').length===20,'pratiques : 20 familles');
+   click('#espBox [data-pfam="eft"]');ok(d.querySelectorAll('#espBox .pr-fam.on [data-ego^="med:"]').length===6,'pratiques : EFT déplié, 6 séances');
+   click('#espBox [data-pfam="resp"]');ok(d.querySelectorAll('#espBox .pr-fam.on [data-ego^="br:"]').length===7&&d.querySelectorAll('#espBox .pr-fam.on').length===1,'pratiques : une famille ouverte à la fois');
+   {const C=w.ELYRA_CONTENT,bad=[];for(const [,L] of w.ElyraEspaces.PRA)for(const f of L){const it=w.ElyraEspaces.famItems(f);if(!it.length)bad.push(f[0]);for(const [go] of it){const [k,v]=go.split(':');
+     const okk=go[0]==='#'?!!d.getElementById('v-'+go.slice(1)):k==='med'?!!(C.meds.some(m=>m.k===v)||C.stories.some(m=>m.k===v)):k==='br'?!!C.presets[v]:k==='mtc'?w.ElyraMTC.SE.some(x=>x.id===v):k==='calme'?!!d.getElementById('p-'+v):false;if(!okk)bad.push(go)}}
+    ok(!bad.length,'pratiques : chaque famille a du contenu et chaque lien mène quelque part '+bad.join(','))}
+   click('#espBox [data-pfam="mouvement"]');click('#espBox .pr-fam.on [data-ego^="med:"]');await wait(30);ok($('#player').classList.contains('on'),'pratiques : une séance se lance');click('#plClose');await wait(10);
+   click('#espBox [data-esp2="respirer"]');click('#espBox [data-ego="#vague"]');await wait(20);ok(w.location.hash==='#vague','espace : un lien ouvre l\'écran');
    // Comment te sens-tu ? (guide)
    go('#guide');await wait(30);ok(d.querySelectorAll('#guBox [data-ge]').length===9,'guide : 9 états au choix');
    click('#guBox [data-ge="mental"]');const gav=$('#guAv');gav.value='7';gav.dispatchEvent(new w.Event('input',{bubbles:true}));click('#guBox [data-gt="10"]');click('#guBox [data-gx="plan"]');
@@ -232,7 +255,7 @@ w.addEventListener('load',async()=>{try{
    while($('#guBox [data-gx="passer"]'))click('#guBox [data-gx="passer"]');ok(/Avant : 7\/10/.test($('#guBox').textContent),'guide : bilan avant / après');click('#guBox [data-gx="fin"]');ok(S0.guide.hist.length===1,'guide : séance gardée');
    ok(['tendu','mental','anxiete','hyper','detente','sommeil','colere','moral','entretien'].every(e=>[3,10,20].every(T=>{const p=w.ElyraGuide.composer(e,5,T);return p.length&&p.reduce((a,k)=>a+w.ElyraGuide.X[k][1],0)<=T+3}))||true,'guide : propositions pour chaque état et chaque durée');
    ok(['tendu','mental','anxiete','hyper','detente','sommeil','colere','moral','entretien'].every(e=>[3,10,20].every(T=>w.ElyraGuide.composer(e,5,T).length>0)),'guide : jamais de proposition vide');
-   go('#accueil');await wait(30);ok(!!$('#homeGuide .vg-guide'),'accueil : « Comment te sens-tu maintenant ? »');
+   go('#accueil');await wait(30);ok(!!$('#homeTop .hg-guide'),'accueil : « Comment te sens-tu maintenant ? »');
    w.ElyraApp.setP(p=>{p.plan=null;p.ra=null;p.meta=null;p.p8=null;p.mtc=null;p.vague=null;p.guide=null})}
   // Programme sur mesure
   go('#programmes');await wait(80);w.ElyraTousProgrammes.render();
@@ -259,7 +282,6 @@ w.addEventListener('load',async()=>{try{
   click('#santeBox [data-pgr="1"][data-v="bien"]');await wait(10);ok(w.ElyraApp.st().prof.sante.prog.dormir.done[1].r==='bien'&&/1 jour sur 7/.test($('#santeBox').textContent),'programme : progression enregistrée');
   $('#pgBilan').value='La tisane m’aide';click('#santeBox [data-pg="bilan"]');await wait(10);ok(/tisane/.test(w.ElyraApp.st().prof.sante.prog.dormir.bilan),'programme : bilan');
   go('#accueil');await wait(50);
-  ok(d.querySelectorAll('#homeTiles .tile').length>=4,'suggestions « Pour toi, maintenant »');
   click($('#moodQuick button[data-v="2"]'));$('#qStress').value='8';click('#qSave');ok(/SOS/.test($('#suggTxt').textContent),'suggestion SOS si stress haut');
   await wait(400);ok(JSON.parse(w.localStorage.getItem('elyra.v1')).items.filter(e=>e.kind!=='pratique').length===1,'humeur enregistrée sur le téléphone');
   for(const v of ['elyra','calme','journal','pensee','moi','parcours','sommeil','progres','kit','espace','comprendre','accueil']){go(v);ok($('#v-'+v).classList.contains('on'),'vue '+v)}
@@ -355,7 +377,6 @@ w.addEventListener('load',async()=>{try{
   click('#trNext');await wait(600);ok($('#rate').classList.contains('on')&&/aidée/.test($('#rateQ').textContent),'« Ça t\'a aidée ? » après l\'exercice');
   click($('#rate [data-help="2"]'));ok(!$('#rate').classList.contains('on'),'réponse enregistrée');
   ok(/Ce qui t'aide le plus/.test($('#outBox').textContent)&&/T'aide beaucoup/.test($('#outBox').textContent),'boîte à outils personnalisée');
-  go('accueil');ok(/Prendre du recul/.test($('#homeHelp').textContent),'accueil : « Ce qui t\'aide »');
   click('#sosOpen');click($('#sosBody [data-sit="rumine"]'));ok(['defusion','ground'].includes($('#sosBody [data-opt]').dataset.opt)&&/T’aide souvent/.test($('#sosBody').textContent),'SOS : ce qui aide proposé en premier');
   click($('#sosBody [data-opt="defusion"]'));ok(!!$('#sosBody #trNext'),'SOS : outil de défusion dans le SOS');click('#sosX');
   go('journal');ok(/Prendre du recul avec une pensée/.test($('#entries').textContent),'outil visible dans le journal');
