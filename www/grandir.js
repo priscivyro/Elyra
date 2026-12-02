@@ -12,7 +12,7 @@ const P=()=>{const p=A.st().prof;if(!p.gr||typeof p.gr!=='object')p.gr={};const 
   for(const k of ['fav'])if(!Array.isArray(g[k]))g[k]=[];for(const k of ['fait','der','lu'])if(!g[k]||typeof g[k]!=='object')g[k]={};
   if(!g.val||typeof g.val!=='object')g.val={};for(const k of ['choix','top'])if(!Array.isArray(g.val[k]))g.val[k]=[];for(const k of ['vie','geste'])if(!g.val[k]||typeof g.val[k]!=='object')g.val[k]={};
   if(!g.forces||typeof g.forces!=='object')g.forces={};if(!Array.isArray(g.forces.top))g.forces.top=[];if(!Array.isArray(g.forces.log))g.forces.log=[];
-  if(!Array.isArray(g.bilan))g.bilan=[];return g};
+  if(!Array.isArray(g.bilan))g.bilan=[];if(!g.pc||typeof g.pc!=='object')g.pc={};if(!g.defis||typeof g.defis!=='object')g.defis={};if(!g.defis.fait||typeof g.defis.fait!=='object')g.defis.fait={};return g};
 const save=f=>setP(()=>f(P()));
 const toast=m=>{try{A.toast(m)}catch(e){}};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -57,6 +57,9 @@ function suggestions(){const g=P(),th=g.prof.themes,items=[];
   for(const f of D.FICHES){let s=0;if(th.includes(f[1]))s+=2;if(!g.lu[f[0]])s+=2;items.push({s,go:'fiche:'+f[0],t:f[2],d:f[3],tag:'Comprendre'})}
   if(!g.val.top.length)items.push({s:3+(th.includes('soi')?2:0),go:'valeurs',t:'Mes valeurs',d:'Ce qui compte vraiment pour toi.',tag:'Mieux se connaître'});
   if(!g.forces.top.length)items.push({s:3+(th.includes('soi')?2:0),go:'forces',t:'Mes forces',d:'Ce qui est déjà là, en toi.',tag:'Mieux se connaître'});
+  const anx=Object.keys((A.st().prof.tag||{}).m||{}).length>0||!!(A.st().prof.prog||{}).id;
+  if(anx)for(const x of items)if(/conf-jugement|men-incert|prediction|incertitude|conf-compassion/.test(x.go))x.s+=2;
+  if(!Object.keys(g.pc).length)for(const p of D.PARCOURS||[])items.push({s:2+(th.includes(p[3])?2:0),go:'pc:'+p[0],t:p[1],d:p[2],tag:'Parcours · '+p[5].length+' jours'});
   items.sort((a,b)=>b.s-a.s);const top=items.filter(x=>x.s>=items[0].s-1).slice(0,5);return top[jour()%top.length]}
 function home(){const g=P(),h=new Date().getHours(),nm=A.st().prof.name;entete('Grandir','Grandir. Se comprendre. S\'épanouir.','montgolfiere');
   const s=suggestions(),nEx=Object.values(g.fait).reduce((a,b)=>a+b,0),nLu=Object.keys(g.lu).length,obj=g.prof.obj.filter(o=>!o.fait);
@@ -68,6 +71,7 @@ function home(){const g=P(),h=new Date().getHours(),nm=A.st().prof.name;entete('
    <button class="gr-mini" data-go="profil">${ic('moi')}<b>Mon profil</b><small>${obj.length?obj.length+' objectif'+(obj.length>1?'s':''):'Objectifs, thèmes'}</small></button></div>
   <h2 class="hg-h">Les huit univers</h2>
   <div class="hg-grid gr-univ">${D.U.map(([id,t,s2,ph,c,i,ok])=>`<button class="hg-tile" data-go="u:${id}" style="--ph:url(photos/${ph}.webp);--c:${c}"><span class="hg-ti">${ic(i)}</span>${ok?'':'<i class="gr-bientot">Bientôt complet</i>'}<span class="hg-tt"><b>${H(t)}</b><small>${H(s2)}</small></span></button>`).join('')}</div>
+  ${pcHome()}
   ${obj.length?`<h2 class="hg-h">Mes objectifs</h2><div class="gr-list">${obj.slice(0,3).map(o=>`<button class="gr-row" data-go="profil"><span><b>${esc(o.txt)}</b><small>${o.u&&U(o.u)?H(U(o.u)[1]):'Objectif personnel'}</small></span>${ic('fleche','gr-ch')}</button>`).join('')}</div>`:''}
   <p class="gr-prog" aria-label="Ta progression">${nEx} exercice${nEx>1?'s':''} fait${nEx>1?'s':''} · ${g.j.length} entrée${g.j.length>1?'s':''} au journal · ${nLu} fiche${nLu>1?'s':''} lue${nLu>1?'s':''}</p>
   <p class="note">${H("Ces contenus s'appuient sur des approches reconnues (TCC, ACT, psychologie positive, pleine conscience). Ce sont des outils de bien-être : ils ne remplacent pas un accompagnement par un professionnel.")}</p>`}
@@ -75,11 +79,14 @@ function home(){const g=P(),h=new Date().getHours(),nm=A.st().prof.name;entete('
 /* ---------- Univers ---------- */
 function univers(id){const u=U(id);if(!u)return home();entete(u[1],u[2],u[3]);const g=P();
   const outils=id==='emotions'?[['roue','La roue des émotions','Trouver le mot juste pour ce que tu ressens','roue'],['ex:analyse','Analyser une situation','Faits, émotions, pensées, besoins','loupe']]
-   :id==='soi'?[['carte','Ma carte','Ce que tu découvres sur toi, réuni','carte'],['valeurs','Mes valeurs','Ce qui compte vraiment','boussole'],['forces','Mes forces','Ce qui est déjà là','etoile'],['bilan','Mes besoins','Un petit bilan de ce qui te nourrit','coeur']]:[];
-  const fiches=D.FICHES.filter(f=>f[1]===id),exos=D.EX.filter(e=>e[1]===id&&!['analyse'].includes(e[0]));
+   :id==='soi'?[['carte','Ma carte','Ce que tu découvres sur toi, réuni','carte'],['valeurs','Mes valeurs','Ce qui compte vraiment','boussole'],['forces','Mes forces','Ce qui est déjà là','etoile'],['bilan','Mes besoins','Un petit bilan de ce qui te nourrit','coeur']]
+   :id==='confiance'?[['defis','Mes défis','De petits pas pour oser','cible'],['ex:reussites','Mes réussites','Trois réussites du jour','etoile'],['ex:critique','Ma voix critique','Lui répondre autrement','bulle'],['ex:pausecomp','Pause de bienveillance','Trois phrases, trois minutes','coeur']]
+   :id==='mental'?[['ex:pieges','Repérer le piège','Les pensées qui déforment','loupe'],['ex:defusion','Prendre de la distance','Avoir une pensée sans l\'être','pensee'],['ex:rumination','Sortir d\'une rumination','Du pourquoi au comment','boussole'],['ex:troisbonnes','Trois bonnes choses','Le soir, ce qui a été bon','soleil']]:[];
+  const fiches=D.FICHES.filter(f=>f[1]===id),exos=D.EX.filter(e=>e[1]===id&&!outils.some(o=>o[0]==='ex:'+e[0])),pcs=(D.PARCOURS||[]).filter(x=>x[3]===id);
   const deja=(D.DEJA[id]||[]).map(([go,t,d])=>`<button class="gr-row" data-sortie="${esc(go)}"><span><b>${H(t)}</b><small>${H(d)}</small></span>${ic('fleche','gr-ch')}</button>`).join('');
   return `${back()}<p class="gr-intro" style="--c:${u[4]}">${H(D.INTRO[id])}</p>
   ${u[6]?`${outils.length?`<div class="gr-outils">${outils.map(([go,t,d,i])=>`<button class="gr-outil" data-go="${go}" style="--c:${u[4]}">${ic(i)}<b>${H(t)}</b><small>${H(d)}</small></button>`).join('')}</div>`:''}
+   ${pcs.length?`<h2 class="hg-h">Parcours</h2><div class="gr-list">${pcs.map(pcRow).join('')}</div>`:''}
    <h2 class="hg-h">Comprendre</h2><div class="gr-list">${fiches.map(f=>`<button class="gr-row" data-go="fiche:${f[0]}"><span><b>${H(f[2])}</b><small>${H(f[3])}</small></span>${g.lu[f[0]]?'<i class="gr-lu">lu</i>':''}${ic('fleche','gr-ch')}</button>`).join('')}</div>
    <h2 class="hg-h">Exercices</h2><div class="gr-list">${exos.map(e=>`<button class="gr-row" data-go="ex:${e[0]}"><span><b>${H(e[2])}</b><small>${H(e[3])} · ${e[4]} min</small></span>${g.fait[e[0]]?`<i class="gr-lu">fait ${g.fait[e[0]]}×</i>`:''}${ic('fleche','gr-ch')}</button>`).join('')}</div>`
   :`<div class="card gr-soon"><span class="tag">Bientôt dans cet univers</span><ul>${(D.BIENTOT[id]||[]).map(x=>`<li>${H(x)}</li>`).join('')}</ul><p class="sub">Cet univers se construit. En attendant, voici ce qui existe déjà dans ELYRA.</p></div>`}
@@ -262,13 +269,56 @@ function carte(){entete('Ma carte','Ce que tu découvres sur toi, réuni au mêm
   ${bloc('Mes protections','#B89BA6',pt&&rv(pt,'prot')?tags(rv(pt,'prot').split(' · ')):'','ex:protections','Ce que tu fais pour ne pas avoir mal.')}
   </div><p class="note">${H("Cette carte change avec toi. Elle ne dit pas qui tu es : elle rassemble ce que tu as choisi d'explorer.")}</p>`}
 
+/* ---------- Parcours ---------- */
+const PC=id=>(D.PARCOURS||[]).find(p=>p[0]===id);
+const pcEtat=id=>P().pc[id];
+const pcFaits=id=>Object.keys((pcEtat(id)||{}).done||{}).length;
+const pcProchain=id=>{const p=PC(id),e=pcEtat(id)||{};return p[5].findIndex((_,i)=>!(e.done||{})[i])};
+function pcRow(p){const n=pcFaits(p[0]),L=p[5].length,u=U(p[3]);return `<button class="gr-row gr-pcrow" data-go="pc:${p[0]}" style="--c:${u[4]}"><span><b>${H(p[1])}</b><small>${H(p[2])}</small>${n?`<i class="gr-mini-bar"><em style="width:${n/L*100}%"></em></i>`:''}</span>${n===L?'<i class="gr-lu">terminé</i>':n?`<i class="gr-lu">${n}/${L}</i>`:''}${ic('fleche','gr-ch')}</button>`}
+function pcHome(){const en=Object.keys(P().pc).filter(id=>PC(id)&&pcFaits(id)<PC(id)[5].length);
+  return `<h2 class="hg-h">Mes parcours</h2><div class="gr-list">${en.map(id=>pcRow(PC(id))).join('')}<button class="gr-row" data-go="parcours"><span><b>${en.length?'Tous les parcours':'Choisir un parcours'}</b><small>${(D.PARCOURS||[]).length} parcours de 7 et 14 jours</small></span>${ic('fleche','gr-ch')}</button></div>`}
+function parcours(){entete('Les parcours','Un petit pas par jour, à ton rythme.','route');
+  return `${back()}<p class="gr-aide">${H("Chaque jour : une explication, une notion, un exercice, une question et une petite action. Tu peux faire une pause quand tu veux et reprendre où tu en étais : rien ne se perd.")}</p>
+  <div class="gr-list">${(D.PARCOURS||[]).map(pcRow).join('')}</div>`}
+function pcPage(id){const p=PC(id);if(!p)return parcours();const u=U(p[3]),e=pcEtat(id),L=p[5].length,n=pcFaits(id),k=pcProchain(id);entete(p[1],p[2],p[4]);
+  const pause=e&&e.t&&Date.now()-e.t>3*864e5&&k>=0;
+  return `${back()}${pause?`<div class="card gr-retour"><p>${H("Content{|e} de te retrouver. Tu reprends où tu veux : il n'y a pas de retard, seulement ton rythme.")}</p></div>`:''}
+  <div class="gr-pchead" style="--c:${u[4]}"><div class="gr-pbar"><i style="width:${n/L*100}%"></i></div><small>${n} jour${n>1?'s':''} sur ${L}</small>
+  ${k>=0?`<button class="main" data-go="jour:${id}|${k}">${n?'Continuer : jour '+(k+1):'Commencer le jour 1'}</button>`:`<p class="gr-fin">${H("Parcours terminé. Bravo pour ce chemin : tu peux revenir sur n'importe quel jour.")}</p>`}</div>
+  <div class="gr-jours">${p[5].map((d,i)=>{const f=e&&e.done&&e.done[i];return `<button class="gr-jour${f?' fait':''}${i===k?' cur':''}" data-go="jour:${id}|${i}"><i>${f?'✓':i+1}</i><span><b>${H(d[0])}</b><small>${H(d[3][1])}</small></span></button>`}).join('')}</div>`}
+function jourPage(arg){const [id,si]=String(arg).split('|'),i=+si,p=PC(id);if(!p||!p[5][i])return parcours();const d=p[5][i],u=U(p[3]),e=pcEtat(id)||{},f=(e.done||{})[i];
+  entete('Jour '+(i+1)+' · '+d[0],p[1],p[4]);const r=(e.rep||{})[i]||'',act=(e.act||{})[i];
+  return `${back()}<div class="gr-day" style="--c:${u[4]}">
+  <section class="gr-sec app"><span class="gr-lab">Aujourd'hui</span><p>${H(d[1])}</p></section>
+  <section class="gr-sec sci"><span class="gr-lab">La notion</span><p>${H(d[2])}</p></section>
+  <section class="gr-sec ex"><span class="gr-lab">L'exercice</span><button class="gr-row gr-dayex" data-dgo="${esc(d[3][0])}"><span><b>${H(d[3][1])}</b></span>${ic('fleche','gr-ch')}</button></section>
+  <section class="gr-sec intro"><span class="gr-lab">La question</span><p>${H(d[4])}</p><textarea id="grDQ" rows="4" maxlength="3000" aria-label="Ta réponse" placeholder="Ta réponse, si tu veux (elle ira dans ton journal)">${esc(r)}</textarea></section>
+  <section class="gr-sec app"><span class="gr-lab">La petite action</span><p>${H(d[5])}</p><button class="gr-chip${act?' on':''}" data-dact="${id}|${i}">${act?'✓ Je m\'y engage':'Je m\'y engage'}</button></section>
+  <div class="row gr-nav">${f?`<span class="gr-lu">Jour terminé</span><button class="ghost" data-dfin="${id}|${i}">Enregistrer ma réponse</button>`:`<button class="main" data-dfin="${id}|${i}">Journée terminée</button>`}</div></div>`}
+function finJour(arg){const [id,si]=arg.split('|'),i=+si,p=PC(id),d=p[5][i],txt=($('#grDQ')||{}).value||'',deja=((pcEtat(id)||{}).done||{})[i];
+  save(g=>{const e=g.pc[id]=g.pc[id]||{start:Date.now(),done:{},rep:{},act:{}};e.done=e.done||{};e.rep=e.rep||{};e.done[i]=e.done[i]||Date.now();e.t=Date.now();
+    const old=e.rep[i];e.rep[i]=txt.trim();
+    if(txt.trim()&&txt.trim()!==old){const titre=G(p[1])+' · jour '+(i+1),ex=g.j.find(x=>x.pc===id+'|'+i);if(ex){ex.txt=txt.trim();ex.maj=Date.now()}else g.j.unshift({id:uid(),t:Date.now(),cat:'prise',titre,txt:'',rep:[[G(d[4]),txt.trim()]],pc:id+'|'+i})}
+    g.fait['pc:'+id]=Object.keys(e.done).length});
+  if(deja){toast('Réponse enregistrée');return render()}
+  const n=pcFaits(id);toast(n===p[5].length?'Parcours terminé. Bravo !':'Jour '+(i+1)+' terminé');ui.p='pc';ui.arg=id;ui.pile=ui.pile.filter(x=>!(x[0]==='jour'));render();try{window.scrollTo(0,0)}catch(e){}}
+
+/* ---------- Défis ---------- */
+function defiDuJour(){const f=P().defis.fait,L=D.DEFIS||[];const niv=[1,2,3].find(n=>L.some((d,i)=>d[0]===n&&!f[i]));if(!niv)return -1;
+  const c=L.map((d,i)=>i).filter(i=>L[i][0]===niv&&!f[i]);return c[jour()%c.length]}
+function defis(){entete('Mes défis','De petits pas pour gagner en confiance.','force');const f=P().defis.fait,L=D.DEFIS||[],k=defiDuJour(),n=Object.keys(f).length;
+  return `${back()}${k>=0?`<div class="card gr-defi"><span class="tag">Le défi du jour</span><h3 class="mt">${H(L[k][1])}</h3><div class="row mt"><button class="main" data-defi="${k}">Relevé !</button></div></div>`:`<div class="card"><p>${H("Tu as relevé tous les défis. Bravo ! Tu peux les refaire, ou en inventer d'autres.")}</p></div>`}
+  <p class="gr-aide">${H("Trois niveaux, du plus facile au plus audacieux. Commence là où c'est un peu inconfortable, mais faisable. Un défi non relevé n'est pas un échec : il attend son moment.")}</p>
+  ${[1,2,3].map(nv=>`<h2 class="hg-h">Niveau ${nv}</h2><div class="gr-list">${L.map((d,i)=>[d,i]).filter(([d])=>d[0]===nv).map(([d,i])=>`<button class="gr-obj gr-defl${f[i]?' fait':''}" data-defi="${i}"><i class="gr-ck" aria-pressed="${!!f[i]}">${f[i]?'✓':''}</i><span><b>${H(d[1])}</b>${f[i]?`<small>relevé le ${fmt(f[i])}</small>`:''}</span></button>`).join('')}</div>`).join('')}
+  <p class="gr-prog">${n} défi${n>1?'s':''} relevé${n>1?'s':''}</p>`}
+
 /* ---------- Rendu ---------- */
 function render(){const box=$('#grBox');if(!box)return;P();let h='';
   try{switch(ui.p){case 'u':h=univers(ui.arg);break;case 'fiche':h=fiche(ui.arg);break;case 'ex':h=exo(ui.arg);break;case 'roue':h=roue();break;case 'journal':h=journal();break;
-    case 'profil':h=profil();break;case 'valeurs':h=valeurs();break;case 'forces':h=forces();break;case 'bilan':h=bilan();break;case 'carte':h=carte();break;case 'cat':h=seancesCat(ui.arg);break;default:ui.p='home';h=home()}}
+    case 'profil':h=profil();break;case 'valeurs':h=valeurs();break;case 'forces':h=forces();break;case 'bilan':h=bilan();break;case 'carte':h=carte();break;case 'cat':h=seancesCat(ui.arg);break;case 'parcours':h=parcours();break;case 'pc':h=pcPage(ui.arg);break;case 'jour':h=jourPage(ui.arg);break;case 'defis':h=defis();break;default:ui.p='home';h=home()}}
   catch(e){console.error(e);ui.p='home';h=home()}
-  box.innerHTML=h;const v=document.getElementById('v-grandir');if(v)v.querySelector('.back[data-back]')?.toggleAttribute('hidden',ui.p!=='home')}
-function ouvrir(go){if(!go)return;if(go.startsWith('u:'))return aller('u',go.slice(2));if(go.startsWith('fiche:'))return aller('fiche',go.slice(6));
+  box.innerHTML=h;if(ui.p==='jour'&&ui.brouillon&&ui.brouillon.k===ui.arg&&$('#grDQ')){$('#grDQ').value=ui.brouillon.v;ui.brouillon=null}const v=document.getElementById('v-grandir');if(v)v.querySelector('.back[data-back]')?.toggleAttribute('hidden',ui.p!=='home')}
+function ouvrir(go){if(!go)return;if(go.startsWith('u:'))return aller('u',go.slice(2));if(go.startsWith('pc:'))return aller('pc',go.slice(3));if(go.startsWith('jour:'))return aller('jour',go.slice(5));if(go.startsWith('med:'))return sortie(go);if(go.startsWith('fiche:'))return aller('fiche',go.slice(6));
   if(go.startsWith('ex:')){const id=go.slice(3),pre=id==='analyse'&&ui.emo.length?ui.emo.slice():null;ui.step=0;ui.rep=pre?{emo:pre}:{};ui.bes=[];ui.emo=[];prepEtape(EXO(id)||[0,0,0,0,0,0,[]]);return aller('ex',id)}
   if(go==='valeurs'){ui.vstep=-1}if(go==='bilan'){ui.bilanR={}}if(go==='home'){ui.pile=[];ui.p='home';ui.arg=null;if(location.hash!=='#grandir'){ui.keep=true;location.hash='#grandir'}return render()}
   aller(go,null)}
@@ -304,6 +354,10 @@ document.addEventListener('click',e=>{const box=$('#grBox');if(!box||!e.target.c
   if((b=t.closest('[data-val]'))){const n=b.dataset.val;save(g=>{const a=ui.vstep===0?g.val.choix:g.val.top,i=a.indexOf(n);if(i<0){if(ui.vstep===1&&a.length>=5)return;a.push(n)}else a.splice(i,1);if(ui.vstep===0)g.val.top=g.val.top.filter(x=>g.val.choix.includes(x))});return render()}
   if((b=t.closest('[data-force]'))){const n=b.dataset.force;save(g=>{const a=g.forces.top,i=a.indexOf(n);if(i<0){if(a.length<5)a.push(n)}else a.splice(i,1)});if(P().forces.top.length>=5&&!P().forces.top.includes(n))toast('5 forces au maximum');return render()}
   if((b=t.closest('[data-bq]'))){const [id,i,v]=b.dataset.bq.split('|');ui.bilanR[id+'|'+i]=+v;const y=window.scrollY;render();try{window.scrollTo(0,y)}catch(e){}return}
+  if((b=t.closest('[data-dgo]'))){const q=$('#grDQ');if(q){const [id,si]=String(ui.arg).split('|');ui.brouillon={k:ui.arg,v:q.value}}const go=b.dataset.dgo;return go.startsWith('med:')?sortie(go):ouvrir(go)}
+  if((b=t.closest('[data-dact]'))){const [id,si]=b.dataset.dact.split('|');const v=($('#grDQ')||{}).value;save(g=>{const e=g.pc[id]=g.pc[id]||{start:Date.now(),done:{},rep:{},act:{}};e.act=e.act||{};e.act[si]=e.act[si]?0:Date.now();e.t=Date.now()});render();if(v!=null&&$('#grDQ'))$('#grDQ').value=v;return}
+  if((b=t.closest('[data-dfin]')))return finJour(b.dataset.dfin);
+  if((b=t.closest('[data-defi]'))){const i=+b.dataset.defi;save(g=>{if(g.defis.fait[i])delete g.defis.fait[i];else g.defis.fait[i]=Date.now();g.fait.defis=Object.keys(g.defis.fait).length});if(P().defis.fait[i])toast('Bravo, défi relevé !');return render()}
   if(!(b=t.closest('[data-gr]')))return;const a=b.dataset.gr;
   if(a==='retour')return retour();
   if(a==='parler'){const l=document.getElementById('talkHome');if(l)l.click();return}
@@ -335,5 +389,5 @@ document.addEventListener('change',e=>{const t=e.target;if(!t.closest||!t.closes
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest&&e.target.closest('.gr-pet')){e.preventDefault();ui.fam=e.target.closest('.gr-pet').dataset.fam;ui.nu=null;render()}});
 addEventListener('hashchange',()=>{if(location.hash==='#grandir'){if(!ui.keep){ui.p='home';ui.arg=null;ui.pile=[]}ui.keep=false;render()}});
 setTimeout(()=>{if(location.hash==='#grandir')render()},300);
-window.ElyraGrandir={render,ouvrir,P,suggestions,cnvPhrase,ui,D};
+window.ElyraGrandir={render,ouvrir,P,suggestions,cnvPhrase,defiDuJour,ui,D};
 })();

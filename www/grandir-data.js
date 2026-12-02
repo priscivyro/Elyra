@@ -105,8 +105,8 @@ const FICHES=[
   ['Piste d\'introspection',"Pense à une émotion que tu aimerais ne plus ressentir. Si elle pouvait parler, que te dirait-elle ? Qu'essaie-t-elle de protéger ?"]],
   ['Keltner D, Gross JJ (1999). Functional accounts of emotions. Cognition and Emotion, 13(5), 467-480.']],
  ['emo-nommer','emotions','Nommer pour apaiser',"Mettre un mot sur ce qu'on ressent aide à le réguler.",[
-  ['Ce que dit la recherche',"Dans une étude d'imagerie célèbre, mettre un mot sur l'émotion d'un visage (« colère », « peur ») diminuait l'activité de l'amygdale, une zone qui s'active face aux menaces, comparé au simple fait de regarder. Les chercheurs appellent cela l'étiquetage affectif. D'autres travaux montrent que les personnes qui distinguent finement leurs émotions (« déçue » plutôt que « mal ») les régulent en moyenne mieux : c'est la granularité émotionnelle."],
-  ['Ce que ça change',"Plus ton vocabulaire est précis, plus tu sais quoi faire. « Je suis mal » laisse sans piste. « Je suis déçue et un peu seule » indique déjà un besoin : du lien, de la reconnaissance. La roue des émotions est faite pour ça."],
+  ['Ce que dit la recherche',"Dans une étude d'imagerie célèbre, mettre un mot sur l'émotion d'un visage (« colère », « peur ») diminuait l'activité de l'amygdale, une zone qui s'active face aux menaces, comparé au simple fait de regarder. Les chercheurs appellent cela l'étiquetage affectif. D'autres travaux montrent que les personnes qui distinguent finement leurs émotions (« déçu{|e} » plutôt que « mal ») les régulent en moyenne mieux : c'est la granularité émotionnelle."],
+  ['Ce que ça change',"Plus ton vocabulaire est précis, plus tu sais quoi faire. « Je suis mal » laisse sans piste. « Je suis déçu{|e} et un peu seul{|e} » indique déjà un besoin : du lien, de la reconnaissance. La roue des émotions est faite pour ça."],
   ['Exercice',"Plusieurs fois par jour, demande-toi : qu'est-ce que je ressens, là, maintenant ? Essaie de trouver deux mots plutôt qu'un."]],
   ['Lieberman MD et al. (2007). Putting feelings into words. Psychological Science, 18(5), 421-428.','Kashdan TB, Barrett LF, McKnight PE (2015). Unpacking emotion differentiation. Current Directions in Psychological Science, 24(1), 10-16.']],
  ['emo-reguler','emotions','Réguler : les cinq portes',"On peut agir avant, pendant et après une émotion.",[
@@ -243,7 +243,7 @@ const EX=[
   {t:'texte',q:'Un petit geste cette semaine pour nourrir l\'un d\'eux',k:'geste'}],
   "Un besoin nourri un peu, régulièrement, compte plus qu'un grand changement.",'decouverte'],
  ['schema','soi','Mes scénarios qui se répètent','Repérer un chemin qu\'on reprend souvent.',8,'Inspiré de la thérapie des schémas',[
-  {t:'texte',q:'Quelle situation se répète dans ta vie ?',aide:'Par exemple : je me retrouve à tout porter seule, je m\'efface dans les conflits, je m\'attache à des personnes indisponibles.',k:'sit'},
+  {t:'texte',q:'Quelle situation se répète dans ta vie ?',aide:'Par exemple : je me retrouve à tout porter seul{|e}, je m\'efface dans les conflits, je m\'attache à des personnes indisponibles.',k:'sit'},
   {t:'texte',q:'Comment ça se passe, en général ?',k:'deroule'},
   {t:'emotions',q:'Ce que tu ressens à ce moment-là',k:'emo'},
   {t:'texte',q:'Ce que tu fais, presque automatiquement',k:'reaction'},
@@ -252,7 +252,7 @@ const EX=[
   {t:'texte',q:'Une toute petite chose différente que tu pourrais essayer la prochaine fois',k:'essai'}],
   "Repérer un scénario, c'est déjà en sortir un peu : la prochaine fois, tu le verras arriver.",'decouverte'],
  ['croyance','soi','Examiner une croyance','Une phrase dure sur soi, regardée de près.',8,'Thérapie cognitive (Beck)',[
-  {t:'court',q:'La croyance',aide:'« Je ne suis pas à la hauteur », « je dois tout faire seule », « si je dis non, on ne m\'aimera plus ».',k:'croyance'},
+  {t:'court',q:'La croyance',aide:'« Je ne suis pas à la hauteur », « je dois tout faire seul{|e} », « si je dis non, on ne m\'aimera plus ».',k:'croyance'},
   {t:'echelle',q:'À quel point y crois-tu ?',k:'avant'},
   {t:'texte',q:'D\'où vient-elle, à ton avis ?',aide:'Une expérience, une phrase entendue, une époque.',k:'origine'},
   {t:'texte',q:'Ce qui semble la confirmer',k:'pour'},

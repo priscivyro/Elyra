@@ -52,6 +52,16 @@ const RUB=[
  ['Mes besoins','Un petit bilan','besoins fondamentaux bilan autonomie lien','gr:bilan'],
  ['Intelligence émotionnelle','Reconnaître, comprendre, apaiser','intelligence emotionnelle colere tristesse empathie regulation','gr:u:emotions'],
  ['Mieux se connaître','Valeurs, forces, schémas, croyances','se connaitre croyances schemas protections introspection','gr:u:soi'],
+ ['Confiance et estime de soi','S\'affirmer, s\'accepter, dire non','confiance estime soi affirmation perfectionnisme culpabilite jugement','gr:u:confiance'],
+ ['Mental et psychologie positive','Pensées, ruminations, gratitude, résilience','mental pensees ruminations gratitude resilience optimisme incertitude','gr:u:mental'],
+ ['Mes défis de confiance','De petits pas pour oser','defis defi confiance oser','gr:defis'],
+ ['Les parcours Grandir','7 et 14 jours','parcours grandir confiance affirmer autocritique emotions','gr:parcours'],
+ ['Retrouver confiance en soi','Parcours de 7 jours','confiance parcours estime','gr:pc:confiance7'],
+ ['Apprendre à s\'affirmer','Parcours de 7 jours','affirmer dire non parcours','gr:pc:affirmer7'],
+ ['Sortir de l\'autocritique','Parcours de 14 jours','autocritique critique bienveillance parcours','gr:pc:critique14'],
+ ['Mieux comprendre ses émotions','Parcours de 7 jours','emotions comprendre parcours','gr:pc:emotions7'],
+ ['Dire non','Préparer un refus','dire non refuser refus','gr:ex:direnon'],
+ ['Trois bonnes choses','Gratitude du soir','gratitude bonnes choses soir','gr:ex:troisbonnes'],
  ['Dire les choses sans blesser','Communication non violente','cnv communication non violente dire conflit message','gr:ex:cnv'],
  ['Mon espace','Profil, voix, mémoire, sauvegarde','espace profil reglages voix memoire sauvegarde donnees prenom theme','#espace']];
 

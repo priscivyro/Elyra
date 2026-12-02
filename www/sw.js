@@ -2,7 +2,7 @@
 // Changer VERSION à chaque mise à jour.
 const VERSION = 'elyra-2.27.0';
 const CORE = [
-  './', 'index.html', 'styles.css', 'content.js', 'seances.js', 'art.js', 'mascotte.js', 'visage-elyra.jpg', 'photos/index.js', 'tag.js','outils.js','tcc.js','instant.js','relacher.js','sante.js','nutrition.js','analyses.js','bilans.js','recherche.js','tousprog.js','inquietude.js','bilansante.js','rechute.js','appliquee.js','metacog.js','pleine.js','mtc-art.js','mtc-data.js','mtc.js','vague.js','guide.js','espaces.js','grandir.js','grandir-data.js','recettes.js','programmes.js','config.js','live.js','piper-worker.js', 'sons.js', 'app.js', 'manifest.webmanifest',
+  './', 'index.html', 'styles.css', 'content.js', 'seances.js', 'art.js', 'mascotte.js', 'visage-elyra.jpg', 'photos/index.js', 'tag.js','outils.js','tcc.js','instant.js','relacher.js','sante.js','nutrition.js','analyses.js','bilans.js','recherche.js','tousprog.js','inquietude.js','bilansante.js','rechute.js','appliquee.js','metacog.js','pleine.js','mtc-art.js','mtc-data.js','mtc.js','vague.js','guide.js','espaces.js','grandir.js','grandir-data.js','grandir-data2.js','recettes.js','programmes.js','config.js','live.js','piper-worker.js', 'sons.js', 'app.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png',
   'fonts/dm-serif-display-latin-400-normal.woff2', 'fonts/dm-serif-display-latin-400-italic.woff2',
   'fonts/dm-sans-latin-400-normal.woff2', 'fonts/dm-sans-latin-500-normal.woff2', 'fonts/dm-sans-latin-700-normal.woff2'

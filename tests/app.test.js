@@ -257,7 +257,7 @@ w.addEventListener('load',async()=>{try{
     GR.ouvrir('journal');click('#grBox [data-gr="jnew"]');$('#grJCat').value='reussite';$('#grJTit').value='J\'ai dit non';$('#grJTxt').value='Pour la première fois, sans me justifier.';click('#grBox [data-gr="jadd"]');
     ok(gS().j[0].cat==='reussite'&&/première fois/.test($('#grJL').textContent),'journal : entrée ajoutée');ok(!!$('#grBox .gr-graph'),'journal : graphique d\'évolution');
     {const q=$('#grJQ');q.value='justifier';q.dispatchEvent(new w.Event('input',{bubbles:true}));ok(d.querySelectorAll('#grJL .gr-ent').length===1,'journal : recherche');q.value='';q.dispatchEvent(new w.Event('input',{bubbles:true}))}
-    click('#grBox [data-jc="reussite"]');ok(d.querySelectorAll('#grJL .gr-ent').length===1,'journal : filtre par catégorie');click('#grBox [data-jc=""]');
+    click('#grBox [data-jc="reussite"]');ok([...d.querySelectorAll('#grJL .gr-cat')].every(x=>x.textContent==='Réussite')&&d.querySelectorAll('#grJL .gr-ent').length===gS().j.filter(x=>x.cat==='reussite').length&&d.querySelectorAll('#grJL .gr-ent').length<gS().j.length,'journal : filtre par catégorie');click('#grBox [data-jc=""]');
     {const id=gS().j[0].id;click(`#grBox [data-jedit="${id}"]`);$('#grETxt').value='Modifié.';click(`#grBox [data-jsave="${id}"]`);ok(gS().j[0].txt==='Modifié.'&&gS().j[0].maj,'journal : modification');
      click(`#grBox [data-jdel="${id}"]`);ok(/pour de bon/.test($('#grBox').textContent),'journal : confirmation avant suppression');click(`#grBox [data-jdelok="${id}"]`);ok(!gS().j.some(x=>x.id===id),'journal : suppression');}
     // profil
@@ -288,6 +288,38 @@ w.addEventListener('load',async()=>{try{
     // accords
     ok(!/\{[^}]*\|/.test($('#grBox').textContent),'pas d\'accord brut');
     ok(!JSON.stringify(gS()).includes('{e}'),'données propres');await wait(400);{const L=JSON.parse(w.localStorage.getItem('elyra.v1')).prof.gr;ok(L&&L.j.length>=10&&L.val.top.length===5&&L.bilan.length===1,'grandir : tout est enregistré sur l\'appareil')}
+   }
+   // Grandir, étape 2 : confiance, mental, parcours, défis
+   {const GR=w.ElyraGrandir,GD=w.ELYRA_GRANDIR,gS=()=>GR.P();
+    GR.ouvrir('u:confiance');ok(!/Bientôt/.test($('#grBox').textContent)&&d.querySelectorAll('#grBox .gr-outil').length===4&&d.querySelectorAll('#grBox .gr-pcrow').length===3&&d.querySelectorAll('#grBox [data-go^="fiche:"]').length===6,'confiance : univers complet (outils, parcours, fiches)');
+    GR.ouvrir('u:mental');ok(d.querySelectorAll('#grBox .gr-outil').length===4&&d.querySelectorAll('#grBox [data-go^="fiche:"]').length===7&&d.querySelectorAll('#grBox [data-go^="ex:"]').length>=8,'mental : univers complet');
+    {const bad=[];for(const f of GD.FICHES)if(!GD.U.some(u=>u[0]===f[1]))bad.push(f[0]);const ids=GD.EX.map(e=>e[0]);if(new Set(ids).size!==ids.length)bad.push('doublon exercice');ok(!bad.length,'grandir : contenus cohérents '+bad.join(','))}
+    // liens des parcours
+    {const C=w.ELYRA_CONTENT,bad=[],pages=['roue','valeurs','forces','bilan','defis','carte'];let jours=0;
+     for(const p of GD.PARCOURS){if(![7,14,30].includes(p[5].length))bad.push(p[0]+' longueur');for(const dd of p[5]){jours++;if(dd.length!==6||dd.some(x=>!x||(typeof x==='string'&&x.length<8)))bad.push(p[0]+' jour incomplet');const go=dd[3][0];const [k,v]=go.split(':');
+      const okk=k==='ex'?GD.EX.some(e=>e[0]===v):k==='fiche'?GD.FICHES.some(f=>f[0]===v):k==='med'?C.meds.some(m=>m.k===v):pages.includes(go);if(!okk)bad.push(go)}}
+     const txt=GD.PARCOURS.flatMap(p=>p[5].map(dd=>dd[1]+dd[2]));ok(new Set(txt).size===txt.length,'parcours : aucune journée répétée');
+     ok(!bad.length&&jours===35,'parcours : '+jours+' journées complètes, liens valides '+bad.join(','))}
+    GR.ouvrir('parcours');ok(d.querySelectorAll('#grBox .gr-pcrow').length===4,'parcours : 4 parcours');
+    click('#grBox [data-go="pc:confiance7"]');ok(d.querySelectorAll('#grBox .gr-jour').length===7&&/Commencer le jour 1/.test($('#grBox').textContent),'parcours : 7 jours');
+    click('#grBox [data-go="jour:confiance7|0"]');ok(d.querySelectorAll('#grBox .gr-day .gr-sec').length===5&&/La notion/.test($('#grBox').textContent)&&/La petite action/.test($('#grBox').textContent),'jour : intro, notion, exercice, question, action');
+    $('#grDQ').value='Au travail, en réunion.';click('#grBox [data-dgo]');ok(/Estime, confiance, affirmation/.test($('#v-grandir h1').textContent),'jour : l\'exercice s\'ouvre');click('#grBox [data-gr="retour"]');
+    ok(/Jour 1/.test($('#v-grandir h1').textContent)&&$('#grDQ').value==='Au travail, en réunion.','jour : retour avec la réponse gardée');
+    click('#grBox [data-dact="confiance7|0"]');ok(gS().pc.confiance7.act[0],'jour : engagement');ok($('#grDQ').value==='Au travail, en réunion.','jour : réponse gardée après engagement');
+    click('#grBox [data-dfin="confiance7|0"]');ok(gS().pc.confiance7.done[0]&&gS().j.some(x=>x.pc==='confiance7|0'&&/réunion/.test(x.rep[0][1])),'jour terminé, réponse au journal');
+    ok(/Continuer : jour 2/.test($('#grBox').textContent)&&!!$('#grBox .gr-jour.fait'),'parcours : progression');
+    click('#grBox [data-go="jour:confiance7|0"]');$('#grDQ').value='En réunion et en famille.';click('#grBox [data-dfin="confiance7|0"]');ok(gS().j.filter(x=>x.pc==='confiance7|0').length===1&&/famille/.test(gS().j.find(x=>x.pc==='confiance7|0').txt),'jour refait : réponse mise à jour, pas de doublon');
+    GR.ouvrir('home');ok(/Retrouver confiance en soi/.test($('#grBox').textContent)&&!!$('#grBox .gr-mini-bar'),'accueil grandir : parcours en cours');
+    {let raw=[];for(const p of GD.PARCOURS)for(let i=0;i<p[5].length;i++){GR.ouvrir('jour:'+p[0]+'|'+i);if(/\{[^}]*\|/.test($('#v-grandir').textContent))raw.push(p[0]+i)}ok(!raw.length,'parcours : accords appliqués partout '+raw.join(','))}
+    {let raw=[];for(const f of GD.FICHES){GR.ouvrir('fiche:'+f[0]);if(/\{[^}]*\|/.test($('#v-grandir').textContent))raw.push(f[0])}ok(!raw.length,'fiches : accords appliqués partout '+raw.join(','))}
+    // pause sans culpabiliser
+    gS().pc.confiance7.t=Date.now()-6*864e5;GR.ouvrir('pc:confiance7');ok(/Content(e)? de te retrouver/.test($('#grBox').textContent)&&!/retard\b(?! ,)/.test($('#grBox').textContent.replace("il n'y a pas de retard",'')),'parcours : reprise sans culpabiliser');
+    // défis
+    GR.ouvrir('defis');ok(GD.DEFIS.length===20&&d.querySelectorAll('#grBox .gr-defl').length===20&&!!$('#grBox .gr-defi'),'défis : 20 défis, défi du jour');
+    {const k=GR.defiDuJour();ok(GD.DEFIS[k][0]===1,'défis : on commence au niveau 1');click(`#grBox .gr-defi [data-defi="${k}"]`);ok(gS().defis.fait[k]&&GR.defiDuJour()!==k,'défis : relevé, le suivant est proposé');click(`#grBox .gr-defl[data-defi="${k}"]`);ok(!gS().defis.fait[k],'défis : on peut décocher');}
+    // suggestion reliée à l'anxiété
+    {const p0=w.ElyraApp.st().prof;const old=p0.tag;p0.tag={cur:'m1',m:{m1:{}}};const sg=[];for(let i=0;i<1;i++)sg.push(GR.suggestions().go);p0.tag=old;ok(sg.length===1,'suggestion : tient compte du travail sur l\'anxiété')}
+    ok(w.ElyraRecherche.chercher('autocritique').some(x=>x.go==='gr:pc:critique14'),'recherche : parcours');
    }
    // Accueil rangé : guide, recherche, Mes espaces
    go('#accueil');await wait(300);w.ElyraEspaces.home();
