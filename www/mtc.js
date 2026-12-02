@@ -9,7 +9,8 @@ const toast=m=>{try{A.toast(m)}catch(e){}};
 const PT=id=>D.P.find(p=>p.id===id),SEA=id=>D.SE.find(s=>s.id===id);
 const MED=k=>((window.ELYRA_CONTENT||{}).meds||[]).find(m=>m.k===k);
 const LN=()=>{try{return window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications||null}catch(e){return null}};
-const VUES=[['corps','Choisir une zone'],['visage','Visage'],['oreille','Oreille'],['avantbras','Poignet'],['maindos','Main'],['jambeFace','Jambe (devant)'],['jambeInt','Jambe (intérieur)'],['pied','Pied']];
+const VUES=[['corps','Corps de face'],['corpsDos','Corps de dos'],['visage','Visage'],['tete','Sommet du crâne'],['nuque','Nuque et épaules'],['oreille','Oreille'],['avantbras','Poignet'],['maindos','Main'],['jambeFace','Jambe (devant)'],['jambeInt','Jambe (intérieur)'],['pied','Pied']];
+const ZONE=k=>k==='corps'||k==='corpsDos';
 const XY=id=>AR.PTS[id];
 let ui={tab:'atlas',vue:'corps',pt:null,frame:0};
 
@@ -17,15 +18,20 @@ let ui={tab:'atlas',vue:'corps',pt:null,frame:0};
 function mark(id,big){const [x,y]=XY(id),p=PT(id);return `<g class="mtc-m${big?' big':''}" data-mpt="${id}" role="button" tabindex="0" aria-label="${esc(p.py+' '+p.code)}">
   <circle cx="${x}" cy="${y}" r="${big?13:11}" class="mtc-halo"/><circle cx="${x}" cy="${y}" r="${big?5.5:5}" class="mtc-dot"/></g>`}
 /* Planche entière avec ses points. Si « seul » est donné, on n'affiche que la construction de ce point. */
+function fleche(id,k){const [x,y]=XY(id),v=AR.V[k],s=Math.min(v.vb[0],v.vb[1])/300,dx=x<v.vb[0]/2?1:-1,dy=y<v.vb[1]*.2?-1:1,ax=x+dx*48*s,ay=y-dy*40*s,ex=x+dx*12*s,ey=y-dy*10*s;
+  return `<g class="mtc-fleche" aria-hidden="true"><path d="M${ax},${ay} L${ex},${ey}" style="stroke-width:${2.6*s}"/><path d="M${ex},${ey} l${-dx*11*s},${-dy*1*s} M${ex},${ey} l${-dx*2*s},${-dy*11*s}" style="stroke-width:${2.6*s}"/></g>`}
 function svgVue(k,seul){const v=AR.V[k];const pts=D.P.filter(p=>p.vue===k);
-  return `<svg class="mtc-svg${seul?' seul':''}" data-seul="${seul||''}" viewBox="0 0 ${v.vb[0]} ${v.vb[1]}" role="img" aria-label="${esc(v.nom)}">${v.svg()}${k==='corps'?'':pts.map(p=>mark(p.id,p.id===seul)).join('')}</svg>`}
+  return `<svg class="mtc-svg${seul?' seul':''}" data-seul="${seul||''}" viewBox="0 0 ${v.vb[0]} ${v.vb[1]}" role="img" aria-label="${esc(v.nom)}">${v.svg()}${ZONE(k)?'':pts.map(p=>mark(p.id,p.id===seul)).join('')}${seul?fleche(seul,k):''}</svg>`}
 function filtre(root){root.querySelectorAll('svg[data-seul]').forEach(s=>{const id=s.dataset.seul;if(!id)return;s.querySelectorAll('.mtc-c').forEach(g=>{g.style.display=g.dataset.c===id?'':'none'})})}
+const calme=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
+/* Point de départ du pouce : un peu en retrait, dans la direction d'où il arrive. */
+const apr=(ang,dist)=>{const r=(ang+90)*Math.PI/180;return `${(Math.cos(r)*dist).toFixed(1)} ${(Math.sin(r)*dist).toFixed(1)}`};
 /* Le geste en deux temps, sur la planche : 1) la construction du repère, 2) le pouce qui appuie. */
 function geste(p,cls){const v=AR.V[p.vue],[x,y]=XY(p.id),d=p.doigt||{ang:180,s:.6},R=Math.min(v.vb[0],v.vb[1])*.36,
   x0=Math.max(0,Math.min(v.vb[0]-2*R,x-R)),y0=Math.max(0,Math.min(v.vb[1]-2*R,y-R)),u=R/70;
   return `<svg class="mtc-zoom ${cls||''}" data-seul="${p.id}" viewBox="${x0} ${y0} ${2*R} ${2*R}" role="img" aria-label="${esc('Gros plan sur '+p.py)}">${v.svg()}
    <circle cx="${x}" cy="${y}" r="${7*u}" class="mtc-pulse"/>
-   <g class="mtc-t2">${AR.pouce(x,y,d.ang,d.s*u*1.1)}<path d="M${x-11*u},${y} a${11*u},${11*u} 0 1,1 ${22*u},0" class="mtc-rot" style="stroke-width:${1.4*u}"/></g>
+   <g class="mtc-t2"><g>${calme()?'':`<animateTransform attributeName="transform" type="translate" dur="4s" repeatCount="indefinite" keyTimes="0;.3;.45;.6;.75;.9;1" values="${apr(d.ang,26*u)};0 0;${1.5*u} 0;0 ${1.5*u};${-1.5*u} 0;0 0;${apr(d.ang,26*u)}"/>`}${AR.pouce(x,y,d.ang,d.s*u*1.1)}</g><path d="M${x-11*u},${y} a${11*u},${11*u} 0 1,1 ${22*u},0" class="mtc-rot" style="stroke-width:${1.4*u}"/></g>
    <circle cx="${x}" cy="${y}" r="${3.4*u}" class="mtc-dot" style="stroke-width:${1.4*u}"/></svg>`}
 
 /* ---------- onglets ---------- */
@@ -37,9 +43,9 @@ function render(){const box=$('#mtcBox');if(!box)return;
    <p class="note">${esc(G("Ces pratiques viennent de la médecine traditionnelle chinoise. Elles peuvent aider à se détendre, mais ne remplacent ni un traitement, ni un médecin, ni un psychologue. Danger immédiat : 112."))}</p>`}
 function atlas(){const v=AR.V[ui.vue],pts=D.P.filter(p=>p.vue===ui.vue),fav=P().fav;
   return `<div class="row chips mt mtc-vues" role="group" aria-label="Choisir une planche">${VUES.map(([k,l])=>`<button data-mvue="${k}" aria-pressed="${ui.vue===k}">${l}</button>`).join('')}</div>
-   <div class="card mtc-atlas mt">${ui.vue==='corps'?`<p class="sub" style="text-align:center;margin:0 0 6px">Touche une zone pour ouvrir sa planche.</p>`:`<h3 style="margin:0 0 4px">${esc(v.nom)}</h3>`}${svgVue(ui.vue)}
+   <div class="card mtc-atlas mt">${ZONE(ui.vue)?`<p class="sub" style="text-align:center;margin:0 0 6px">Touche une zone pour ouvrir sa planche.</p>`:`<h3 style="margin:0 0 4px">${esc(v.nom)}</h3>`}${svgVue(ui.vue)}
     ${v.ref?`<p class="note">${esc(v.ref)} Le B-cun est une unité proportionnelle : elle s'adapte à la taille de chaque personne.</p><p class="note" style="text-align:center">Touche un point pour ouvrir sa fiche.</p>`:''}</div>
-   ${(ui.vue==='corps'?D.P:pts).map(p=>ptCard(p,fav)).join('')}`}
+   ${(ZONE(ui.vue)?D.P:pts).map(p=>ptCard(p,fav)).join('')}`}
 function ptCard(p,fav){return `<button class="pga mtc-pc" data-mpt="${p.id}"><span class="pga-h"><b>${esc(p.py)} <small class="sub">· ${esc(p.code)}</small></b><i>${fav.includes(p.id)?'♥':''}</i></span><small>${esc(p.fr)} · ${esc(D.NIV[p.sci.n][0])}</small></button>`}
 
 function fiche(box){const p=PT(ui.pt);if(!p){ui.pt=null;return render()}const fav=P().fav.includes(p.id),n=D.NIV[p.sci.n];
@@ -165,7 +171,7 @@ document.addEventListener('keydown',e=>{const g=(e.key==='Enter'||e.key===' ')&&
 document.addEventListener('change',e=>{if(e.target.id==='mtcAdd'&&e.target.value){const [t,k]=e.target.value.split(':');setP(()=>{const r=P().rit;if(r.b.length<4)r.b.push([t,k])});rappel();render();return}
   if(e.target.id==='mtcRemOn'){setP(()=>{P().rit.on=e.target.checked});rappel();if(e.target.checked)toast(P().rit.b.length?'Rappel activé.':'Ajoute d\'abord une étape à ton rituel.');return}
   if(e.target.id==='mtcRemH'){setP(()=>{P().rit.h=e.target.value});rappel()}});
-addEventListener('hashchange',()=>{if(location.hash==='#mtc'){ui.pt=null;render()}else if(PL){const o=$('#mtcPl');stop();if(o){o.classList.remove('on');o.innerHTML=''}}});
+addEventListener('hashchange',()=>{if(location.hash==='#mtc'){ui.pt=ui.keep||null;ui.keep=null;render()}else if(PL){const o=$('#mtcPl');stop();if(o){o.classList.remove('on');o.innerHTML=''}}});
 setTimeout(()=>{if(location.hash==='#mtc')render()},300);
-window.ElyraMTC={render,ouvrir,pratique,fiche:id=>{ui.pt=id;location.hash='#mtc';render()},seance:id=>{const s=SEA(id);if(s)ouvrir(s)},P:D.P,SE:D.SE};
+window.ElyraMTC={render,ouvrir,pratique,fiche:id=>{ui.pt=id;if(location.hash!=='#mtc'){ui.keep=id;location.hash='#mtc'}else render()},seance:id=>{const s=SEA(id);if(s)ouvrir(s)},P:D.P,SE:D.SE};
 })();

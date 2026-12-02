@@ -21,6 +21,41 @@ const NIV={A:['Bien étudié',"De nombreux essais, avec un effet retrouvé assez
 const GROS="Grossesse : point traditionnellement évité. Ne pas le stimuler si tu es enceinte ou pourrais l'être.";
 /* Mesure par les doigts (le « cun ») : 1 pouce = 1 cun ; index + majeur = 1,5 cun ; 3 doigts = 2 cun ; 4 doigts = 3 cun. */
 const P=[
+ {id:'baihui',code:'GV20',alias:'DU20',py:'Baihui',zh:'百会',fr:'Les Cent réunions',zone:'Tête',vue:'tete',cote:'centre',doigt:{ang:200,s:.62},
+  ou:["Au sommet du crâne, sur la ligne du milieu.","Un peu en avant du milieu entre la ligne des cheveux du front et celle de la nuque. On le trouve aussi en reliant le haut des deux oreilles par-dessus la tête."],
+  mesure:"De la ligne des cheveux du front à celle de la nuque, en suivant le crâne, on compte 12 unités. Le point est à 5 unités de la ligne du front, sur le milieu de la tête. On sent souvent un léger creux.",
+  geste:"Pose le majeur (ou deux doigts côte à côte) sur le sommet du crâne. Appuie doucement et fais de petits cercles.",pression:'Douce',duree:'1 minute',
+  prec:["Pas de pression après un coup sur la tête, sur une plaie ou une zone sensible du cuir chevelu."],
+  trad:"Traditionnellement associé à la clarté de l'esprit, au calme et à la fatigue mentale.",
+  sci:{n:'C',t:"Baihui est souvent utilisé avec d'autres points dans les études sur le sommeil et l'humeur, mais presque jamais seul en acupression. On ne peut pas lui attribuer d'effet propre.",src:['som','oms']}},
+ {id:'fengchi',code:'GB20',py:'Fengchi',zh:'风池',fr:"L'Étang du vent",zone:'Nuque',vue:'nuque',cote:'deux',doigt:{ang:200,s:.6},
+  ou:["À la base du crâne, de chaque côté de la nuque.","Juste sous l'os du crâne, dans le creux entre deux muscles : le trapèze, près du milieu, et le sterno-cléido-mastoïdien, qui descend de derrière l'oreille."],
+  mesure:"Pars du milieu de la nuque, juste sous l'os du crâne, et glisse les pouces vers l'extérieur : après le premier relief musculaire, tu tombes dans un creux avant le second, qui descend de derrière l'oreille. Le point est dans ce creux.",
+  geste:"Pose les deux pouces dans les deux creux, les autres doigts posés sur l'arrière de la tête. Appuie vers le haut, sous l'os, en douceur.",pression:'Douce',duree:'1 minute',
+  prec:["Toujours à l'arrière de la nuque, jamais sur les côtés ou l'avant du cou (gros vaisseaux).","Arrête si tu ressens un vertige, des fourmillements ou une douleur qui irradie.","Problème connu aux vertèbres du cou : demande d'abord l'avis de ton médecin ou de ton kiné."],
+  trad:"Traditionnellement utilisé pour la nuque raide, les maux de tête et les yeux fatigués.",
+  sci:{n:'C',t:"Utilisé dans des études sur les maux de tête de tension et les douleurs de nuque, généralement en acupuncture et avec d'autres points. Peu de données pour l'acupression seule.",src:['oms']}},
+ {id:'jianjing',code:'GB21',py:'Jianjing',zh:'肩井',fr:"Le Puits de l'épaule",zone:'Nuque',vue:'nuque',cote:'deux',enc:1,doigt:{ang:200,s:.62},
+  ou:["Au sommet de l'épaule, sur le muscle qui va du cou à l'épaule.","Exactement au milieu entre la vertèbre qui dépasse en bas de la nuque (C7) et le bout de l'épaule (l'acromion)."],
+  mesure:"Penche un peu la tête en avant : la vertèbre qui dépasse le plus en bas de la nuque, c'est C7. Repère ensuite l'os au bout de ton épaule. Le point est exactement au milieu de la ligne entre les deux.",
+  geste:"Avec la main opposée, pose le majeur sur le point, ou pince doucement le muscle entre le pouce et les doigts. Pétris lentement.",pression:'Modérée',duree:'1 minute de chaque côté',
+  prec:[GROS,"Pas de pression brutale vers le bas."],
+  trad:"Traditionnellement utilisé pour les épaules et la nuque tendues.",
+  sci:{n:'D',t:"Pas d'étude solide sur ce point en acupression. Le massage du haut des épaules, lui, soulage souvent les tensions, quel que soit le point exact.",src:['gros','oms']}},
+ {id:'sympa',code:'AH6a',py:'Jiaogan (oreille)',zh:'交感',fr:'Le point « Sympathique » (système nerveux autonome)',zone:'Oreille',vue:'oreille',cote:'oreilles',doigt:{ang:120,s:.45},
+  ou:["Au bout de la branche inférieure du relief intérieur de l'oreille (l'anthélix).","Là où cette branche disparaît sous le bord de l'oreille (l'hélix), vers l'avant."],
+  mesure:"Suis du doigt la petite branche inférieure du relief, depuis l'endroit où elle se sépare de l'autre, vers l'avant de l'oreille : le point est à son extrémité, juste sous le bord replié de l'oreille.",
+  geste:"Avec un coton-tige ou le bout de l'index, appuie doucement à l'extrémité de la branche, sous le bord de l'oreille.",pression:'Légère',duree:'30 secondes par oreille',
+  prec:["Jamais d'objet pointu.","Pas sur une peau irritée ou un piercing."],
+  trad:"Utilisé en acupression de l'oreille pour « équilibrer le système nerveux autonome » et favoriser la détente.",
+  sci:{n:'C',t:"Utilisé dans des études sur la douleur, l'anxiété et le sommeil, toujours avec d'autres points de l'oreille. Pas de preuve pour ce point seul, et sa localisation varie un peu selon les écoles.",src:['snA','locA','aur']}},
+ {id:'coeurA',code:'CO15',py:'Xin (oreille)',zh:'心',fr:"Le point « Cœur » de l'oreille",zone:'Oreille',vue:'oreille',cote:'oreilles',doigt:{ang:130,s:.45},
+  ou:["Au centre du grand creux de l'oreille, juste à côté de l'entrée du conduit (la conque inférieure).","Dans sa partie la plus profonde."],
+  mesure:"Repère le grand creux en bas de l'oreille, devant lequel s'ouvre le conduit : le point est au centre de ce creux, sans entrer dans le conduit.",
+  geste:"Pose le bout de l'index au centre du creux et appuie doucement, sans entrer dans le conduit de l'oreille.",pression:'Légère',duree:'30 secondes à 1 minute par oreille',
+  prec:["N'entre jamais dans le conduit de l'oreille.","Pas d'objet pointu."],
+  trad:"Utilisé en acupression de l'oreille pour calmer, apaiser les palpitations et aider au sommeil.",
+  sci:{n:'C',t:"Une petite étude chez des volontaires a observé une baisse du rythme cardiaque et une hausse de la variabilité cardiaque après acupression de ce point. Les données restent très limitées.",src:['snA']}},
  {id:'yintang',code:'EX-HN3',py:'Yintang',zh:'印堂',fr:'Le Palais du sceau',zone:'Visage',vue:'visage',cote:'centre',
   doigt:{ang:200,s:.62},
   ou:["Au milieu du front, entre les deux sourcils.","Exactement là où se croisent la ligne des sourcils et le milieu du visage."],
@@ -87,7 +122,7 @@ const P=[
   sci:{n:'B',t:"L'acupression de l'oreille (avec Shen Men parmi les points les plus utilisés) a été étudiée pour l'insomnie et l'anxiété, avec des résultats encourageants mais des études de qualité variable. La localisation exacte des points de l'oreille varie un peu selon les écoles.",src:['aur','snA','locA']}}];
 
 /* Séances guidées : [point, côté ('g' gauche, 'd' droit, '2' les deux, '' sans point), secondes, phrase dite].
-   Elles n'utilisent que les 8 points dont la localisation a été construite et vérifiée. */
+   Elles n'utilisent que des points dont la localisation a été construite et vérifiée. */
 const SE=[
  {id:'antistress',t:'Anti-stress express',d:"4 minutes pour faire redescendre la pression, n'importe où.",dur:4,c:'court',st:[
   ['','',20,"Installe-toi. Tu vas appuyer sur quelques points, doucement. Respire normalement, sans rien forcer."],
@@ -101,12 +136,13 @@ const SE=[
   ['','',20,"Assieds-toi confortablement, et ferme les yeux si tu veux. Cette séance aide à poser le mental."],
   ['yintang','',60,"Entre les sourcils, Yintang. Appuie doucement, en petits cercles. À chaque expiration, laisse le front se détendre."],
   ['shenmenA','2',50,"Les oreilles : dans le petit creux en triangle, en haut, vers l'arrière. Shen Men de l'oreille. Une pression légère, des deux côtés."],
+  ['sympa','2',30,"Un peu plus bas, au bout de la petite branche du relief, sous le bord de l'oreille. Le point Sympathique. Pression très douce."],
   ['ht7','g',40,"Poignet gauche, Shen Men. Le pouce appuie sur le pli, près du tendon côté petit doigt."],
   ['ht7','d',40,"Poignet droit, même point."],
   ['pc6','g',35,"Trois doigts au-dessus du pli du poignet gauche, entre les deux tendons."],
   ['pc6','d',35,"Même point à droite."],
   ['','',15,"Ouvre doucement les yeux. Tu peux reprendre ta journée, un peu plus légère."]]},
- {id:'coucher',t:'Avant le coucher',d:"10 minutes au lit, pour préparer le corps et l'esprit au sommeil.",dur:10,c:'long',st:[
+ {id:'coucher',t:'Avant le coucher',d:"11 minutes au lit, pour préparer le corps et l'esprit au sommeil.",dur:11,c:'long',st:[
   ['','',40,"Installe-toi au lit, la lumière tamisée. Respire tranquillement. Pendant cette séance, tu n'as rien à réussir : juste te laisser glisser vers le repos."],
   ['yintang','',60,"Entre les sourcils. Un doigt, de petits cercles très lents. Laisse tes yeux se reposer derrière les paupières."],
   ['ht7','g',60,"Poignet gauche, Shen Men. Le pouce appuie, doucement mais fermement, sur le pli, près du tendon côté petit doigt."],
@@ -114,6 +150,7 @@ const SE=[
   ['shenmenA','2',60,"Les oreilles. Dans le creux en triangle en haut, vers l'arrière, Shen Men. Une pression légère des deux côtés."],
   ['pc6','g',50,"Trois doigts au-dessus du pli du poignet gauche, entre les tendons. Neiguan."],
   ['pc6','d',50,"Même point à droite."],
+  ['coeurA','2',45,"Puis au centre du grand creux de l'oreille, sans entrer dans le conduit. Le point Cœur. Pression légère."],
   ['sp6','g',60,"Remonte la jambe gauche. Quatre doigts au-dessus de l'os de la cheville, côté intérieur, juste derrière le bord du tibia : Sanyinjiao. Si tu es enceinte, saute ce point."],
   ['sp6','d',60,"La jambe droite, même point."],
   ['yintang','',45,"On revient entre les sourcils, plus doucement encore."],
@@ -154,10 +191,22 @@ const SE=[
   ['lr3','d',45,"Pied droit."],
   ['shenmenA','2',40,"Les oreilles, dans le creux en triangle en haut, vers l'arrière. Une pression légère."],
   ['','',15,"C'est terminé. Laisse les épaules descendre, et respire."]]},
- {id:'generale',t:'Relaxation générale',d:"13 minutes, la séance la plus complète, avec les huit points.",dur:13,c:'long',st:[
-  ['','',40,"Installe-toi confortablement, assis{e}, les pieds nus si possible. Cette séance parcourt les huit points. Prends ton temps à chacun."],
+ {id:'nuque',t:'Nuque et cervicales',d:"6 minutes pour la nuque raide et le haut des épaules.",dur:6,c:'court',st:[
+  ['','',20,"Assieds-toi, le dos droit. Les pressions restent douces, toujours à l'arrière de la nuque, jamais sur le devant du cou."],
+  ['fengchi','2',60,"Base du crâne, dans les deux creux entre les muscles, de chaque côté de la nuque. Les deux pouces appuient vers le haut, sous l'os. Arrête si tu as un vertige."],
+  ['jianjing','g',45,"Sommet de l'épaule gauche, au milieu entre la vertèbre qui dépasse et le bout de l'épaule. Pince doucement le muscle. Si tu es enceinte, passe ce point."],
+  ['jianjing','d',45,"Épaule droite, même point."],
+  ['baihui','',40,"Au sommet du crâne, deux doigts, une pression légère. Laisse la nuque s'allonger."],
+  ['fengchi','2',45,"On revient à la base du crâne, plus doucement encore. Laisse la tête s'alourdir dans tes mains."],
+  ['li4','g',30,"Dos de la main gauche, au milieu de l'os de l'index, côté pouce. Si tu es enceinte, passe ce point."],
+  ['li4','d',30,"Main droite."],
+  ['','',15,"C'est terminé. Fais quelques lents mouvements de la tête, si c'est confortable."]]},
+ {id:'generale',t:'Relaxation générale',d:"15 minutes, la séance la plus complète, de la tête aux pieds.",dur:15,c:'long',st:[
+  ['','',40,"Installe-toi confortablement, assis{e}, les pieds nus si possible. Cette séance parcourt le corps de la tête aux pieds. Prends ton temps à chaque point."],
   ['yintang','',60,"Entre les sourcils. De petits cercles lents."],
+  ['baihui','',45,"Au sommet du crâne, deux doigts, une pression légère."],
   ['shenmenA','2',60,"Les oreilles, dans le creux en triangle en haut, vers l'arrière. Une pression légère."],
+  ['sympa','2',40,"Au bout de la petite branche du relief, sous le bord de l'oreille. Pression très douce."],
   ['ht7','g',50,"Poignet gauche, Shen Men, sur le pli, côté petit doigt."],
   ['ht7','d',50,"Poignet droit."],
   ['pc6','g',50,"Trois doigts au-dessus du pli du poignet gauche, entre les tendons."],
@@ -178,9 +227,9 @@ const RI=[
  {id:'r_muscles',t:'Acupression et détente musculaire',d:'Dénouer les points de tension, puis relâcher tout le corps.',b:[['mtc','corps'],['med','jacobsonexpress']]},
  {id:'r_medit',t:'Acupression et méditation',d:'Poser le mental, puis rester présent{e} au souffle.',b:[['mtc','mental'],['med','pc_souffle']]},
  {id:'r_dodo',t:'Acupression et sommeil',d:'Préparer le corps au lit, puis glisser vers le sommeil.',b:[['mtc','coucher'],['med','dodo']]},
- {id:'r_doux',t:'Acupression et mouvements doux',d:'Relâcher la tête et les tensions, puis quelques étirements tranquilles.',b:[['mtc','tete'],['med','etire']]}];
+ {id:'r_doux',t:'Acupression et mouvements doux',d:'Libérer la nuque, puis quelques étirements tranquilles.',b:[['mtc','nuque'],['med','etire']]}];
 /* Briques possibles pour « Mon rituel » */
-const BRIQ=[['mtc','antistress'],['mtc','mental'],['mtc','agitation'],['mtc','tete'],['mtc','digestif'],['mtc','corps'],['mtc','coucher'],['mtc','generale'],
+const BRIQ=[['mtc','antistress'],['mtc','mental'],['mtc','agitation'],['mtc','tete'],['mtc','nuque'],['mtc','digestif'],['mtc','corps'],['mtc','coucher'],['mtc','generale'],
  ['med','pc_er3'],['med','expiration'],['med','respi'],['med','jacobsonexpress'],['med','muscle'],['med','pc_souffle'],['med','etire'],['med','yogasoir'],['med','dodo'],['med','scandodo']];
 window.ELYRA_MTC={P,SE,RI,BRIQ,S,NIV};
 })();

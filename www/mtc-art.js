@@ -116,6 +116,11 @@ function jambeFace(){return `${path(cr([[60,20],[170,20],[176,90],[168,200],[160
    de l'anthélix. La localisation exacte des points de l'oreille varie selon les écoles : on montre la zone et le point. */
 const FA=[96,74],FS=[110,56],FB=[150,92];
 PTS.shenmenA=lerp(lerp(FS,FB,.80),lerp(FA,FB,.80),.32);
+/* AH6a « Sympathique » : à l'extrémité de la branche inférieure de l'anthélix, sous le bord de l'hélix.
+   CO15 « Cœur » : au centre de la conque inférieure (cavum conchae). */
+const CRUSI=[FB,[124,84],[FA[0]-6,FA[1]+2]];PTS.sympa=[FA[0]-4,FA[1]+2];
+const CAV=[[100,140],[128,136],[154,152],[158,186],[144,212],[118,218],[100,200],[94,170]];
+PTS.coeurA=(()=>{let a=0,x=0,y=0;for(let i=0;i<CAV.length;i++){const [x1,y1]=CAV[i],[x2,y2]=CAV[(i+1)%CAV.length],c=x1*y2-x2*y1;a+=c;x+=(x1+x2)*c;y+=(y1+y2)*c}a/=2;return [+(x/(6*a)).toFixed(1),+(y/(6*a)).toFixed(1)]})();
 function oreille(){const f1a=lerp(FS,FB,1/3),f1b=lerp(FA,FB,1/3),f2a=lerp(FS,FB,2/3),f2b=lerp(FA,FB,2/3);
  return `${path(cr([[118,20],[160,24],[192,52],[204,100],[198,150],[184,196],[170,236],[166,272],[150,300],[124,306],[104,290],[98,262],[104,236],[92,206],[76,170],[66,120],[72,70],[90,36]],true))}
  ${path(cr([[120,36],[156,40],[182,64],[190,104],[184,150],[172,190],[160,224],[150,232]]),'none',LN,1.6)}
@@ -124,11 +129,13 @@ function oreille(){const f1a=lerp(FS,FB,1/3),f1b=lerp(FA,FB,1/3),f2a=lerp(FS,FB,
  ${path(cr([[150,232],[160,196],[164,160],[160,124],FB]),'none',LN,2.6)}
  ${line([FB,[130,62],[FS[0]-2,FS[1]-4]],LN,2.2)}${line([FB,[124,84],[FA[0]-6,FA[1]+2]],LN,2.2)}
  ${path(cr([[100,104],[130,100],[150,114],[156,134],[132,128],[106,120]],true),'#E6D2C0',LN2,1)}
- ${path(cr([[100,140],[128,136],[154,152],[158,186],[144,212],[118,218],[100,200],[94,170]],true),'#E3CDBA',LN2,1)}
+ ${path(cr(CAV,true),'#E3CDBA',LN2,1)}<path d="${cr(CAV,true)}" fill="rgba(156,143,201,.22)" class="mtc-c" data-c="coeurA"/>
  ${path(cr([[90,122],[112,126],[136,134],[150,142]]),'none',LN,1.6)}<ellipse cx="104" cy="178" rx="9" ry="12" fill="#D6BEA9" stroke="${LN2}"/>
  ${path('M84,166 C78,180 80,198 90,206 C96,198 96,178 92,166Z',SK2,LN,1.4)}${path('M124,226 C136,222 150,228 152,240 C142,240 130,238 124,226Z',SK2,LN,1.4)}
  <g class="mtc-c" data-c="shenmenA">${seg(f1a[0],f1a[1],f1b[0],f1b[1],VC,1.2,D3)}${seg(f2a[0],f2a[1],f2b[0],f2b[1],VC,1.2,D3)}
   ${lab(210,40,'tiers arrière','start',9,VT,700)}${lab(210,51,'de la fosse','start',9,VT,700)}${line([[208,46],[(f2a[0]+FB[0])/2+8,(f2a[1]+FB[1])/2]],VC,.8)}</g>
+ <g class="mtc-c" data-c="sympa">${line(CRUSI,'#9C8FC9',3.4,'opacity=".55"')}${lab(4,96,'bout de la','start',9,VT,700)}${lab(4,107,'branche inférieure','start',9,VT,700)}${line([[50,100],[PTS.sympa[0]-3,PTS.sympa[1]+3]],VC,.8)}</g>
+ <g class="mtc-c" data-c="coeurA">${seg(CAV[1][0],CAV[1][1],CAV[5][0],CAV[5][1],VC,1,D3)}${seg(CAV[0][0],(CAV[0][1]+CAV[7][1])/2+14,CAV[3][0],CAV[3][1]-6,VC,1,D3)}${lab(206,186,'centre de la','start',9,VT,700)}${lab(206,197,'conque','start',9,VT,700)}${line([[204,190],[PTS.coeurA[0]+6,PTS.coeurA[1]]],VC,.8)}</g>
  ${lab(4,36,'fosse')}${lab(4,47,'triangulaire')}${line([[62,44],[FS[0]-4,(FS[1]+FA[1])/2]],LN2,.8)}${lab(210,122,'anthélix')}${line([[208,120],[164,140]],LN2,.8)}
  ${lab(210,84,'hélix')}${line([[208,82],[192,92]],LN2,.8)}${lab(4,212,'tragus')}${line([[38,210],[84,188]],LN2,.8)}${lab(4,152,'conque')}${line([[42,150],[112,164]],LN2,.8)}${lab(160,300,'lobe')}`}
 
@@ -138,15 +145,60 @@ const ZONES=[['visage',120,46,24,'Visage'],['oreille',150,52,11,'Oreille'],['ava
 function corps(){return path(cr(CORPS,true))+`${line([[107,48],[113,47]],LN,1.3)}${line([[127,47],[133,48]],LN,1.3)}${line([[114,70],[120,72],[126,70]])}`+
  ZONES.map(([k,x,y,r,t])=>`<g class="mtc-z" data-mz="${k}" role="button" tabindex="0" aria-label="${t}"><circle cx="${x}" cy="${y}" r="${r}" class="mtc-zc"/><text x="${x+(x>150?r+4:x<90?-r-4:0)}" y="${y+(x>150||x<90?4:r+12)}" text-anchor="${x>150?'start':x<90?'end':'middle'}" font-size="10" class="mtc-zt">${t}</text></g>`).join('')}
 
+
+/* 8. Tête de profil (regard vers la gauche). OMS GV20 Baihui : sur la ligne médiane, 5 B-cun au-dessus de la
+   ligne antérieure des cheveux ; de la ligne antérieure à la ligne postérieure des cheveux = 12 B-cun (mesurés
+   le long du crâne). Le point est donc à 5/12 de cet arc, ce qui correspond aussi au sommet de la tête au-dessus des oreilles. */
+const CR={cx:172,cy:128,rx:80,ry:94,ta:158,tp:-38};
+const crane=t=>[+(CR.cx+CR.rx*Math.cos(t*Math.PI/180)).toFixed(1),+(CR.cy-CR.ry*Math.sin(t*Math.PI/180)).toFixed(1)];
+const ARC=(()=>{const N=400,P=[];for(let i=0;i<=N;i++)P.push(crane(CR.ta+(CR.tp-CR.ta)*i/N));const L=[0];for(let i=1;i<=N;i++)L.push(L[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));
+  return f=>{const g=f*L[N];let i=L.findIndex(l=>l>=g);if(i<=0)return P[0];const r=(g-L[i-1])/(L[i]-L[i-1]);return lerp(P[i-1],P[i],r)}})();
+PTS.baihui=ARC(5/12);
+function tete(){const AHp=ARC(0),PHp=ARC(1),bx=PTS.baihui[0];const cr0=[];for(let i=0;i<=40;i++)cr0.push(crane(CR.ta+(CR.tp-CR.ta)*i/40));
+ return `${path(cr([...cr0,[226,232],[230,318],[150,318],[150,262],[128,248],[108,232],[102,214],[98,198],[94,188],[96,178],[84,166],[94,150],[92,134],AHp],true))}
+  ${path(cr([[AHp[0]+2,AHp[1]+6],...cr0.slice(1,-1).map(([x,y])=>[x,y+7]),[PHp[0]-4,PHp[1]+2],[PHp[0]-16,PHp[1]-30],[bx+10,96],[AHp[0]+10,AHp[1]+10]],true),SK2,LN2,1)}
+  ${path(cr([[bx-8,128],[bx+8,124],[bx+16,138],[bx+16,160],[bx+10,184],[bx+2,196],[bx-6,190],[bx-4,172],[bx-10,152]],true),SK,LN,1.4)}${line([[bx+2,134],[bx+8,150],[bx+4,170]])}
+  ${line([[102,132],[110,130]],LN,1.6)}${line([[104,140],[112,141]],LN,1.3)}
+  <g class="mtc-c" data-c="baihui">${[...Array(13)].map((_,i)=>{const p=ARC(i/12),q=lerp([CR.cx,CR.cy],p,1.07);return seg(p[0],p[1],q[0],q[1],i===5?'#C7A56A':RG,i===5?2.6:1.2)+(i%2===0||i===5?lab(lerp([CR.cx,CR.cy],p,1.15)[0],lerp([CR.cx,CR.cy],p,1.15)[1]+3,i,'middle',8.5,RG,i===5?700:400):'')}).join('')}
+   ${seg(bx,PTS.baihui[1]+4,bx,128,VC,1.2,D3)}${lab(8,40,'ligne avant','start',9,VT,700)}${lab(8,51,'des cheveux (0)','start',9,VT,700)}${line([[60,56],[AHp[0]-2,AHp[1]]],VC,.8)}
+   ${lab(292,250,'ligne arrière','end',9,VT,700)}${lab(292,261,'des cheveux (12)','end',9,VT,700)}${line([[262,244],[PHp[0]+2,PHp[1]+2]],VC,.8)}
+   ${lab(bx+22,118,'au-dessus','start',8.5,VT,700)}${lab(bx+22,129,"de l'oreille",'start',8.5,VT,700)}</g>`}
+
+/* 9. Nuque et épaules, de dos.
+   OMS GB21 Jianjing : au milieu de la ligne qui relie l'apophyse épineuse de C7 au bout de l'acromion.
+   OMS GB20 Fengchi : sous l'os occipital, dans le creux entre l'origine du sterno-cléido-mastoïdien et celle du trapèze. */
+const C7=[150,168],ACR=[[270,190],[30,190]];PTS.jianjing=lerp(C7,ACR[0],.5);
+const OCC=118,TRAP=[[138,OCC],[162,OCC]],SCM=[[110,OCC-4],[190,OCC-4]];PTS.fengchi=[(TRAP[1][0]+SCM[1][0])/2,OCC+9];
+function nuque(){return `${path(cr([[150,20],[180,26],[198,48],[202,80],[196,108],[188,124],[182,146],[214,162],[262,176],[286,196],[290,240],[10,240],[14,196],[38,176],[86,162],[118,146],[112,124],[104,108],[98,80],[102,48],[120,26]],true))}
+ ${path('M104,52 C110,24 190,24 196,52 C200,80 198,100 190,112 C170,106 130,106 110,112 C102,100 100,80 104,52Z',SK2,LN2,1)}
+ ${line([[108,OCC-2],[130,OCC+2],[150,OCC+3],[170,OCC+2],[192,OCC-2]],LN,1.4)}${lab(150,OCC-10,'os occipital (base du crâne)','middle',8.5)}
+ ${path(`M${TRAP[0][0]},${OCC+2} L${TRAP[1][0]},${OCC+2} L176,168 L124,168Z`,'rgba(205,185,217,.35)','none',0)}${line([[TRAP[0][0],OCC+2],[124,168]],LN2,1.2)}${line([[TRAP[1][0],OCC+2],[176,168]],LN2,1.2)}
+ ${path(`M${SCM[0][0]-4},${OCC-4} L${SCM[0][0]+6},${OCC-4} L122,200 L112,200Z`,'rgba(205,185,217,.5)','none',0)}${path(`M${SCM[1][0]-6},${OCC-4} L${SCM[1][0]+4},${OCC-4} L188,200 L178,200Z`,'rgba(205,185,217,.5)','none',0)}
+ ${seg(150,OCC+4,150,232,LN2,1,D3)}<circle cx="${C7[0]}" cy="${C7[1]}" r="3.6" fill="${OS}" stroke="${LN}"/>
+ <ellipse cx="${ACR[0][0]}" cy="${ACR[0][1]}" rx="9" ry="6" fill="${OS}" stroke="${LN2}"/><ellipse cx="${ACR[1][0]}" cy="${ACR[1][1]}" rx="9" ry="6" fill="${OS}" stroke="${LN2}"/>
+ ${lab(150,250,'C7 (la vertèbre qui dépasse)','middle',8.5)}${line([[150,240],[C7[0],C7[1]+5]],LN2,.8)}${lab(270,212,'acromion','middle',8.5)}${lab(30,212,'acromion','middle',8.5)}
+ ${lab(232,96,'trapèze','start',8.5)}${line([[230,94],[166,140]],LN2,.8)}${lab(232,128,'sterno-cléido-')}${lab(232,139,'mastoïdien')}${line([[230,132],[186,150]],LN2,.8)}
+ <g class="mtc-c" data-c="jianjing">${seg(C7[0],C7[1],ACR[0][0],ACR[0][1],VC,1.4,D3)}${seg(C7[0],C7[1],ACR[1][0],ACR[1][1],VC,1.4,D3)}
+  ${[0,1].map(i=>{const m=lerp(C7,ACR[i],.5);return seg(m[0]-1,m[1]-6,m[0]+1,m[1]+6,'#C7A56A',2.4)}).join('')}${lab(210,226,'milieu','middle',9,VT,700)}</g>
+ <g class="mtc-c" data-c="fengchi">${seg(TRAP[1][0]+2,OCC+9,SCM[1][0]-2,OCC+9,VC,1.6)}${seg(TRAP[0][0]-2,OCC+9,SCM[0][0]+2,OCC+9,VC,1.6)}${lab(8,150,'creux entre','start',9,VT,700)}${lab(8,161,'les 2 muscles','start',9,VT,700)}${line([[70,154],[122,OCC+10]],VC,.8)}</g>`}
+
+/* Vue d'ensemble de dos : zones uniquement. */
+const ZONESD=[['tete',120,22,16,'Sommet du crâne'],['nuque',120,108,26,'Nuque et épaules']];
+function corpsDos(){return path(cr(CORPS,true))+`${path('M98,30 C104,14 136,14 142,30 C146,44 144,60 138,74 C128,70 112,70 102,74 C96,60 94,44 98,30Z',SK2,'none',0,'opacity=".7"')}${seg(120,96,120,250,LN2,1.2,D3)}${line([[104,128],[96,150],[104,176]])}${line([[136,128],[144,150],[136,176]])}`+
+ ZONESD.map(([k,x,y,r,t])=>`<g class="mtc-z" data-mz="${k}" role="button" tabindex="0" aria-label="${t}"><circle cx="${x}" cy="${y}" r="${r}" class="mtc-zc"/><text x="${x+r+4}" y="${y+4}" font-size="10" class="mtc-zt">${t}</text></g>`).join('')}
+
 const V={
  corps:{vb:[240,530],nom:'Choisir une zone',svg:corps},
+ corpsDos:{vb:[240,530],nom:'Corps de dos : choisir une zone',svg:corpsDos},
+ tete:{vb:[300,330],nom:'Tête, de profil',svg:tete,ref:'Proportions OMS : de la ligne avant à la ligne arrière des cheveux = 12 B-cun, mesurés le long du crâne.'},
+ nuque:{vb:[300,262],nom:'Nuque et épaules, de dos',svg:nuque,ref:"Repères OMS : la vertèbre C7, le bout de l'épaule (acromion), la base du crâne et deux muscles du cou."},
  avantbras:{vb:[250,610],nom:'Poignet et avant-bras',svg:avantbras,ref:"Proportions OMS : du pli du coude au pli du poignet = 12 B-cun."},
  maindos:{vb:[260,380],nom:'Dos de la main',svg:maindos,ref:"Repère OMS : le milieu du 2e métacarpien (l'os de la main qui prolonge l'index)."},
  visage:{vb:[300,310],nom:'Visage',svg:visage,ref:'Repère OMS : les extrémités intérieures des deux sourcils.'},
  jambeFace:{vb:[250,650],nom:'Jambe, de face',svg:jambeFace,ref:'Proportions OMS : de ST35 (sous la rotule) à ST41 (pli de la cheville) = 16 B-cun.'},
  jambeInt:{vb:[250,650],nom:'Jambe, côté intérieur',svg:jambeInt,ref:'Proportions OMS : de la malléole interne au bord du condyle du tibia = 13 B-cun.'},
  pied:{vb:[250,430],nom:'Dessus du pied',svg:pied,ref:'Repère OMS : la jonction des bases des 1er et 2e métatarsiens.'},
- oreille:{vb:[270,320],nom:'Oreille',svg:oreille,ref:'Norme chinoise GB/T 13734-2008 : la fosse triangulaire divisée en trois ; Shenmen dans la partie haute du tiers arrière.'}};
+ oreille:{vb:[270,320],nom:'Oreille',svg:oreille,ref:'Norme chinoise GB/T 13734-2008 (points de l\'oreille). La localisation exacte varie un peu selon les écoles.'}};
 function pouce(x,y,ang,s){return `<g class="mtc-pouce" transform="translate(${x} ${y}) rotate(${ang}) scale(${s||1})">
   <path d="M-10,4 C-11,-8 11,-8 10,4 L12,58 C12,68 -12,68 -12,58Z" fill="#EFD6C2" stroke="${LN}" stroke-width="1.4" opacity=".9"/>
   <path d="M-6.5,2 C-6.5,-3 6.5,-3 6.5,2 L7,15 C4,18 -4,18 -7,15Z" fill="#F8ECE3" stroke="${LN2}" stroke-width="1"/></g>`}

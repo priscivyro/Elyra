@@ -185,18 +185,19 @@ w.addEventListener('load',async()=>{try{
    // Médecine chinoise
    go('#mtc');await wait(30);ok(!!$('#mtcBox .mtc-tabs')&&d.querySelectorAll('#mtcBox g[data-mz]').length===7&&!$('#mtcBox .mtc-svg g[data-mpt]'),'médecine chinoise : vue d\'ensemble par zones, sans point approximatif');
    const PTS=w.ElyraMTCArt.PTS,V=w.ElyraMTCArt.V;let place=0;for(const p of w.ElyraMTC.P){const xy=PTS[p.id],v=V[p.vue];if(xy&&v&&xy[0]>0&&xy[1]>0&&xy[0]<v.vb[0]&&xy[1]<v.vb[1])place++}
-   ok(place===8&&w.ElyraMTC.P.length===8,'médecine chinoise : 8 points, chacun placé par calcul sur sa planche');
+   ok(place===13&&w.ElyraMTC.P.length===13,'médecine chinoise : 13 points, chacun placé par calcul sur sa planche');
    // Vérification des constructions OMS : PC6 à 2/12 du pli du poignet vers le coude, SP6 à 3/13, ST36 à 3/16, Yintang au milieu des sourcils.
-   const near=(a,b)=>Math.abs(a-b)<.6;ok(near(PTS.pc6[1],420-2*30)&&near(PTS.sp6[1],540-3*(450/13))&&near(PTS.st36[1],104+480*3/16)&&near(PTS.yintang[0],150),'médecine chinoise : positions conformes aux proportions OMS');
+   const near=(a,b)=>Math.abs(a-b)<.6;ok(near(PTS.pc6[1],420-2*30)&&near(PTS.sp6[1],540-3*(450/13))&&near(PTS.st36[1],104+480*3/16)&&near(PTS.yintang[0],150)&&near(PTS.jianjing[0],210)&&near(PTS.jianjing[1],179),'médecine chinoise : positions conformes aux proportions OMS');
    click('#mtcBox [data-mz="avantbras"]');ok(d.querySelectorAll('#mtcBox .mtc-svg g[data-mpt]').length===2&&!!$('#mtcBox .mtc-regle'),'médecine chinoise : planche du poignet, règle graduée et 2 points');
    let fiches=0;for(const p of w.ElyraMTC.P){w.ElyraMTC.fiche(p.id);await wait(2);const t=$('#mtcBox').textContent,autres=[...d.querySelectorAll('#mtcBox svg[data-seul] .mtc-c')].filter(g=>g.dataset.c!==p.id&&g.style.display!=='none').length;
-     if(/Repérer/.test(t)&&/Appuyer/.test(t)&&/La mesure exacte/.test(t)&&/Où le trouver/.test(t)&&/Précautions/.test(t)&&/Ce que dit la science/.test(t)&&$('#mtcBox .mtc-zoom .mtc-pouce')&&$('#mtcBox .mtc-src a[href^="https://"]')&&!autres)fiches++}
-   ok(fiches===8,'médecine chinoise : '+fiches+' fiches complètes (repère, geste, mesure, précautions, science, sources)');
+     if($('#mtcBox .mtc-fleche')&&/Repérer/.test(t)&&/Appuyer/.test(t)&&/La mesure exacte/.test(t)&&/Où le trouver/.test(t)&&/Précautions/.test(t)&&/Ce que dit la science/.test(t)&&$('#mtcBox .mtc-zoom .mtc-pouce')&&$('#mtcBox .mtc-src a[href^="https://"]')&&!autres)fiches++}
+   ok(fiches===13,'médecine chinoise : '+fiches+' fiches complètes (repère, flèche, geste animé, mesure, précautions, science, sources)');
    w.ElyraMTC.fiche('li4');await wait(2);ok(/Grossesse/.test($('#mtcBox').textContent),'médecine chinoise : précaution grossesse sur LI4');
    click('#mtcBox [data-mx="fav"]');ok(S0.mtc.fav.includes('li4'),'médecine chinoise : point en favori');click('#mtcBox [data-mx="back"]');
-   let vues=0;for(const v of ['visage','oreille','avantbras','maindos','jambeFace','jambeInt','pied']){click(`#mtcBox [data-mvue="${v}"]`);if($('#mtcBox .mtc-svg g[data-mpt]'))vues++}
-   ok(vues===7,'médecine chinoise : les 7 planches ont leurs points');
-   click('#mtcBox [data-mtab="seances"]');ok(d.querySelectorAll('#mtcBox [data-mse]').length===8,'médecine chinoise : 8 séances guidées');
+   let vues=0;for(const v of ['visage','tete','nuque','oreille','avantbras','maindos','jambeFace','jambeInt','pied']){click(`#mtcBox [data-mvue="${v}"]`);if($('#mtcBox .mtc-svg g[data-mpt]'))vues++}
+   ok(vues===9,'médecine chinoise : les 9 planches ont leurs points');
+   click('#mtcBox [data-mvue="corpsDos"]');ok(d.querySelectorAll('#mtcBox g[data-mz]').length===2,'médecine chinoise : vue de dos par zones');click('#mtcBox [data-mvue="oreille"]');ok(d.querySelectorAll('#mtcBox .mtc-svg g[data-mpt]').length===3,'médecine chinoise : 3 points de l\'oreille');
+   click('#mtcBox [data-mtab="seances"]');ok(d.querySelectorAll('#mtcBox [data-mse]').length===9,'médecine chinoise : 9 séances guidées, dont nuque et cervicales');
    ok(w.ElyraMTC.SE.every(s=>s.st.every(x=>!x[0]||PTS[x[0]])),'séances : uniquement des points vérifiés');
    click('#mtcBox [data-mse="agitation"]');await wait(5);ok($('#mtcPl').classList.contains('on')&&/Quand tout s'agite/.test($('#mtcPl').textContent)&&!!$('#mtcRing'),'séance : lecteur, minuteur et progression');
    click('#mtcPl [data-mp="next"]');ok(/Neiguan/.test($('#mtcPl').textContent)&&/Côté gauche/.test($('#mtcPl').textContent)&&!!$('#mtcPl .mtc-regle'),'séance : point suivant, avec sa planche');
