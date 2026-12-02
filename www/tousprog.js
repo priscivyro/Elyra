@@ -1,10 +1,10 @@
-/* ELYRA — Mes programmes : un seul endroit pour les 30 programmes de l'appli (Relâcher le corps, TAG, parcours courts,
+/* ELYRA — Mes programmes : un seul endroit pour les 36 programmes de l'appli (Relâcher le corps, TAG, parcours courts,
    programmes santé de 7, 14 et 30 jours), rangés par thème, avec ceux en cours en premier. */
 (function(){
 const A=window.ElyraApp;if(!A)return;const {$,esc,G}=A;
-const FAM=[['anx','🌀','Anxiété et pensées'],['liens','🤝','Relations et proches'],['corps','💪','Corps et tensions'],['som','🌙','Sommeil'],['moral','💛','Moral et émotions'],['quot','☀️','Énergie, travail, habitudes'],['sante','🌸','Santé et hormones']];
+const FAM=[['anx','🌀','Anxiété et pensées'],['vague','🫁','Système nerveux'],['liens','🤝','Relations et proches'],['corps','💪','Corps et tensions'],['som','🌙','Sommeil'],['moral','💛','Moral et émotions'],['quot','☀️','Énergie, travail, habitudes'],['sante','🌸','Santé et hormones']];
 /* [source, id, thème] — les titres et la durée viennent de chaque module. */
-const LISTE=[['rel','relacher','corps'],['tag','tag','anx'],['p8','pleine','anx'],['ra','appliquee','anx'],['mc','metacog','anx'],['sp','serenite30','anx'],['sp','act14','anx'],
+const LISTE=[['sp','vn7','vague'],['sp','vn14','vague'],['sp','vn30','vague'],['sp','vntag','vague'],['sp','vnhyper','vague'],['sp','vnsommeil','vague'],['rel','relacher','corps'],['tag','tag','anx'],['p8','pleine','anx'],['ra','appliquee','anx'],['mc','metacog','anx'],['sp','serenite30','anx'],['sp','act14','anx'],
  ['pc','anx','anx'],['pc','panique','anx'],['pc','anticip','anx'],['pc','controle','anx'],['pc','rumi','anx'],['pc','perfection','anx'],['sp','securite','anx'],
  ['sp','tensions','corps'],['pc','sommeil','som'],['sp','dormir','som'],
  ['sp','relations','liens'],['sp','emotions','anx'],['pc','confiance','moral'],['pc','emotions','moral'],['pc','soin','moral'],['pc','elan','moral'],

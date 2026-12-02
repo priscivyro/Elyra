@@ -935,3 +935,15 @@ button.sm,.btn.sm{padding:6px 12px;font-size:.88em;min-height:0;margin-top:10px}
 .mtc-z{cursor:pointer;outline:none}.mtc-zc{fill:rgba(156,143,201,.18);stroke:#9C8FC9;stroke-width:1.4;stroke-dasharray:3 3;transition:fill .2s}.mtc-z:hover .mtc-zc,.mtc-z:focus .mtc-zc{fill:rgba(156,143,201,.4)}
 .mtc-zt{fill:#5E5290;font-weight:700}.mtc-svg.seul{max-height:52vh}.mtc-zw .mtc-svg{max-height:56vh}
 .mtc-pv{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mtc-pv .mtc-svg,.mtc-pv .mtc-zoom{max-height:32vh}
+:is(.item,.tool,.tile):has(.cov[data-c=vague]){--cat:#7FA8B8}#medCats [data-cat=vague][aria-pressed=true]{background:#7FA8B8;border-color:#7FA8B8;color:#fff}.cov[data-c=vague]{--c1:#DCEBEF;--c2:#7FA8B8;--c3:#CFE0D3}
+/* Nerf vague & guide « Comment te sens-tu ? » */
+.vg-svg{display:block;width:100%;max-height:70vh;margin:auto}.vg-t{font-size:10px;fill:#6E6259}
+.vg-svg [data-vz]{cursor:pointer;outline:none}.vg-svg [data-vz]:hover>*:first-child,.vg-svg [data-vz]:focus>*:first-child{filter:brightness(.95) drop-shadow(0 0 3px rgba(156,143,201,.8))}
+.vg-info{border-left:5px solid #E0B23E}.vg-warn{border-left:5px solid #D08A7E}
+.vg-guide{display:flex;flex-direction:column;gap:2px;text-decoration:none;color:inherit;background:linear-gradient(135deg,color-mix(in srgb,var(--lav) 22%,var(--card)),var(--card))}.vg-guide small{opacity:.8}
+.vg-l{display:inline-flex;width:28px;height:28px;border-radius:50%;background:var(--lav);color:#fff;align-items:center;justify-content:center;font-size:.8em;margin-right:4px}
+.vg-ex{padding:10px 0;border-top:1px solid var(--line)}.vg-ex:first-of-type{border-top:0}.vg-nv{display:inline-block;color:#fff;font-size:.74em;font-weight:700;padding:2px 8px;border-radius:999px;margin-top:4px}
+.vg-ex .note a{color:inherit;text-decoration:underline;text-decoration-color:var(--lav)}
+.gu-etats .pga{width:100%}.gu-plan{padding-left:22px;margin:10px 0 0}.gu-plan li{margin:8px 0;line-height:1.4}.gu-plan li.fait{opacity:.6}.gu-plan li.cur b{color:var(--lav)}
+.gu-apres{background:var(--champs,#F3EBDD);border-radius:14px;padding:12px;margin-top:10px}.gu-msg{background:color-mix(in srgb,var(--sage) 18%,transparent);border-radius:12px;padding:8px 12px}
+.gu-fin{margin-top:10px}

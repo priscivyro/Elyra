@@ -1603,4 +1603,101 @@ C.meds.push(
  ["La pleine conscience n'est pas un endroit où arriver. C'est un chemin où l'on revient, encore et encore. Chaque retour compte.", 40],
  ["Reviens au souffle, quelques respirations. Puis ouvre les yeux, en emportant ce moment avec toi.", 25]
 ]});
+/* Nerf vague & équilibre nerveux : exercices guidés utilisés par vague.js et par le guide « Comment te sens-tu ? ». */
+C.cats.push(['vague','Nerf vague & équilibre nerveux']);
+C.meds.push(
+{k:'vn_diaph',c:'vague',t:"Respiration diaphragmatique",d:"5 minutes pour respirer avec le ventre, lentement, sans rien forcer.",s:[
+ ["Installe-toi assis{e} ou allongé{e}. Pose une main sur ta poitrine, l'autre sur ton ventre.", 20],
+ ["Respire normalement, par le nez si c'est confortable. Remarque simplement quelle main bouge le plus.", 30],
+ ["Maintenant, laisse l'air descendre vers le ventre. À l'inspiration, la main du ventre se soulève doucement. La main de la poitrine bouge peu.", 30],
+ ["À l'expiration, le ventre redescend tout seul. Pas besoin de pousser.", 30],
+ ["Garde un rythme lent et confortable. Si tu te sens {étourdi|étourdie} ou si ça te met mal à l'aise, reviens simplement à ta respiration normale.", 40],
+ ["Inspire, le ventre se soulève. Expire, le ventre redescend. Sans forcer, sans retenir.", 60],
+ ["Continue seul{e}, à ton rythme.", 70],
+ ["Pour finir, laisse ta respiration redevenir naturelle. Remarque comment tu te sens.", 20]
+]},
+{k:'vn_fredon',c:'vague',t:"Fredonner",d:"4 minutes de fredonnement doux, bouche fermée, sur de longues expirations.",s:[
+ ["Installe-toi confortablement. On va fredonner, bouche fermée, comme un « mmm » tranquille. Personne n'a besoin d'entendre, tu peux le faire très doucement.", 24],
+ ["Inspire par le nez, sans forcer. Puis, à l'expiration, fais un « mmm » grave et doux, aussi longtemps que c'est confortable.", 30],
+ ["Remarque la vibration dans les lèvres, le nez, peut-être la poitrine.", 30],
+ ["Encore une fois. Inspire tranquillement, puis « mmm », long et doux. Pas besoin de vider tes poumons.", 40],
+ ["Continue à ton rythme, quelques fois. Si tu manques d'air ou que ça te gêne, fais plus court.", 60],
+ ["Laisse le son s'éteindre. Reste un moment avec la vibration qui s'efface, et avec ta respiration.", 20]
+]},
+{k:'vn_voo',c:'vague',t:"Le son « vou »",d:"4 minutes avec un son grave et prolongé, qui vibre dans le ventre et la poitrine.",s:[
+ ["Assieds-toi, les pieds bien posés. Cet exercice utilise un son grave, « vouuu », comme une corne de brume lointaine. Il peut sembler un peu étrange : c'est normal.", 26],
+ ["Inspire doucement. À l'expiration, fais sortir un « vouuu » grave, depuis le bas du ventre, aussi long que c'est confortable.", 30],
+ ["Sens la vibration descendre dans la poitrine et le ventre.", 25],
+ ["Laisse l'inspiration revenir toute seule. Puis encore un « vouuu », grave et lent.", 40],
+ ["Encore deux ou trois fois, à ton rythme. Le son peut être très doux.", 60],
+ ["Puis arrête-toi, et observe ce qui se passe dans ton ventre, ta poitrine, ta gorge. Il n'y a rien de spécial à ressentir.", 25]
+]},
+{k:'vn_chant',c:'vague',t:"Chanter doucement",d:"4 minutes de chant tout simple, sur des voyelles, pour allonger le souffle.",s:[
+ ["Ici, pas besoin de savoir chanter. On va simplement tenir des sons doux, comme une berceuse sans paroles.", 22],
+ ["Inspire par le nez. À l'expiration, chante un « aaa » sur une note confortable, ni trop haute ni trop basse.", 30],
+ ["Puis un « ooo ». Laisse la note durer, puis s'éteindre.", 30],
+ ["Puis un « ouuu », plus grave. Sens où la vibration se pose dans ton corps.", 30],
+ ["Tu peux enchaîner les trois, à ton rythme, ou fredonner une mélodie que tu aimes.", 60],
+ ["Laisse le silence revenir. Remarque ton souffle, plus lent peut-être, et ton visage.", 20]
+]},
+{k:'vn_eau',c:'vague',t:"L'eau fraîche sur le visage",d:"2 minutes avec de l'eau fraîche, pas glacée, pour un retour au calme rapide.",s:[
+ ["Cet exercice se fait devant un lavabo, avec de l'eau fraîche, pas glacée. Évite-le si tu as un problème cardiaque, des troubles du rythme, le syndrome de Raynaud, ou si le froid te déclenche des migraines.", 30],
+ ["Remplis tes mains d'eau fraîche. Penche-toi, et pose-la doucement sur ton front, tes yeux et tes joues.", 20],
+ ["Recommence deux ou trois fois, en expirant lentement à chaque fois.", 30],
+ ["Tu peux aussi poser un gant de toilette frais sur ton visage quelques secondes, en respirant calmement.", 30],
+ ["Sèche-toi doucement. Remarque la sensation de fraîcheur, et ton souffle.", 15]
+]},
+{k:'vn_balance',c:'vague',t:"Le balancement",d:"4 minutes de balancement doux, comme un bercement.",s:[
+ ["Assieds-toi ou reste debout, les pieds bien posés. On va se balancer doucement, comme un bercement.", 20],
+ ["Laisse ton poids passer lentement d'un côté à l'autre. Gauche, droite. Sans te presser.", 40],
+ ["Trouve le rythme qui te fait du bien. Souvent, il est plus lent qu'on ne le croit.", 40],
+ ["Tu peux aussi te balancer d'avant en arrière, très doucement. Choisis ce qui te berce le mieux.", 50],
+ ["Ralentis peu à peu, jusqu'à t'immobiliser au centre. Sens tes appuis.", 30],
+ ["Reste encore un instant immobile. Remarque ce qui a changé.", 15]
+]},
+{k:'vn_orient',c:'vague',t:"S'orienter",d:"3 minutes pour laisser les yeux explorer la pièce et dire au corps : ici, tout va bien.",s:[
+ ["Garde les yeux ouverts. Laisse ta tête et ton regard tourner lentement, comme si tu découvrais la pièce pour la première fois.", 30],
+ ["Laisse ton regard se poser sur ce qui l'attire : une couleur, une forme, la lumière. Prends ton temps.", 40],
+ ["Tourne doucement la tête plus loin, vers la gauche, puis vers la droite. Regarde aussi derrière toi si tu en as envie.", 40],
+ ["Remarque que, dans cette pièce, en ce moment, il n'y a pas de danger.", 25],
+ ["Laisse ton regard revenir devant toi. Remarque ta respiration, peut-être un soupir qui vient tout seul.", 20]
+]},
+{k:'vn_papillon',c:'vague',t:"L'étreinte du papillon",d:"3 minutes de tapotements doux et alternés, les bras croisés sur la poitrine.",s:[
+ ["Croise les bras sur ta poitrine, les mains posées sous les clavicules, comme les ailes d'un papillon. Les pouces peuvent s'accrocher.", 25],
+ ["Tapote doucement, une main puis l'autre, en alternance. Lentement, comme un battement d'ailes.", 30],
+ ["Respire tranquillement en continuant. Si tu veux, ferme les yeux.", 40],
+ ["Remarque simplement ce qui est là : pensées, sensations, émotions. Tu n'as rien à changer. Les tapotements continuent, doux et réguliers.", 50],
+ ["Ralentis peu à peu, puis laisse les mains posées. Une respiration lente.", 20],
+ ["Remarque comment tu te sens maintenant.", 10]
+]},
+{k:'vn_sensations',c:'vague',t:"Apprivoiser les sensations",d:"5 minutes pour observer une sensation du corps sans la fuir, avec curiosité. À faire quand tu es plutôt calme.",s:[
+ ["Cet exercice s'entraîne de préférence à un moment où tu vas plutôt bien, pas en pleine crise. Il aide à moins craindre les sensations du corps.", 24],
+ ["Installe-toi. Choisis une sensation présente en ce moment : ton cœur, ta respiration, une tension, une chaleur. Une sensation ordinaire.", 30],
+ ["Observe-la comme un scientifique curieux. Où est-elle exactement ? Est-elle grande ou petite ? Fixe ou changeante ?", 40],
+ ["Si une pensée inquiète arrive, comme « et si c'était grave », remarque-la : c'est une pensée. Et reviens à la sensation elle-même.", 40],
+ ["Respire à côté de la sensation. Tu n'as pas besoin qu'elle parte. Tu apprends simplement qu'elle peut être là, et que tu peux rester avec elle.", 50],
+ ["Remarque si elle a changé, même un peu. Les sensations bougent, montent, puis redescendent.", 30],
+ ["Pour finir, élargis ton attention à tout ton corps, puis à la pièce. Une sensation inhabituelle, nouvelle ou très forte se montre à un médecin : cet exercice ne remplace pas un avis médical.", 25]
+]},
+{k:'vn_retour',c:'vague',t:"Retour au calme après un stress",d:"4 minutes pour aider le corps à redescendre après un moment difficile.",s:[
+ ["Le moment difficile est passé, ou il est en train de passer. Ton corps peut encore être en alerte : c'est normal, il lui faut un peu de temps.", 24],
+ ["Commence par sentir tes pieds sur le sol, et ce qui te porte.", 25],
+ ["Fais quelques expirations un peu plus longues que les inspirations, sans forcer. Comme un soupir lent.", 40],
+ ["Secoue doucement les mains, les bras, les épaules. Laisse le corps évacuer un peu de cette énergie.", 30],
+ ["Puis pose une main sur ta poitrine ou ton ventre. Une main chaude, bienveillante.", 30],
+ ["Dis-toi intérieurement : « C'est passé. Je suis ici, maintenant. » Et laisse ton souffle ralentir à son rythme.", 40],
+ ["Quand tu te sens {prêt|prête}, reprends doucement ce que tu faisais.", 15]
+]},
+{k:'vn_profond',c:'vague',t:"Détente profonde",d:"8 minutes allongé{e}, pour une détente lente de tout le corps.",s:[
+ ["Allonge-toi confortablement, une couverture si tu veux. Ferme les yeux. Cette séance est un long moment pour toi, sans rien à réussir.", 30],
+ ["Commence par trois expirations lentes, un peu plus longues que l'inspiration.", 35],
+ ["Sens le poids de ta tête, de tes épaules, de ton dos, de tes jambes. Laisse le support porter tout ton poids.", 50],
+ ["Relâche ton visage : le front, les yeux, la mâchoire, la langue.", 45],
+ ["Relâche tes épaules, tes bras, tes mains, jusqu'au bout des doigts.", 45],
+ ["Relâche ta poitrine et ton ventre. La respiration se fait toute seule, lente et tranquille.", 50],
+ ["Relâche ton bassin, tes jambes, tes pieds.", 45],
+ ["Maintenant, laisse tout ton corps être lourd et tranquille. Rien à faire. Juste respirer.", 90],
+ ["Si des pensées passent, laisse-les passer, comme des nuages. Et reviens à la sensation d'être porté{e}.", 80],
+ ["Doucement, laisse revenir un peu de mouvement : les doigts, les pieds. Prends ton temps avant de te relever.", 25]
+]});
 })();

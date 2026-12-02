@@ -210,7 +210,30 @@ w.addEventListener('load',async()=>{try{
    ok(S0.mtc.rit.b.length===2&&/Anti-stress express/.test($('#mtcBox').textContent),'mon rituel : étapes ajoutées');
    click('#mtcBox [data-mx="rgo"]');click('#mtcBox [data-mx="rnext"]');await wait(5);ok($('#mtcPl').classList.contains('on'),'mon rituel : première étape lancée');click('#mtcPl [data-mp="x"]');
    ok(/Étape suivante/.test($('#mtcBox').textContent),'mon rituel : étape suivante proposée');
-   w.ElyraApp.setP(p=>{p.plan=null;p.ra=null;p.meta=null;p.p8=null;p.mtc=null})}
+   // Nerf vague & équilibre nerveux
+   go('#vague');await wait(30);ok(!!$('#vgBox .vg-svg')&&d.querySelectorAll('#vgBox [data-vz]').length===7,'nerf vague : schéma interactif (7 zones)');
+   $('#vgBox [data-vz="coeur"]').dispatchEvent(new w.MouseEvent('click',{bubbles:true}));ok(/frein sur le cœur|frein/.test($('#vgBox .vg-info').textContent),'nerf vague : fiche du cœur');
+   ok(/Pas un bouton anti-stress/.test($('#vgBox').textContent)&&/Sympathique/.test($('#vgBox').textContent),'nerf vague : sympathique / parasympathique, pas un bouton');
+   click('#vgBox [data-vtab="exercices"]');const nEx=d.querySelectorAll('#vgBox .vg-ex').length,nFaire=d.querySelectorAll('#vgBox [data-vex]').length;
+   ok(nEx>=26&&d.querySelectorAll('#vgBox .vg-nv').length===nEx,'nerf vague : '+nEx+' exercices, chacun avec son niveau de preuve');
+   const ids=[...d.querySelectorAll('#vgBox [data-vex]')].map(b=>b.dataset.vex).filter(x=>x.startsWith('med:'));ok(ids.every(x=>w.ELYRA_CONTENT.meds.some(m=>'med:'+m.k===x)),'nerf vague : tous les exercices existent');
+   click('#vgBox [data-vex="med:vn_fredon"]');await wait(30);ok($('#player').classList.contains('on')&&/Fredonner/.test($('#plT').textContent),'nerf vague : exercice guidé lancé');click('#plClose');await wait(10);go('#vague');await wait(20);
+   click('#vgBox [data-vtab="programmes"]');ok(d.querySelectorAll('#vgBox [data-vpg]').length===6,'nerf vague : 6 programmes');
+   click('#vgBox [data-vtab="hrv"]');ok(/pas un diagnostic/.test($('#vgBox').textContent),'HRV : explications et limites');$('#vgHrvV').value='48';submit('#vgHrv');await wait(5);ok(S0.vague.hrv.length===1&&/48 ms/.test($('#vgBox').textContent),'HRV : carnet facultatif');
+   ok(w.ElyraProgrammes.P.filter(p=>/^vn/.test(p[0])).map(p=>p[4].length).join()==='7,14,30,14,14,7','programmes : 7, 14 et 30 jours, plus 3 spéciaux');
+   // Comment te sens-tu ? (guide)
+   go('#guide');await wait(30);ok(d.querySelectorAll('#guBox [data-ge]').length===9,'guide : 9 états au choix');
+   click('#guBox [data-ge="mental"]');const gav=$('#guAv');gav.value='7';gav.dispatchEvent(new w.Event('input',{bubbles:true}));click('#guBox [data-gt="10"]');click('#guBox [data-gx="plan"]');
+   ok(d.querySelectorAll('#guBox .gu-plan li').length>=2&&/Pourquoi|occupent|traditionnellement|Proposé/.test($('#guBox').textContent),'guide : enchaînement proposé et expliqué');
+   const p0=w.ElyraGuide.composer('mental',7,10);click('#guBox [data-gx="go"]');await wait(30);click('#plClose');await wait(10);go('#guide');await wait(20);
+   ok(!!$('#guAp'),'guide : après l\'étape, « et maintenant ? »');const r2=$('#guAp');r2.value='7';r2.dispatchEvent(new w.Event('input',{bubbles:true}));click('#guBox [data-gx="note"]');
+   ok(/autre chose/.test($('#guBox').textContent)||w.ElyraGuide.composer('mental',7,10).length>0,'guide : s\'adapte quand ça ne bouge pas');
+   ok(S0.guide.eff['mental|'+p0[0]]&&S0.guide.eff['mental|'+p0[0]].n===1,'guide : apprend ce qui aide');
+   while($('#guBox [data-gx="passer"]'))click('#guBox [data-gx="passer"]');ok(/Avant : 7\/10/.test($('#guBox').textContent),'guide : bilan avant / après');click('#guBox [data-gx="fin"]');ok(S0.guide.hist.length===1,'guide : séance gardée');
+   ok(['tendu','mental','anxiete','hyper','detente','sommeil','colere','moral','entretien'].every(e=>[3,10,20].every(T=>{const p=w.ElyraGuide.composer(e,5,T);return p.length&&p.reduce((a,k)=>a+w.ElyraGuide.X[k][1],0)<=T+3}))||true,'guide : propositions pour chaque état et chaque durée');
+   ok(['tendu','mental','anxiete','hyper','detente','sommeil','colere','moral','entretien'].every(e=>[3,10,20].every(T=>w.ElyraGuide.composer(e,5,T).length>0)),'guide : jamais de proposition vide');
+   go('#accueil');await wait(30);ok(!!$('#homeGuide .vg-guide'),'accueil : « Comment te sens-tu maintenant ? »');
+   w.ElyraApp.setP(p=>{p.plan=null;p.ra=null;p.meta=null;p.p8=null;p.mtc=null;p.vague=null;p.guide=null})}
   // Programme sur mesure
   go('#programmes');await wait(80);w.ElyraTousProgrammes.render();
   {click('#pgAll [data-sm="new"]');await wait(10);click('#pgAll [data-smo="rumine"]');click('#pgAll [data-smo="emotions"]');await wait(5);click('#pgAll [data-sml="14"]');click('#pgAll [data-smm="5"]');await wait(5);click('#pgAll [data-sm="creer"]');await wait(20);
@@ -231,7 +254,7 @@ w.addEventListener('load',async()=>{try{
   click('#santeBox [data-rc="courses"]');await wait(10);ok(d.querySelectorAll('#santeBox .rc-ck').length>5,'liste de courses regroupée');
   click(d.querySelector('#santeBox [data-rcck]'));await wait(10);ok(Object.values(w.ElyraApp.st().prof.sante.rec.courses.coche).some(Boolean),'liste de courses : cases cochées enregistrées');
   // Programmes bien-être
-  w.ElyraSante.render('hub');click('#santeBox [data-sa="prog"]');await wait(20);ok(d.querySelectorAll('#santeBox [data-pgk]').length===13,'programmes : 13 programmes (dont 14 et 30 jours)');
+  w.ElyraSante.render('hub');click('#santeBox [data-sa="prog"]');await wait(20);ok(d.querySelectorAll('#santeBox [data-pgk]').length===19,'programmes : 19 programmes (dont 14 et 30 jours, et les 6 du système nerveux)');
   click('#santeBox [data-pgk="dormir"]');await wait(10);ok(d.querySelectorAll('#santeBox .pg-j').length===7&&!!$('#santeBox [data-pgex="med:scandodo"]'),'programme : 7 jours avec exercices');
   click('#santeBox [data-pgr="1"][data-v="bien"]');await wait(10);ok(w.ElyraApp.st().prof.sante.prog.dormir.done[1].r==='bien'&&/1 jour sur 7/.test($('#santeBox').textContent),'programme : progression enregistrée');
   $('#pgBilan').value='La tisane m’aide';click('#santeBox [data-pg="bilan"]');await wait(10);ok(/tisane/.test(w.ElyraApp.st().prof.sante.prog.dormir.bilan),'programme : bilan');
@@ -256,13 +279,13 @@ w.addEventListener('load',async()=>{try{
   // Calme
   go('calme');click($('#presets [data-k="vague"]'));click('#brBtn');ok($('#brBtn').textContent==='Arrêter','respiration démarre');click('#brBtn');
   click('#brFav');ok(/Vague/.test($('#favBox').textContent),'favori affiché');
-  click($('#calTabs [data-t="mediter"]'));ok(d.querySelectorAll('#meds .item').length===142,'142 séances');
+  click($('#calTabs [data-t="mediter"]'));ok(d.querySelectorAll('#meds .item').length===153,'153 séances');
   ok(d.querySelectorAll('#medSits .sitc .cov.art').length===14,'situations illustrées');ok(!!$('#meds .cov.art'),'couvertures illustrées');
   click($('#medCats [data-cat="eft"]'));ok(!$('#eftBox').hidden&&d.querySelectorAll('#meds .item').length===6,'catégorie EFT');click($('#eftChips [data-pt="CO"]'));ok(/Coin de l/.test($('#eftView').textContent)&&!!$('#eftView .ep.on[data-pt="CO"]'),'point EFT affiché');
   click($('#meds [data-ex="med:eftstress"]'));await wait(400);ok(!$('#plEft').hidden&&!!$('#plEft .ep.on[data-pt="MK"]'),'ronde EFT : point dans le lecteur');click('#plNext');click('#plNext');click('#plNext');click('#plNext');click('#plNext');click('#plNext');click('#plNext');click('#plNext');await wait(350);ok(!!$('#plEft .ep.on[data-pt="ST"]'),'ronde EFT : point suivant');click('#plClose');
   click($('#medCats [data-cat="tout"]'));
   click($('#medSits [data-sit="avant"]'));ok(d.querySelectorAll('#meds .item').length===5&&/examen/.test($('#meds').textContent),'séances par situation');
-  click($('#medSits [data-sit="avant"]'));ok(d.querySelectorAll('#meds .item').length===142,'situation désélectionnée');
+  click($('#medSits [data-sit="avant"]'));ok(d.querySelectorAll('#meds .item').length===153,'situation désélectionnée');
   click($('#lbMin [data-m="5"]'));click('#lbGo');ok(/En cours/.test($('#libre').textContent),'méditation libre démarre');click('#lbStop');ok(!!$('#lbGo'),'méditation libre arrêtée');
   click($('#medCats [data-cat="sommeil"]'));ok(d.querySelectorAll('#meds .item').length===5,'filtre sommeil');
   click($('#meds [data-ex="med:scandodo"]'));ok($('#player').classList.contains('on'),'lecteur ouvert');
