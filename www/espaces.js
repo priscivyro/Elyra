@@ -92,7 +92,7 @@ function home(){const b=$('#homeTop');if(!b)return;moi();
   <label class="hg-search">${ic('loupe')}<input id="hgQ" type="search" placeholder="Chercher : nerf vague, sommeil, acupression…" aria-label="Chercher dans ELYRA" autocomplete="off"></label>
   <div id="hgRes" class="hg-res" hidden></div>
   <h2 class="hg-h">Mes espaces</h2>
-  <div class="hg-grid">${ES.map(([k,t,s,ph,i,c])=>`<a class="hg-tile${k==='pratiques'?' hg-wide':''}" href="#esp" data-esp="${k}" style="--ph:url(${PH(ph)});--c:${c}"><span class="hg-ti">${ic(i)}</span><span class="hg-tt"><b>${esc(t)}</b><small>${esc(s)}</small></span></a>`).join('')}</div>`}
+  <div class="hg-grid">${ES.map(([k,t,s,ph,i,c])=>`<a class="hg-tile${k==='pratiques'?' hg-wide':''}" href="#esp" data-esp="${k}" style="--ph:url(${PH(ph)});--c:${c}"><span class="hg-ti">${ic(i)}</span><span class="hg-tt"><b>${esc(t)}</b><small>${esc(s)}</small></span></a>`).join('')}<a class="hg-tile hg-wide gr-tuile" href="#grandir" style="--ph:url(photos/montgolfiere.webp);--c:#B5A36A"><span class="hg-ti">${ic('etoile')}</span><span class="hg-tt"><b>Grandir</b><small>Se comprendre, s'épanouir : émotions, valeurs, forces, journal</small></span></a></div>`}
 function moi(){const m=$('#homeMoi');if(m)m.innerHTML=`<a class="hg-moi" href="#moi"><span class="hg-ti">${ic('moi')}</span><span><b>Moi</b><small>Journal, progrès, kit de secours, réglages</small></span>${ic('fleche','hg-ch')}</a>`}
 function page(){const box=$('#espBox'),v=document.getElementById('v-esp');if(!box)return;const e=ES.find(x=>x[0]===cur)||ES[0];
  if(v){v.style.setProperty('--vph',`url(${PH(e[3])})`);const h=v.querySelector('h1'),p=v.querySelector('.sub');if(h)h.textContent=e[1];if(p)p.textContent=e[2]}

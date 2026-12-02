@@ -221,6 +221,74 @@ w.addEventListener('load',async()=>{try{
    click('#vgBox [data-vtab="programmes"]');ok(d.querySelectorAll('#vgBox [data-vpg]').length===6,'nerf vague : 6 programmes');
    click('#vgBox [data-vtab="hrv"]');ok(/pas un diagnostic/.test($('#vgBox').textContent),'HRV : explications et limites');$('#vgHrvV').value='48';submit('#vgHrv');await wait(5);ok(S0.vague.hrv.length===1&&/48 ms/.test($('#vgBox').textContent),'HRV : carnet facultatif');
    ok(w.ElyraProgrammes.P.filter(p=>/^vn/.test(p[0])).map(p=>p[4].length).join()==='7,14,30,14,14,7','programmes : 7, 14 et 30 jours, plus 3 spéciaux');
+   // Grandir (développement personnel)
+   {const GR=w.ElyraGrandir,GD=w.ELYRA_GRANDIR,gS=()=>GR.P();
+    go('#accueil');await wait(300);w.ElyraEspaces.home();ok(!!$('#homeTop .gr-tuile[href="#grandir"]'),'grandir : tuile sur l\'accueil');
+    go('#grandir');await wait(30);ok(d.querySelectorAll('#grBox [data-go^="u:"]').length===8&&!!$('#grBox .gr-sugg')&&!!$('#grBox [data-gr="parler"]'),'grandir : accueil, 8 univers, suggestion du jour');
+    ok(/Grandir\. Se comprendre\. S'épanouir\./.test($('#v-grandir .sub').textContent),'grandir : signature');
+    click('#grBox [data-go="u:emotions"]');ok(d.querySelectorAll('#grBox [data-go^="fiche:"]').length===7&&d.querySelectorAll('#grBox [data-go^="ex:"]').length>=9&&!!$('#grBox [data-go="roue"]'),'grandir : univers émotions complet');
+    {const C=w.ELYRA_CONTENT,bad=[];for(const [u,L] of Object.entries(GD.DEJA))for(const [go] of L){const [k,v]=go.split(':');const okk=go[0]==='#'?!!d.getElementById('v-'+go.slice(1)):k==='med'?C.meds.some(m=>m.k===v):k==='cat'?C.meds.some(m=>m.c===v):false;if(!okk)bad.push(go)}
+     ok(!bad.length,'grandir : liens vers ELYRA valides '+bad.join(','))}
+    click('#grBox [data-go="fiche:emo-nommer"]');ok(/étiquetage affectif/.test($('#grBox').textContent)&&!!$('#grBox .gr-sec.sci')&&/Lieberman/.test($('#grBox .gr-src').textContent),'grandir : fiche avec science et sources');
+    ok(!!gS().lu['emo-nommer'],'grandir : fiche marquée lue');click('#grBox [data-fav="fiche:emo-nommer"]');ok(gS().fav.includes('fiche:emo-nommer'),'grandir : favori');
+    click('#grBox [data-gr="retour"]');ok(/Intelligence émotionnelle/.test($('#v-grandir h1').textContent),'grandir : retour');
+    // moteur d'exercice : nommer
+    GR.ouvrir('ex:nommer');click('#grBox [data-fam="peur"]');click('#grBox [data-emo="Inquiétude"]');click('#grBox [data-emo="Nervosité"]');ok(d.querySelectorAll('#grBox .gr-emosel .on').length===2,'exercice : deux émotions choisies');
+    click('#grBox [data-gr="suiv"]');$('#grIn').value='7';click('#grBox [data-gr="suiv"]');$('#grIn').value='ventre noué';click('#grBox [data-gr="suiv"]');
+    click('#grBox [data-bes="Sécurité"]');click('#grBox [data-gr="suiv"]');ok(/C'est fait/.test($('#grBox').textContent),'exercice : fin');
+    click('#grBox [data-gr="garder"]');{const j=gS().j[0];ok(j&&j.cat==='emotion'&&j.int===7&&j.emo.join()==='Inquiétude,Nervosité'&&j.rep.some(r=>/ventre/.test(r[1])),'exercice : gardé dans le journal avec ses réponses');}
+    ok(gS().fait.nommer===1,'exercice : compté');
+    // précédent garde les réponses
+    GR.ouvrir('ex:regard');$('#grIn').value='réunion';click('#grBox [data-gr="suiv"]');click('#grBox [data-gr="prec"]');ok($('#grIn').value==='réunion','exercice : précédent garde la réponse');
+    // CNV
+    GR.ouvrir('ex:cnv');$('#grIn').value='tu es arrivé à 20 h sans prévenir';click('#grBox [data-gr="suiv"]');click('#grBox [data-fam="peur"]');click('#grBox [data-emo="Inquiétude"]');click('#grBox [data-gr="suiv"]');
+    click('#grBox [data-bes="Prévisibilité"]');click('#grBox [data-gr="suiv"]');$('#grIn').value='Pourrais-tu m\'envoyer un message la prochaine fois ?';click('#grBox [data-gr="suiv"]');
+    ok(/^Quand tu es arrivé à 20 h sans prévenir, je me sens inqui(et|ète) parce que j'ai besoin de prévisibilité\. Pourrais-tu/.test($('#grBox .gr-cnv').textContent),'CNV : message composé, accordé');click('#grBox [data-gr="nogarder"]');
+    // tous les exercices se font jusqu'au bout
+    {let bad=[];for(const e of GD.EX){try{GR.ouvrir('ex:'+e[0]);for(let i=0;i<e[6].length;i++){const s=e[6][i];if(s.t==='texte'||s.t==='court')$('#grIn').value='test';if(s.t==='choix')click('#grBox [data-opt="0"]');if(s.t==='multi')click('#grBox [data-mopt="0"]');if(s.t==='emotions')click('#grBox [data-emo]');if(s.t==='besoins')click('#grBox [data-bes]');click('#grBox [data-gr="suiv"]')}
+      if(!/C'est fait/.test($('#grBox').textContent))bad.push(e[0]);click('#grBox [data-gr="garder"]')}catch(x){bad.push(e[0]+':'+x.message)}}ok(!bad.length,'grandir : les '+GD.EX.length+' exercices vont jusqu\'au bout '+bad.join(','))}
+    // roue
+    GR.ouvrir('roue');ok(d.querySelectorAll('#grBox .gr-pet').length===8,'roue : 8 familles');click($('#grBox .gr-pet[data-fam="colere"]'));ok(d.querySelectorAll('#grBox .gr-fampan [data-nu]').length===6,'roue : 6 nuances');
+    click('#grBox [data-nu="Frustration"]');ok(/L'obstacle/.test($('#grBox .gr-nudet').textContent)&&/efficacité/.test($('#grBox .gr-nudet').textContent),'roue : définition et besoin');
+    click('#grBox [data-rsel="Frustration"]');ok(!!$('#grBox .gr-roueres'),'roue : sélection');const nj=gS().j.length;$('#grRInt').value='6';click('#grBox [data-gr="rnoter"]');ok(gS().j.length===nj+1&&gS().j[0].int===6,'roue : noté au journal');
+    click('#grBox [data-nu="Rage"]');click('#grBox [data-rsel="Rage"]');click('#grBox [data-gr="ranalyser"]');ok(/Que s'est-il passé/.test($('#grBox').textContent),'roue → analyse');click('#grBox [data-gr="suiv"]');ok(!!$('#grBox .gr-emosel [data-emodel="Rage"]'),'analyse : émotion de la roue reprise');
+    ok(GD.ROUE.every(f=>f[5].length===6),'roue : 6 nuances partout');
+    // journal
+    GR.ouvrir('journal');click('#grBox [data-gr="jnew"]');$('#grJCat').value='reussite';$('#grJTit').value='J\'ai dit non';$('#grJTxt').value='Pour la première fois, sans me justifier.';click('#grBox [data-gr="jadd"]');
+    ok(gS().j[0].cat==='reussite'&&/première fois/.test($('#grJL').textContent),'journal : entrée ajoutée');ok(!!$('#grBox .gr-graph'),'journal : graphique d\'évolution');
+    {const q=$('#grJQ');q.value='justifier';q.dispatchEvent(new w.Event('input',{bubbles:true}));ok(d.querySelectorAll('#grJL .gr-ent').length===1,'journal : recherche');q.value='';q.dispatchEvent(new w.Event('input',{bubbles:true}))}
+    click('#grBox [data-jc="reussite"]');ok(d.querySelectorAll('#grJL .gr-ent').length===1,'journal : filtre par catégorie');click('#grBox [data-jc=""]');
+    {const id=gS().j[0].id;click(`#grBox [data-jedit="${id}"]`);$('#grETxt').value='Modifié.';click(`#grBox [data-jsave="${id}"]`);ok(gS().j[0].txt==='Modifié.'&&gS().j[0].maj,'journal : modification');
+     click(`#grBox [data-jdel="${id}"]`);ok(/pour de bon/.test($('#grBox').textContent),'journal : confirmation avant suppression');click(`#grBox [data-jdelok="${id}"]`);ok(!gS().j.some(x=>x.id===id),'journal : suppression');}
+    // profil
+    GR.ouvrir('profil');click('#grBox [data-theme2="confiance"]');ok(gS().prof.themes.includes('confiance'),'profil : thème');$('#grOTxt').value='Oser dire non au travail';$('#grOU').value='confiance';click('#grBox [data-gr="oadd"]');
+    {const o=gS().prof.obj[0];ok(o&&o.u==='confiance','profil : objectif ajouté');click(`#grBox [data-ofait="${o.id}"]`);ok(gS().prof.obj[0].fait,'profil : objectif atteint');click(`#grBox [data-ofait="${o.id}"]`);}
+    click('#grBox [data-plong="court"]');ok(gS().prof.pref.long==='court','profil : préférence');ok(/Nommer pour apaiser/.test($('#grBox').textContent),'profil : favoris');
+    GR.ouvrir('home');ok(/Oser dire non/.test($('#grBox').textContent),'accueil grandir : objectifs en cours');
+    // valeurs
+    GR.ouvrir('valeurs');for(const n of ['Famille','Honnêteté','Liberté','Nature','Calme','Humour'])click(`#grBox [data-val="${n}"]`);ok(gS().val.choix.length===6,'valeurs : tri');click('#grBox [data-gr="vsuiv"]');
+    ok(d.querySelectorAll('#grBox [data-val]').length===6,'valeurs : étape 2 parmi les choisies');for(const n of ['Famille','Honnêteté','Liberté','Nature','Calme','Humour'])click(`#grBox [data-val="${n}"]`);ok(gS().val.top.length===5,'valeurs : 5 au maximum');
+    click('#grBox [data-gr="vsuiv"]');{const r=$('#grBox [data-vvie="0"]');r.value='3';r.dispatchEvent(new w.Event('change',{bubbles:true}));const g=$('#grBox [data-vgeste="0"]');g.value='Appeler maman';g.dispatchEvent(new w.Event('change',{bubbles:true}))}
+    click('#grBox [data-gr="vfin"]');ok(gS().val.vie.Famille===3&&gS().val.geste.Famille==='Appeler maman'&&/Appeler maman/.test($('#grBox').textContent),'valeurs : boussole');
+    // forces
+    GR.ouvrir('forces');for(const n of ['Curiosité','Gentillesse','Humour','Persévérance','Gratitude','Créativité'])click(`#grBox [data-force="${n}"]`);ok(gS().forces.top.length===5,'forces : 5 au maximum');
+    $('#grFT').value='Essayer une recette inconnue';click('#grBox [data-gr="fplan"]');click('#grBox [data-gr="flog"]');ok(gS().forces.plan.txt&&gS().forces.log.length===1&&/1 fois/.test($('#grBox').textContent),'forces : plan et suivi');
+    // bilan des besoins
+    GR.ouvrir('bilan');ok(d.querySelectorAll('#grBox .gr-bq').length===18&&$('#grBox [data-gr="bfin"]').disabled,'bilan : 18 questions, bouton bloqué');
+    for(const [id] of GD.BILAN)for(const i of [0,1,2])click(`#grBox [data-bq="${id}|${i}|${id==='repos'?0:4}"]`);click('#grBox [data-gr="bfin"]');
+    ok(gS().bilan.length===1&&gS().bilan[0].sc.repos===0&&gS().bilan[0].sc.lien===1&&/Repos/.test($('#grBox .card h3').textContent),'bilan : calcul et piste sur le besoin le moins nourri');
+    // carte
+    GR.ouvrir('carte');ok(/Famille/.test($('#grBox').textContent)&&/Curiosité/.test($('#grBox').textContent)&&/test/.test($('#grBox').textContent)&&d.querySelectorAll('#grBox .gr-cbloc').length===6,'carte : synthèse de soi');
+    // univers en construction : utile, pas décoratif
+    GR.ouvrir('u:relations');ok(/Bientôt/.test($('#grBox').textContent)&&d.querySelectorAll('#grBox [data-sortie]').length>=2,'univers à venir : renvoie vers ELYRA');
+    click('#grBox [data-sortie="cat:liens"]');ok(d.querySelectorAll('#grBox [data-sortie^="med:"]').length===w.ELYRA_CONTENT.meds.filter(m=>m.c==='liens').length,'univers à venir : séances listées');
+    // recherche et suggestion
+    ok(w.ElyraRecherche.chercher('roue emotions').some(x=>x.go==='gr:roue'),'recherche : roue des émotions');w.ElyraRecherche.ouvrir('gr:valeurs');ok(/Mes valeurs/.test($('#v-grandir h1').textContent),'recherche : ouvre Grandir');
+    ok(GR.suggestions()&&GR.suggestions().go,'suggestion du jour');
+    // accords
+    ok(!/\{[^}]*\|/.test($('#grBox').textContent),'pas d\'accord brut');
+    ok(!JSON.stringify(gS()).includes('{e}'),'données propres');await wait(400);{const L=JSON.parse(w.localStorage.getItem('elyra.v1')).prof.gr;ok(L&&L.j.length>=10&&L.val.top.length===5&&L.bilan.length===1,'grandir : tout est enregistré sur l\'appareil')}
+   }
    // Accueil rangé : guide, recherche, Mes espaces
    go('#accueil');await wait(300);w.ElyraEspaces.home();
    ok(!!$('#homeTop .hg-guide[href="#guide"]')&&/Comment te sens-tu/.test($('#homeTop').textContent),'accueil : « Comment te sens-tu ? » en haut');

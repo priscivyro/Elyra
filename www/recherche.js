@@ -43,6 +43,16 @@ const RUB=[
  ['Kit de secours','Ce qui m\'aide, à portée de main','kit secours contacts phrases rassurantes','#kit'],
  ['Ma boîte à outils','Tous les outils','outils boite','#outils'],
  ['Comprendre','Fiches sur l\'anxiété, le sommeil…','comprendre fiches lire apprendre explication','#comprendre'],
+ ['Grandir','Se comprendre, s\'épanouir','grandir developpement personnel se connaitre epanouir evoluer','#grandir'],
+ ['La roue des émotions','Trouver le mot juste','roue emotions emotion ressens nommer sentiment','gr:roue'],
+ ['Analyser une situation','Faits, émotions, pensées, besoins','analyser situation emotion comprendre reaction','gr:ex:analyse'],
+ ['Mon journal d\'évolution','Pensées, prises de conscience, réussites','journal evolution ecrire pensees reussites prise conscience','gr:journal'],
+ ['Mes valeurs','Ce qui compte vraiment','valeurs boussole sens important','gr:valeurs'],
+ ['Mes forces','Ce qui est déjà là','forces qualites talents','gr:forces'],
+ ['Mes besoins','Un petit bilan','besoins fondamentaux bilan autonomie lien','gr:bilan'],
+ ['Intelligence émotionnelle','Reconnaître, comprendre, apaiser','intelligence emotionnelle colere tristesse empathie regulation','gr:u:emotions'],
+ ['Mieux se connaître','Valeurs, forces, schémas, croyances','se connaitre croyances schemas protections introspection','gr:u:soi'],
+ ['Dire les choses sans blesser','Communication non violente','cnv communication non violente dire conflit message','gr:ex:cnv'],
  ['Mon espace','Profil, voix, mémoire, sauvegarde','espace profil reglages voix memoire sauvegarde donnees prenom theme','#espace']];
 
 
@@ -119,6 +129,7 @@ function chercher(q){const w=norm(q).split(/\s+/).filter(x=>x.length>1);if(!w.le
   const sc=x=>{let s=0;for(const m of w){if(!x.k.includes(m))return 0;s+=norm(x.t).includes(m)?3:1}return s+(x.type==='Rubrique'?2:0)};
   return IDX.map(x=>[sc(x),x]).filter(a=>a[0]).sort((a,b)=>b[0]-a[0]).slice(0,14).map(a=>a[1])}
 function ouvrir(go){if(go.startsWith('bes:'))return besoin(go.slice(4));
+  if(go.startsWith('gr:')){if(window.ElyraGrandir)window.ElyraGrandir.ouvrir(go.slice(3));return}
   if(go==='sos'){const b=document.getElementById('sosOpen');if(b)b.click();return}
   if(go.startsWith('sgo:'))return sante(go.slice(4));
   if(go.startsWith('med:'))return A.doEx(go);
