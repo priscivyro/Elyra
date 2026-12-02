@@ -85,3 +85,8 @@ FILTRE_K = ('highpass=f=75,equalizer=f=130:t=q:w=1:g=1.5,equalizer=f=350:t=q:w=1
             'equalizer=f=2800:t=q:w=1.4:g=2.5,treble=g=2:f=7500,lowpass=f=11500,'
             'acompressor=threshold=-20dB:ratio=2.5:attack=8:release=120:makeup=1.5,'
             'loudnorm=I=-18:TP=-1.5:LRA=6,aresample=24000,adelay=250,apad=pad_dur=0.4')
+# Voix K, deuxième passe (choisie par Priscilla, « plus aérée ») : la voix d'origine n'a presque pas d'aigus
+# au-dessus de 6 kHz ; l'exciteur les recrée à partir de la voix, le dé-esseur évite les « s » qui sifflent.
+POST_K = ('aexciter=level_in=1:level_out=1:amount=3:drive=6:blend=0:freq=3500:ceil=11500,'
+          'treble=g=4:f=5000,deesser=i=0.3,alimiter=limit=0.9,loudnorm=I=-18:TP=-1.5:LRA=6,aresample=24000')
+POST_K_ID = 'exc1'

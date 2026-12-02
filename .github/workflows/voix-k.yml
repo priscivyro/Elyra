@@ -100,11 +100,14 @@ jobs:
           pattern: lot-*
           path: lots
       - name: Tout rassembler et ranger dans « voix-k »
+        id: r
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg zip >/dev/null
           mkdir -p voixc lots
           gh release download voix-k -p voix-k.zip -R "$GITHUB_REPOSITORY" && unzip -q voix-k.zip -d voixc || true
-          pip install -q numpy && python tools/voix/voix_c.py fusion lignes_c.json voixc lots/*
+          pip install -q numpy
+          python tools/voix/voix_c.py post voixc "$GITHUB_OUTPUT"
+          python tools/voix/voix_c.py fusion lignes_c.json voixc lots/*
           rm -f voix-k.zip && (cd voixc && zip -q -r ../voix-k.zip .)
           du -sh voix-k.zip
           gh release view voix-k -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
@@ -112,5 +115,5 @@ jobs:
               --notes "Voix des séances fabriquée par Kyutai TTS 1.6B (CC BY 4.0), voix française de la base CML-TTS (CC BY 4.0). Utilisée automatiquement par l'appli."
           gh release upload voix-k voix-k.zip --clobber -R "$GITHUB_REPOSITORY"
       - name: Reconstruire l'appli avec la nouvelle voix
-        if: needs.plan.outputs.lots != '[]'
+        if: needs.plan.outputs.lots != '[]' || steps.r.outputs.post == '1'
         run: gh workflow run build.yml -R "$GITHUB_REPOSITORY" --ref main

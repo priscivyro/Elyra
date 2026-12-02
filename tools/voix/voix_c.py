@@ -84,7 +84,8 @@ def plan(lignes_path, deja, plan_dir):
 
 def rendre_k(lot_path, out, minutes_max):
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-    from rythme import phrases, pause_apres, assemble, FILTRE_K as FILTRE, prononce
+    from rythme import phrases, pause_apres, assemble, FILTRE_K, POST_K, prononce
+    FILTRE = FILTRE_K + ',' + POST_K
     import torch
     from moshi.models.loaders import CheckpointInfo
     from moshi.models.tts import DEFAULT_DSM_TTS_REPO, TTSModel
@@ -196,6 +197,26 @@ def duree(p):
     return round(float(r.stdout.strip() or 0), 2)
 
 
+def post(dossier):
+    """Applique une seule fois la deuxième passe (POST_K) aux voix déjà fabriquées. Un fichier témoin évite de la refaire."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from rythme import POST_K, POST_K_ID
+    from concurrent.futures import ThreadPoolExecutor
+    temoin = os.path.join(dossier, '.post-' + POST_K_ID)
+    if os.path.exists(temoin):
+        print('Deuxième passe déjà faite.'); return False
+    fichiers = [f for f in os.listdir(dossier) if f.endswith('.mp3')]
+    def un(f):
+        src = os.path.join(dossier, f); tmp = src + '.tmp.mp3'
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', src, '-af', POST_K, '-ac', '1', '-ar', '24000',
+                        '-c:a', 'libmp3lame', '-b:a', '64k', tmp], check=True)
+        os.replace(tmp, src)
+    with ThreadPoolExecutor(max_workers=os.cpu_count() or 2) as ex:
+        list(ex.map(un, fichiers))
+    open(temoin, 'w').write(POST_K)
+    print(f'Deuxième passe appliquée à {len(fichiers)} voix.'); return True
+
+
 def fusion(lignes_path, out, dirs):
     lignes = json.load(open(lignes_path, encoding='utf-8'))
     os.makedirs(out, exist_ok=True)
@@ -225,4 +246,9 @@ def fusion(lignes_path, out, dirs):
 
 if __name__ == '__main__':
     cmd, args = sys.argv[1], sys.argv[2:]
-    {'plan': plan, 'rendre': rendre}.get(cmd, lambda *a: fusion(a[0], a[1], a[2:]))(*args)
+    if cmd == 'post':
+        fait = post(args[0])
+        if len(args) > 1:
+            open(args[1], 'a').write(f'post={"1" if fait else ""}\n')
+    else:
+        {'plan': plan, 'rendre': rendre}.get(cmd, lambda *a: fusion(a[0], a[1], a[2:]))(*args)
