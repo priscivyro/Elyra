@@ -8,15 +8,20 @@ _V = 'aeiouyàâéèêëîïôûAEIOUYÉÈÊ'
 
 
 def prononce(t):
-    t = re.sub(r'\b([Ss])ans\b(\s+)(?=[' + _V + '])', r'\1anz\2', t)
-    t = re.sub(r'\b([Ss])ans\b', r'\1an', t)
+    # « sans » (pour les anciennes voix) : seulement en minuscule ; « San » en début de phrase était lu « sane ».
+    t = re.sub(r'\bsans\b(\s+)(?=[' + _V + '])', r'sanz\1', t)
+    t = re.sub(r'\bsans\b', 'san', t)
+    # Pour les verbes, on écrit un vrai mot qui se prononce pareil (la voix lisait « San » comme « sane ») :
+    # « tu sens » → « tu sent », « ressens » → « ressent ».
     # « ressens », « pressens » : toujours le verbe, le « s » final ne se prononce pas (la voix disait « ressense »).
-    t = re.sub(r"\b([Rr]es|[Pp]res)sens\b", lambda m: m.group(1) + 'san', t)
+    t = re.sub(r"\b([Rr]es|[Pp]res)sens\b", lambda m: m.group(1) + 'sent', t)
     # « sens » du verbe sentir (je sens, tu te sens, sens tes pieds, et sens…, sens-tu) : sans le « s » final ;
     # « le sens », « les cinq sens », « le sens de » (signification, direction) restent.
-    t = re.sub(r"\b([Jj]e|[Tt]u|[Mm]e|[Tt]e|[Ss]e|[Jj]e me|[Tt]u te|n'?)\s+sens\b", lambda m: m.group(1) + ' san', t)
+    t = re.sub(r"\b([Jj]e|[Tt]u|[Mm]e|[Tt]e|[Ss]e|[Jj]e me|[Tt]u te|n'?)\s+sens\b", lambda m: m.group(1) + ' sent', t)
     t = re.sub(r"(^|[.!?…:;,]\s*|«\s*|\b(?:[Ee]t|[Pp]uis|[Oo]u|[Aa]lors|[Jj]uste|[Ss]implement|[Mm]aintenant|[Bb]ien|[Ee]nsuite|[Dd]oucement)\s+)([Ss])ens\b(?=\s*-|\s*[,.!?…]|\s+(?!(?:de|du|des|que|qu')\b))",
-               lambda m: m.group(1) + m.group(2) + 'an', t)
+               lambda m: m.group(1) + m.group(2) + 'ent', t)
+    # « ressent-tu » ferait entendre le « t » : on retire le trait d'union.
+    t = re.sub(r"\b([Ss]ent|[Rr]essent|[Pp]ressent)-(tu)\b", r"\1 \2", t)
     # « assieds », « assied », « rassieds » : le « ds » final ne se prononce pas (la voix disait « assiède »).
     t = re.sub(r"\b([Aa]ss|[Rr]ass)ieds?\b", lambda m: m.group(1) + 'ié', t)
     # « dehors » : le « s » final ne se prononce jamais (la voix disait « dehorse »).

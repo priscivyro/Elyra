@@ -101,9 +101,9 @@ function oral(t){return String(t)
   .replace(/\b(\d+)\s?min\b\.?/g,'$1 minutes').replace(/\b(\d+)\s?(?:sec|s)\b/g,'$1 secondes').replace(/\b(\d+)\s?km\b/g,'$1 kilomètres').replace(/\b(\d+)\s?kg\b/g,'$1 kilos')
   .replace(/(\d)\s?%/g,'$1 pour cent').replace(/(\d)\s?€/g,'$1 euros').replace(/\b1er\b/g,'premier').replace(/\b1re\b/g,'première').replace(/\b(\d+)e\b/g,'$1ième')
   .replace(/\bDr\.?\s/g,'docteur ').replace(/\bDre\.?\s/g,'docteure ').replace(/\betc\.?/g,'et cetera').replace(/\bn°\s?/g,'numéro ').replace(/\brdv\b/gi,'rendez-vous').replace(/\s&\s/g,' et ')
-  .replace(/\b([Ss])ans\b(\s+)(?=[aeiouyàâéèêëîïôûAEIOUYÉÈÊ])/g,'$1anz$2').replace(/\b([Ss])ans\b/g,'$1an').replace(/\b([Rr]es|[Pp]res)sens\b/g,'$1san').replace(/(^|\s)(je|tu|me|te|se|n'?|Je|Tu|Me|Te|Se|je me|tu te)\s+sens\b/g,(x,a,b)=>a+b+' san')
-  .replace(/(^|[.!?…:;,]\s*|«\s*|\b(?:[Ee]t|[Pp]uis|[Oo]u|[Aa]lors|[Jj]uste|[Ss]implement|[Mm]aintenant|[Bb]ien|[Ee]nsuite|[Dd]oucement)\s+)([Ss])ens\b(?=\s*-|\s*[,.!?…]|\s+(?!(?:de|du|des|que|qu')(?![\wÀ-ÿ])))/g,(x,a,b)=>a+b+'an')
-  .replace(/\b([Aa]ss|[Rr]ass)ieds?\b/g,'$1ié').replace(/\b([Dd])ehors\b/g,'$1ehor').replace(/[*_#>`~]/g,'').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu,'').replace(/\s{2,}/g,' ').trim()}
+  .replace(/\bsans\b(\s+)(?=[aeiouyàâéèêëîïôûAEIOUYÉÈÊ])/g,'sanz$1').replace(/\bsans\b/g,'san').replace(/\b([Rr]es|[Pp]res)sens\b/g,'$1sent').replace(/(^|\s)(je|tu|me|te|se|n'?|Je|Tu|Me|Te|Se|je me|tu te)\s+sens\b/g,(x,a,b)=>a+b+' sent')
+  .replace(/(^|[.!?…:;,]\s*|«\s*|\b(?:[Ee]t|[Pp]uis|[Oo]u|[Aa]lors|[Jj]uste|[Ss]implement|[Mm]aintenant|[Bb]ien|[Ee]nsuite|[Dd]oucement)\s+)([Ss])ens\b(?=\s*-|\s*[,.!?…]|\s+(?!(?:de|du|des|que|qu')(?![\wÀ-ÿ])))/g,(x,a,b)=>a+b+'ent')
+  .replace(/\b([Ss]ent|[Rr]essent|[Pp]ressent)-(tu)\b/g,'$1 $2').replace(/\b([Aa]ss|[Rr]ass)ieds?\b/g,'$1ié').replace(/\b([Dd])ehors\b/g,'$1ehor').replace(/[*_#>`~]/g,'').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu,'').replace(/\s{2,}/g,' ').trim()}
 function ttsSpeak(t,rate){t=oral(t);const cap=CapTTS();
   if(cap){try{cap.stop().catch(()=>{});cap.speak(capOpts(t,.9*rate)).catch(()=>{})}catch(e){}return}
   try{const ss=window.speechSynthesis;if(!ss)return;ss.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';u.rate=.86*rate;u.pitch=.9;
