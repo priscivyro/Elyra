@@ -10,9 +10,15 @@ _V = 'aeiouyàâéèêëîïôûAEIOUYÉÈÊ'
 def prononce(t):
     t = re.sub(r'\b([Ss])ans\b(\s+)(?=[' + _V + '])', r'\1anz\2', t)
     t = re.sub(r'\b([Ss])ans\b', r'\1an', t)
-    # « sens » du verbe sentir (je sens, tu te sens, sens tes pieds…) : sans le « s » final ; « le sens » (signification) reste.
-    t = re.sub(r"\b([Jj]e|[Tt]u|[Mm]e|[Tt]e|[Ss]e|[Jj]e me|[Tt]u te|n'?)\s+(res|pres)?sens\b", lambda m: m.group(1) + ' ' + (m.group(2) or '') + 'san', t)
-    t = re.sub(r"(^|[.!?…]\s+|«\s*)([Rr]es)?[Ss]ens\b(?!\s*(?:de|du|des|que|qu'))", lambda m: m.group(1) + ('Ressan' if m.group(2) else 'San'), t)
+    # « ressens », « pressens » : toujours le verbe, le « s » final ne se prononce pas (la voix disait « ressense »).
+    t = re.sub(r"\b([Rr]es|[Pp]res)sens\b", lambda m: m.group(1) + 'san', t)
+    # « sens » du verbe sentir (je sens, tu te sens, sens tes pieds, et sens…, sens-tu) : sans le « s » final ;
+    # « le sens », « les cinq sens », « le sens de » (signification, direction) restent.
+    t = re.sub(r"\b([Jj]e|[Tt]u|[Mm]e|[Tt]e|[Ss]e|[Jj]e me|[Tt]u te|n'?)\s+sens\b", lambda m: m.group(1) + ' san', t)
+    t = re.sub(r"(^|[.!?…:;,]\s*|«\s*|\b(?:[Ee]t|[Pp]uis|[Oo]u|[Aa]lors|[Jj]uste|[Ss]implement|[Mm]aintenant|[Bb]ien|[Ee]nsuite|[Dd]oucement)\s+)([Ss])ens\b(?=\s*-|\s*[,.!?…]|\s+(?!(?:de|du|des|que|qu')\b))",
+               lambda m: m.group(1) + m.group(2) + 'an', t)
+    # « assieds », « assied », « rassieds » : le « ds » final ne se prononce pas (la voix disait « assiède »).
+    t = re.sub(r"\b([Aa]ss|[Rr]ass)ieds?\b", lambda m: m.group(1) + 'ié', t)
     # « dehors » : le « s » final ne se prononce jamais (la voix disait « dehorse »).
     t = re.sub(r'\b([Dd])ehors\b', r'\1ehor', t)
     return t
