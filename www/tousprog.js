@@ -4,7 +4,7 @@
 const A=window.ElyraApp;if(!A)return;const {$,esc,G}=A;
 const FAM=[['anx','🌀','Anxiété et pensées'],['vague','🫁','Système nerveux'],['liens','🤝','Relations et proches'],['corps','💪','Corps et tensions'],['som','🌙','Sommeil'],['moral','💛','Moral et émotions'],['quot','☀️','Énergie, travail, habitudes'],['sante','🌸','Santé et hormones']];
 /* [source, id, thème] — les titres et la durée viennent de chaque module. */
-const LISTE=[['sp','vn7','vague'],['sp','vn14','vague'],['sp','vn30','vague'],['sp','vntag','vague'],['sp','vnhyper','vague'],['sp','vnsommeil','vague'],['rel','relacher','corps'],['tag','tag','anx'],['p8','pleine','anx'],['ra','appliquee','anx'],['mc','metacog','anx'],['sp','serenite30','anx'],['sp','act14','anx'],
+const LISTE=[['lib','liberte','anx'],['sp','vn7','vague'],['sp','vn14','vague'],['sp','vn30','vague'],['sp','vntag','vague'],['sp','vnhyper','vague'],['sp','vnsommeil','vague'],['rel','relacher','corps'],['tag','tag','anx'],['p8','pleine','anx'],['ra','appliquee','anx'],['mc','metacog','anx'],['sp','serenite30','anx'],['sp','act14','anx'],
  ['pc','anx','anx'],['pc','panique','anx'],['pc','anticip','anx'],['pc','controle','anx'],['pc','rumi','anx'],['pc','perfection','anx'],['sp','securite','anx'],
  ['sp','tensions','corps'],['pc','sommeil','som'],['sp','dormir','som'],
  ['sp','relations','liens'],['sp','emotions','anx'],['pc','confiance','moral'],['pc','emotions','moral'],['pc','soin','moral'],['pc','elan','moral'],
@@ -13,6 +13,7 @@ const LISTE=[['sp','vn7','vague'],['sp','vn14','vague'],['sp','vn30','vague'],['
 let filtre='';
 
 function info([src,id,fam]){const P=A.st().prof;
+  if(src==='lib'){const R=window.ElyraLiberte;if(!R)return null;const i=R.info();return{t:'Retrouver ma liberté intérieure',d:'Réapprendre à vivre sans surveiller constamment son corps',len:'21 jours',n:i.n,tot:i.tot,go:'#liberte',fam}}
   if(src==='rel'){const n=Object.keys((P.relach||{}).done||{}).length;return{t:'Relâcher le corps anxieux',d:'30 jours pour apaiser les tensions et l\'hypervigilance',len:'30 jours',n,tot:30,go:'#relacher',fam}}
   if(src==='tag'){const T=window.ELYRA_TAG,m=(P.tag&&P.tag.m)||{},n=T?T.mods.filter(x=>{const s=m[x.id]||{};return s.fini||(s.ex&&s.synth)}).length:0;
     return{t:'Programme TAG',d:'Apprivoiser l\'anxiété généralisée, inspiré des TCC et de l\'ACT',len:(T?T.mods.length:8)+' modules',n,tot:T?T.mods.length:8,go:'#programme',fam}}

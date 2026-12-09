@@ -1700,4 +1700,67 @@ C.meds.push(
  ["Si des pensées passent, laisse-les passer, comme des nuages. Et reviens à la sensation d'être porté{e}.", 80],
  ["Doucement, laisse revenir un peu de mouvement : les doigts, les pieds. Prends ton temps avant de te relever.", 25]
 ]});
+
+/* Retrouver ma liberté intérieure : séances guidées (liberte.js). Aucune ne provoque de vertige ni ne demande de surveiller ses sensations. */
+C.cats.push(['liberte','Liberté intérieure']);
+C.meds.push(
+{k:'li_reveil',c:'liberte',t:"Le réveil sans inspection",d:"4 minutes pour commencer la journée tourné{e} vers le monde, pas vers ton corps.",s:[
+ ["Bonjour. Ce matin, on essaie quelque chose de simple : commencer la journée sans faire l'inventaire de ce que tu ressens.", 15],
+ ["Si ton esprit lance déjà son bilan, comment je me sens, est-ce que ça tourne, est-ce que ça va aller, remarque-le simplement. Dis-toi : « Tiens, le bilan du matin. » Tu n'as pas besoin d'y répondre.", 25],
+ ["Ouvre les yeux, si ce n'est pas déjà fait. Regarde la lumière dans la pièce. Est-elle grise, dorée, blanche ? Elle n'a rien à voir avec toi : elle est juste là.", 30],
+ ["Écoute les bruits du matin. Une voiture, un oiseau, quelqu'un dans la maison, le silence. Laisse ton attention aller vers eux, comme on tourne la tête vers une musique.", 35],
+ ["Pense à une chose que tu vas faire aujourd'hui, même toute petite. Une personne que tu vas voir, un café, une tâche, un moment à toi.", 30],
+ ["Maintenant, lève-toi à ton rythme, comme tu le fais d'habitude, sans te presser et sans te tester. Si une sensation passe, elle passe. Tu n'as pas besoin de vérifier qu'elle est partie.", 30],
+ ["Pendant les premières minutes, donne ton attention à ce que tu fais : l'eau sur tes mains, l'odeur du café, les couleurs de tes vêtements, la voix de quelqu'un.", 45],
+ ["Si ton esprit revient au bilan, ce n'est pas un échec. C'est une vieille habitude qui a voulu te protéger. Ramène simplement ton attention vers ce que tu fais.", 30],
+ ["Tu n'as pas besoin de te sentir parfaitement bien pour commencer ta journée. Tu peux la commencer telle qu'elle est. Belle journée.", 15]
+]},
+{k:'li_monde',c:'liberte',t:"L'attention vers le monde",d:"5 minutes pour assouplir ton attention et la tourner vers ce qui t'entoure.",s:[
+ ["Installe-toi comme tu veux, les yeux ouverts. Cet exercice n'est pas une relaxation : c'est un entraînement de l'attention. Il n'y a rien à ressentir de particulier.", 20],
+ ["Commence par regarder un objet devant toi. Sa couleur, sa forme, l'endroit où la lumière le touche. Reste avec lui, simplement.", 30],
+ ["Maintenant, écoute un son proche. Le frigo, une horloge, un bruit de la rue. Pose ton attention sur ce son, et seulement sur lui.", 30],
+ ["Puis un son plus lointain. Va le chercher, comme si tu tendais l'oreille vers l'extérieur.", 30],
+ ["Passe maintenant d'un son à l'autre, rapidement : le proche, le lointain, le proche, le lointain. Ton attention est souple, elle peut aller où tu la guides.", 40],
+ ["Ouvre ton attention à tous les sons à la fois, comme un grand espace dans lequel ils apparaissent et disparaissent.", 40],
+ ["Si tu remarques que ton attention est revenue vers ton corps ou vers une pensée, c'est normal. Remarque-le, sans te juger, et ramène-la vers les sons.", 30],
+ ["Maintenant, regarde la pièce. Trouve trois choses que tu n'avais jamais vraiment remarquées.", 45],
+ ["Cette souplesse de l'attention, elle s'entraîne. Chaque fois que tu la tournes vers le monde, tu lui apprends qu'elle n'a pas besoin de surveiller sans arrêt.", 25],
+ ["Reprends ce que tu faisais, en gardant un peu de cette ouverture vers ce qui t'entoure.", 15]
+]},
+{k:'li_chanson',c:'liberte',t:"Écouter vraiment une chanson",d:"Une chanson que tu aimes, écoutée de tout ton être. Environ 5 minutes.",s:[
+ ["Choisis une chanson que tu aimes, sur ton téléphone ou ailleurs. Prépare-la, mais ne la lance pas encore.", 20],
+ ["Pendant la chanson, tu vas faire une seule chose : l'écouter. Pas de téléphone, pas de rangement, pas de bilan intérieur.", 15],
+ ["Si ton attention s'en va, vers ton corps, une pensée ou une envie de faire autre chose, c'est normal. Reviens simplement à la musique : la voix, un instrument, le rythme.", 20],
+ ["Mets ma voix en pause, lance ta chanson, et reviens ici quand elle est terminée. Si tu préfères, laisse simplement le silence durer pendant que tu écoutes.", 230],
+ ["Voilà. Qu'as-tu entendu que tu n'avais jamais remarqué ? Un instrument discret, une respiration du chanteur, un changement de rythme ?", 25],
+ ["Tu viens de donner ton attention entière à quelque chose d'extérieur à toi. C'est exactement ce que l'on réapprend ici, un petit moment à la fois.", 15]
+]},
+{k:'li_moment2',c:'liberte',t:"Je repars dans l'hypervigilance · 2 minutes",d:"Deux minutes pour sortir de la spirale et reprendre ce que tu faisais.",s:[
+ ["Je suis là. Tu as remarqué que tu repars dans la surveillance, et c'est déjà beaucoup : tu l'as vu.", 12],
+ ["Ton esprit cherche à te protéger en vérifiant. Tu n'as pas besoin de lui obéir. Dis-toi : « Merci, mais je n'ai pas besoin de vérifier maintenant. »", 18],
+ ["Tourne ton attention vers l'extérieur : nomme trois choses que tu vois, deux choses que tu entends, une chose que tu touches.", 40],
+ ["Maintenant, reprends exactement ce que tu faisais avant. Les pensées peuvent continuer à parler en fond, tu n'as pas besoin qu'elles se taisent pour avancer.", 20]
+]},
+{k:'li_moment5',c:'liberte',t:"Je repars dans l'hypervigilance · 5 minutes",d:"Cinq minutes pour accueillir, prendre du recul et revenir à ta vie.",s:[
+ ["Je suis là. Tu sens que tu repars dans la surveillance. Ce n'est pas un retour en arrière : c'est un moment, et il va passer.", 15],
+ ["Accueille ce qui est là, sans chercher à le chasser. Une sensation, une inquiétude, une envie de vérifier. Tu peux te dire : « D'accord, c'est là. »", 25],
+ ["Remarque les pensées qui anticipent : et si ça empirait, et si ça revenait comme avant. Ce sont des pensées, pas des prédictions. Mets devant chacune : « J'ai la pensée que… »", 35],
+ ["Si tu sens le besoin d'être rassuré{e}, de vérifier encore, laisse ce besoin être là, sans le satisfaire tout de suite. Il diminue souvent tout seul quand on ne le nourrit pas.", 30],
+ ["Tourne maintenant ton attention vers le monde. Regarde autour de toi : les couleurs, les formes, la lumière. Puis écoute : le son le plus proche, le plus lointain.", 60],
+ ["Choisis une petite action concrète, avec tes mains : ranger un objet, boire un verre d'eau, ouvrir une fenêtre, envoyer un message. Fais-la maintenant, en y mettant toute ton attention.", 60],
+ ["Bravo. Tu n'as pas eu besoin que tout soit calme à l'intérieur pour reprendre ta place. Reprends ce que tu faisais, à ton rythme.", 20]
+]},
+{k:'li_moment10',c:'liberte',t:"Je repars dans l'hypervigilance · 10 minutes",d:"Dix minutes pour sortir doucement de la surveillance et revenir pleinement à ta journée.",s:[
+ ["Je suis là avec toi. Tu as remarqué que la surveillance revient. On va prendre dix minutes, sans rien forcer.", 15],
+ ["D'abord, accueillir. Il y a peut-être une sensation, une inquiétude, de la fatigue. Tu n'as pas besoin de l'analyser. Juste reconnaître : c'est un moment difficile.", 40],
+ ["Si tu en as envie, laisse ton souffle ralentir à son rythme. Ce n'est pas une consigne : tu peux aussi respirer comme tu respires.", 40],
+ ["Regardons les pensées qui anticipent. Elles disent souvent : et si. Et si ça revenait. Et si ça ne passait pas. Tu peux les remercier : elles veulent te protéger. Et tu peux leur répondre : je n'ai pas besoin de savoir maintenant.", 45],
+ ["Rappelle-toi : une sensation n'est pas un danger simplement parce qu'on la remarque. Et si quelque chose d'inhabituel ou d'inquiétant persiste, tu pourras en parler à ton médecin. Pour l'instant, tu n'as rien à surveiller.", 35],
+ ["Tourne ton attention vers l'extérieur. Écoute les sons autour de toi, un par un, sans les juger. Le plus proche. Le plus lointain. Tous ensemble. Prends ton temps : chaque son t'invite à sortir de toi.", 100],
+ ["Regarde maintenant ce qui t'entoure, comme si tu découvrais cette pièce. Trouve une couleur que tu aimes, une forme, un détail. Puis un autre. Laisse ton regard se promener, sans but.", 90],
+ ["Pense à une chose agréable ou utile que tu pourrais faire dans l'heure qui vient. Une personne à qui parler, une musique, une promenade, une tâche simple. Imagine-toi en train de la faire.", 75],
+ ["Mets-toi en mouvement, doucement : lève-toi si tu étais assis{e}, étire-toi, marche quelques pas, à ton rythme, sans te tester. Remarque ce que tu vois en marchant.", 100],
+ ["Si la surveillance revient dans la journée, ce n'est pas un échec. Chaque fois que tu ramènes ton attention vers la vie, tu renforces ta liberté.", 25],
+ ["Reprends maintenant ce que tu faisais, ou ce que tu as choisi. Tu n'as pas besoin de te sentir parfaitement bien pour vivre ce moment.", 20]
+]});
 })();

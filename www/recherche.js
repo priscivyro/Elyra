@@ -78,6 +78,11 @@ const RUB=[
  ['Vers qui se tourner','Psychologue, écoute, numéros utiles','psychologue therapeute aide professionnel numero ecoute rembourse','gr:fiche:bl-aide'],
  ['Mon accompagnatrice','Un dialogue guidé pour réfléchir','accompagnatrice dialogue parler explorer difficulte','gr:accomp'],
  ['30 jours pour prendre soin de soi','Parcours de 30 jours','30 jours mois parcours prendre soin','gr:pc:soin30'],
+ ['Retrouver ma liberté intérieure','Sortir de l\'hypervigilance corporelle · 21 jours','liberte liberté hypervigilance surveiller surveillance corps vertige sensations verifier vérifier','#liberte'],
+ ['Je repars dans l\'hypervigilance','2, 5 ou 10 minutes','hypervigilance repars surveiller surveillance spirale vertige moment difficile','med:li_moment5'],
+ ['Le réveil sans inspection','Commencer la journée tourné vers le monde','reveil réveil matin inspection bilan','med:li_reveil'],
+ ['L\'attention vers le monde','Assouplir son attention','attention exterieur extérieur disponibilite concentration','med:li_monde'],
+ ['Écouter vraiment une chanson','Donner toute son attention','chanson musique ecouter écouter attention','med:li_chanson'],
  ['Dire les choses sans blesser','Communication non violente','cnv communication non violente dire conflit message','gr:ex:cnv'],
  ['Mon espace','Profil, voix, mémoire, sauvegarde','espace profil reglages voix memoire sauvegarde donnees prenom theme','#espace']];
 

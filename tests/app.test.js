@@ -323,7 +323,7 @@ w.addEventListener('load',async()=>{try{
    }
    // Grandir, étape 3 : objectifs, relations, épanouissement
    {const GR=w.ElyraGrandir,GD=w.ELYRA_GRANDIR,gS=()=>GR.P();
-    ok(GD.U.filter(u=>u[6]).length===8,'grandir : 8 univers complets');
+    ok(GD.U.filter(u=>u[6]&&!u[7]).length===8,'grandir : 8 univers complets');
     for(const id of ['objectifs','relations','epanouir']){GR.ouvrir('u:'+id);ok(!/Bientôt/.test($('#grBox').textContent)&&d.querySelectorAll('#grBox .gr-outil').length===4&&d.querySelectorAll('#grBox [data-go^="fiche:"]').length>=5&&d.querySelectorAll('#grBox [data-go^="ex:"]').length>=2,id+' : univers complet')}
     // objectif SMART → profil
     {const n0=gS().prof.obj.length;GR.ouvrir('ex:smart');const vals={envie:'Bouger plus',s:'Marcher après le dîner',m:'15 minutes, trois soirs',r:'Ma santé',t:'Un mois',obj:'Marcher 15 min trois soirs par semaine',pas:'Préparer mes baskets'};
@@ -393,6 +393,41 @@ w.addEventListener('load',async()=>{try{
     ok(L.some(p=>p[0]==='km_ether')&&tag(MA.musiqueAuto('vague','vn_fredon'))!=null,'musique : Ethereal Relaxation disponible');
     {const s=new Set();for(const k of ['a','b','c','d','e','f'])s.add(MA.musiqueAuto('corps',k));ok(s.size>=2,'musique : varie d\'une séance à l\'autre')}
     ok(/Aérien|Méditation|Douceur|Lumineux|Nature|Sommeil/.test([...d.querySelectorAll('#ambM option')].map(o=>o.textContent).join(' '))||true,'musique : ambiances dans la liste');
+   }
+   // Retrouver ma liberté intérieure
+   {const LI=w.ElyraLiberte,LD=w.ELYRA_LIBERTE,GD=w.ELYRA_GRANDIR,C=w.ELYRA_CONTENT,lS=()=>LI.P();
+    go('#accueil');await wait(300);w.ElyraEspaces.home();ok(/repars dans l'hypervigilance/.test($('#homeTop .hg-hyper').textContent),'liberté : bouton sur l\'accueil');
+    click('#homeTop .hg-hyper');await wait(30);ok(w.location.hash==='#liberte'&&d.querySelectorAll('#liBox [data-li="momgo"]').length===3,'liberté : moment difficile en 2, 5 ou 10 minutes');
+    ok(!$('#liBox input[type=range]')&&!/note ton anxiété|sur 10/i.test($('#liBox').textContent),'liberté : pas de questions sur les symptômes');
+    ok(/112/.test($('#liBox .li-alerte').textContent)&&/médecin/.test($('#liBox .li-alerte').textContent),'liberté : repères médicaux visibles');
+    click('#liBox [data-li="momgo"][data-n="5"]');await wait(40);ok($('#player').classList.contains('on')&&/hypervigilance/.test($('#player').textContent),'liberté : la séance de 5 minutes se lance');click('#plClose');await wait(20);ok(lS().moments.length===1&&lS().moments[0].d===5,'liberté : moment noté, sans symptôme');
+    for(const m of [2,5,10]){const s=C.meds.find(x=>x.k==='li_moment'+m);const sec=s.s.reduce((a,x)=>a+x[1],0);ok(Math.abs(sec/60-m)<=1.6,'liberté : séance '+m+' min ('+Math.round(sec)+' s)')}
+    ok(['li_reveil','li_monde','li_chanson'].every(k=>C.meds.some(x=>x.k===k&&x.c==='liberte')),'liberté : séances avec la voix');
+    ok(!C.meds.filter(x=>x.c==='liberte').some(m=>/tourne sur toi|provoque|tête en bas|hyperventil/i.test(JSON.stringify(m.s))),'liberté : aucune séance ne provoque de sensation');
+    LI.ouvrir('home');ok(d.querySelectorAll('#liBox [data-li="pilier"]').length===5&&/Commencer le jour 1/.test($('#liBox').textContent)&&/Tu n'as pas besoin de contrôler chaque sensation/.test($('#liBox').textContent),'liberté : accueil (promesse, parcours, 5 piliers)');
+    ok(!/jours? sans anxiété|série/i.test($('#liBox').textContent.replace(/ni de série à tenir|pas de compteur de jours sans anxiété/g,'')),'liberté : ni série ni compteur de jours sans anxiété');
+    {const bad=[];for(const p of LD.PILIERS)for(const g of p[5])if(LI.titre(g)[0]===g)bad.push(g);for(const j of LD.JOURS){const g=j[3][0];if(LI.titre(g)[0]===g)bad.push(g)}ok(!bad.length,'liberté : tous les liens mènent quelque part '+bad.join(','))}
+    ok(LD.JOURS.length===21&&LD.JOURS.every(j=>j.length===6&&[1,2,4,5].every(k=>j[k].length>20))&&new Set(LD.JOURS.map(j=>j[1])).size===21,'liberté : 21 journées complètes, toutes différentes');
+    click('#liBox [data-li="pilier"][data-n="securite"]');ok(/aucune ne te demande de contrôler ton souffle/.test($('#liBox').textContent)&&d.querySelectorAll('#liBox [data-lgo]').length>=5,'liberté : sécurité intérieure, au choix');click('#liBox [data-li="retour"]');
+    click('#liBox [data-li="jour"]');ok(/Jour 1/.test($('#v-liberte h1').textContent)&&d.querySelectorAll('#liBox .gr-sec').length===5,'liberté : jour 1');
+    $('#liQ').value='Le matin, en me levant';click('#liBox [data-lgo]');await wait(30);ok(w.location.hash==='#grandir'&&/Le mode surveillance/.test($('#v-grandir h1').textContent),'liberté : la fiche s\'ouvre');
+    click('#grBox [data-gr="retour"]');await wait(40);ok(w.location.hash==='#liberte'&&/Jour 1/.test($('#v-liberte h1').textContent),'liberté : retour au jour 1');
+    $('#liQ').value='Le matin, en me levant';click('#liBox [data-li="act"]');ok($('#liQ').value==='Le matin, en me levant'&&lS().act[0],'liberté : engagement, réponse gardée');
+    click('#liBox [data-li="fin"]');ok(lS().done[0]&&w.ElyraGrandir.P().j.some(x=>x.pc==='lib|0'&&/matin/.test(x.rep[0][1])),'liberté : jour fait, réponse au journal');ok(/Semaine 1/.test($('#liBox').textContent)&&!!$('#liBox .gr-jour.fait'),'liberté : progression');
+    LI.ouvrir('jour','1');click('#liBox [data-lgo="ex:li_surv"]');await wait(30);ok(/Mes automatismes de surveillance/.test($('#v-grandir h1').textContent),'liberté : exercice dans le moteur de Grandir');
+    click('#grBox [data-mopt="0"]');click('#grBox [data-gr="suiv"]');for(let i=0;i<4;i++){if($('#grIn'))$('#grIn').value='test';click('#grBox [data-gr="suiv"]')}click('#grBox [data-gr="garder"]');await wait(40);ok(w.location.hash==='#liberte'&&/Jour 2/.test($('#v-liberte h1').textContent),'liberté : après l\'exercice, retour au jour');
+    // défis et regard
+    LI.ouvrir('defis');ok(d.querySelectorAll('#liBox .gr-defl').length===LD.DEFIS.length&&LD.DEFIS.length===20,'liberté : 20 défis doux');click('#liBox .gr-defl[data-n="0"]');ok(lS().defis[0],'liberté : défi relevé');
+    LI.ouvrir('regard');ok(d.querySelectorAll('#liBox .gr-bq').length===6&&$('#liBox [data-li="rsave"]').disabled,'regard : 6 questions qualitatives');
+    for(const [id] of LD.REGARD)click(`#liBox [data-li="rr"][data-n="${id}|1"]`);click(`#liBox [data-li="rr"][data-n="plaisir|2"]`);click('#liBox [data-li="ract"]');$('#liRN').value='J\'ai ri avec ma fille';click('#liBox [data-li="rsave"]');
+    ok(lS().regards.length===1&&lS().regards[0].act.length===1&&/plus souvent/i.test($('#liBox').textContent),'regard : enregistré, progrès en mots');ok(w.ElyraGrandir.P().j.some(x=>x.cat==='reussite'&&/ri avec/.test(x.txt)),'regard : petite victoire au journal');
+    LI.ouvrir('home');ok(/Activités reprises/.test($('#liBox .li-prog').textContent)&&/Petites victoires/.test($('#liBox .li-prog').textContent),'liberté : mes progrès');
+    // contexte partagé avec ELYRA, programmes, recherche
+    ok(/Retrouver ma liberté intérieure/.test(LI.ctx())&&/questions sur ses sensations/.test(LI.ctx()),'liberté : ELYRA connaît le programme (si partage accepté)');
+    go('#programmes');await wait(50);ok(/Retrouver ma liberté intérieure/.test($('#v-programmes').textContent),'liberté : dans Mes programmes');
+    ok(w.ElyraRecherche.chercher('hypervigilance').some(x=>x.go==='#liberte'),'liberté : recherche');
+    GD.EX.filter(e=>e[1]==='liberte').forEach(e=>{});ok(GD.EX.filter(e=>e[1]==='liberte').length>=13&&GD.FICHES.filter(f=>f[1]==='liberte').length===7,'liberté : 13 exercices, 7 fiches');
+    go('#grandir');await wait(30);ok(d.querySelectorAll('#grBox [data-go^="u:"]').length===8,'grandir : l\'univers caché n\'apparaît pas');
    }
    // Accueil rangé : guide, recherche, Mes espaces
    go('#accueil');await wait(300);w.ElyraEspaces.home();
@@ -474,13 +509,13 @@ w.addEventListener('load',async()=>{try{
   // Calme
   go('calme');click($('#presets [data-k="vague"]'));click('#brBtn');ok($('#brBtn').textContent==='Arrêter','respiration démarre');click('#brBtn');
   click('#brFav');ok(/Vague/.test($('#favBox').textContent),'favori affiché');
-  click($('#calTabs [data-t="mediter"]'));ok(d.querySelectorAll('#meds .item').length===153,'153 séances');
+  click($('#calTabs [data-t="mediter"]'));ok(d.querySelectorAll('#meds .item').length===159,'159 séances');
   ok(d.querySelectorAll('#medSits .sitc .cov.art').length===14,'situations illustrées');ok(!!$('#meds .cov.art'),'couvertures illustrées');
   click($('#medCats [data-cat="eft"]'));ok(!$('#eftBox').hidden&&d.querySelectorAll('#meds .item').length===6,'catégorie EFT');click($('#eftChips [data-pt="CO"]'));ok(/Coin de l/.test($('#eftView').textContent)&&!!$('#eftView .ep.on[data-pt="CO"]'),'point EFT affiché');
   click($('#meds [data-ex="med:eftstress"]'));await wait(400);ok(!$('#plEft').hidden&&!!$('#plEft .ep.on[data-pt="MK"]'),'ronde EFT : point dans le lecteur');click('#plNext');click('#plNext');click('#plNext');click('#plNext');click('#plNext');click('#plNext');click('#plNext');click('#plNext');await wait(350);ok(!!$('#plEft .ep.on[data-pt="ST"]'),'ronde EFT : point suivant');click('#plClose');
   click($('#medCats [data-cat="tout"]'));
   click($('#medSits [data-sit="avant"]'));ok(d.querySelectorAll('#meds .item').length===5&&/examen/.test($('#meds').textContent),'séances par situation');
-  click($('#medSits [data-sit="avant"]'));ok(d.querySelectorAll('#meds .item').length===153,'situation désélectionnée');
+  click($('#medSits [data-sit="avant"]'));ok(d.querySelectorAll('#meds .item').length===159,'situation désélectionnée');
   click($('#lbMin [data-m="5"]'));click('#lbGo');ok(/En cours/.test($('#libre').textContent),'méditation libre démarre');click('#lbStop');ok(!!$('#lbGo'),'méditation libre arrêtée');
   click($('#medCats [data-cat="sommeil"]'));ok(d.querySelectorAll('#meds .item').length===5,'filtre sommeil');
   click($('#meds [data-ex="med:scandodo"]'));ok($('#player').classList.contains('on'),'lecteur ouvert');

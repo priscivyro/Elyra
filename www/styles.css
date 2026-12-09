@@ -1154,3 +1154,30 @@ button.sm,.btn.sm{padding:6px 12px;font-size:.88em;min-height:0;margin-top:10px}
 .gr-acin textarea{width:100%;box-sizing:border-box;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:8px}
 .gr-acsugg{margin-top:6px}
 .gr-acreset{display:block;margin:14px auto 0;background:none;border:0;color:inherit;opacity:.6;text-decoration:underline;font:inherit;font-size:.88rem;cursor:pointer;min-height:0}
+:is(.item,.tool,.tile):has(.cov[data-c=liberte]){--cat:#C7A56A}#medCats [data-cat=liberte][aria-pressed=true]{background:#C7A56A;border-color:#C7A56A;color:#fff}.cov[data-c=liberte]{--c1:#F3E7CF;--c2:#C7A56A;--c3:#E6DDF6}
+/* ===== Retrouver ma liberté intérieure ===== */
+.hg-hyper{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;margin:-4px 0 12px;padding:11px 16px;border-radius:18px;border:1px solid color-mix(in srgb,#D08A7E 40%,var(--line));background:color-mix(in srgb,#F6E3DF 70%,var(--card));color:inherit;font:inherit;font-weight:600;font-size:.94rem;text-align:left;cursor:pointer;min-height:0}
+.hg-hyper .hg-ch{width:18px;height:18px;opacity:.5;flex:none}
+[data-theme=dark] .hg-hyper{background:color-mix(in srgb,#D08A7E 18%,var(--card))}
+.li-ic{width:22px;height:22px;flex:none;color:var(--lavd)}
+.li-sig{padding:16px 18px;border-radius:22px;background:linear-gradient(135deg,var(--champs),color-mix(in srgb,var(--lavs) 70%,var(--card)));margin-bottom:12px}
+.li-sig p{margin:0;font-family:"DM Serif Display",Georgia,serif;font-size:1.12rem;line-height:1.5}
+.li-moment{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;padding:16px 18px;border-radius:22px;border:0;background:linear-gradient(130deg,#F1C9BF,#F6E3DF 60%,#EDE4F7);color:#3D3442;font:inherit;text-align:left;cursor:pointer;margin-bottom:12px;box-shadow:0 10px 24px -18px rgba(208,138,126,.9)}
+.li-moment b{font-size:1.05rem}.li-moment small{opacity:.75}
+[data-theme=dark] .li-moment{background:linear-gradient(130deg,#5A3D45,#3E3446 60%,#33304A);color:#F3ECF5}
+.li-parc .li-pn{display:block;margin-top:6px;opacity:.65;font-size:.84rem}
+.li-piliers{display:flex;flex-direction:column;gap:8px;margin-bottom:6px}
+.li-pil{display:flex;align-items:center;gap:12px;width:100%;padding:13px 14px;border-radius:18px;border:1px solid color-mix(in srgb,var(--c) 40%,var(--line));background:linear-gradient(150deg,color-mix(in srgb,var(--c) 14%,var(--card)),var(--card));color:inherit;font:inherit;text-align:left;cursor:pointer;min-height:0;justify-content:flex-start}
+.li-pil i{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;background:var(--c);color:#fff}
+.li-pil span{flex:1;display:flex;flex-direction:column;gap:2px}.li-pil small{opacity:.7;font-size:.85rem}
+.li-prog p{margin:4px 0;line-height:1.5}.li-prog small{font-weight:700;opacity:.6;margin-right:4px}
+.li-parler{background:var(--lavs);border-color:transparent}.li-parler p{margin:0 0 10px;line-height:1.5;font-size:.93rem}
+.li-row{align-items:center}
+.li-durees{display:flex;flex-direction:column;gap:10px;margin-bottom:8px}
+.li-duree{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:16px 18px;border-radius:20px;border:1px solid color-mix(in srgb,var(--lav) 35%,var(--line));background:var(--card);color:inherit;font:inherit;text-align:left;cursor:pointer;min-height:0}
+.li-duree b{font-size:1.15rem}.li-duree small{opacity:.7}
+.li-alerte{background:#F6E3DF;border-color:transparent;margin-top:12px}.li-alerte p{margin:0 0 8px;font-size:.9rem;line-height:1.5}
+[data-theme=dark] .li-alerte{background:color-mix(in srgb,#D08A7E 16%,var(--card))}
+.li-3{grid-template-columns:repeat(3,minmax(0,1fr))}.li-3 button{font-size:.8rem}
+.li-note{width:100%;box-sizing:border-box;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px}
+.li-day .gr-sec.ex .gr-row{margin-top:8px}

@@ -42,7 +42,7 @@ const ic=(k,c)=>`<svg viewBox="0 0 24 24" class="${c||'gr-ic'}" aria-hidden="tru
 const ui={p:'home',arg:null,pile:[],keep:false,step:0,rep:{},emo:[],fam:null,nu:null,bes:[],jq:'',jc:'',jedit:null,jdel:null,jnew:false,vstep:0,bilanR:{},roueSel:[]};
 function aller(p,arg,push=true){if(push&&(ui.p!==p||ui.arg!==arg))ui.pile.push([ui.p,ui.arg]);ui.p=p;ui.arg=arg;
   if(location.hash!=='#grandir'){ui.keep=true;location.hash='#grandir'}render();try{window.scrollTo(0,0)}catch(e){}}
-function retour(){const x=ui.pile.pop();if(x){ui.p=x[0];ui.arg=x[1]}else{ui.p='home';ui.arg=null}render();try{window.scrollTo(0,0)}catch(e){}}
+function retour(){const x=ui.pile.pop();if(!x&&ui.sortie){const h=ui.sortie;ui.sortie=null;ui.p='home';ui.arg=null;location.hash=h;return}if(x){ui.p=x[0];ui.arg=x[1]}else{ui.p='home';ui.arg=null}render();try{window.scrollTo(0,0)}catch(e){}}
 const back=()=>`<button class="back gr-back" data-gr="retour">‹ Retour</button>`;
 function entete(t,s,ph){const v=document.getElementById('v-grandir');if(!v)return;v.style.setProperty('--vph',`url(photos/${ph||'montgolfiere'}.webp)`);
   const h=v.querySelector('h1'),p=v.querySelector('.sub');if(h)h.textContent=G(t);if(p)p.textContent=G(s||'')}
@@ -70,7 +70,7 @@ function home(){const g=P(),h=new Date().getHours(),nm=A.st().prof.name;entete('
    <button class="gr-mini" data-go="journal">${ic('carnet')}<b>Mon journal</b><small>${g.j.length?g.j.length+' entrée'+(g.j.length>1?'s':''):'d\'évolution'}</small></button>
    <button class="gr-mini" data-go="profil">${ic('moi')}<b>Mon profil</b><small>${obj.length?obj.length+' objectif'+(obj.length>1?'s':''):'Objectifs, thèmes'}</small></button></div>
   <h2 class="hg-h">Les huit univers</h2>
-  <div class="hg-grid gr-univ">${D.U.map(([id,t,s2,ph,c,i,ok])=>`<button class="hg-tile" data-go="u:${id}" style="--ph:url(photos/${ph}.webp);--c:${c}"><span class="hg-ti">${ic(i)}</span>${ok?'':'<i class="gr-bientot">Bientôt complet</i>'}<span class="hg-tt"><b>${H(t)}</b><small>${H(s2)}</small></span></button>`).join('')}</div>
+  <div class="hg-grid gr-univ">${D.U.filter(u=>!u[7]).map(([id,t,s2,ph,c,i,ok])=>`<button class="hg-tile" data-go="u:${id}" style="--ph:url(photos/${ph}.webp);--c:${c}"><span class="hg-ti">${ic(i)}</span>${ok?'':'<i class="gr-bientot">Bientôt complet</i>'}<span class="hg-tt"><b>${H(t)}</b><small>${H(s2)}</small></span></button>`).join('')}</div>
   ${pcHome()}
   ${obj.length?`<h2 class="hg-h">Mes objectifs</h2><div class="gr-list">${obj.slice(0,3).map(o=>`<button class="gr-row" data-go="profil"><span><b>${esc(o.txt)}</b><small>${o.u&&U(o.u)?H(U(o.u)[1]):'Objectif personnel'}</small></span>${ic('fleche','gr-ch')}</button>`).join('')}</div>`:''}
   <p class="gr-prog" aria-label="Ta progression">${nEx} exercice${nEx>1?'s':''} fait${nEx>1?'s':''} · ${g.j.length} entrée${g.j.length>1?'s':''} au journal · ${nLu} fiche${nLu>1?'s':''} lue${nLu>1?'s':''}</p>
@@ -215,7 +215,7 @@ function profil(){entete('Mon profil','Ce que tu choisis de partager, pour des s
   <h2 class="hg-h">Mes objectifs</h2>
   <div class="gr-list">${pr.obj.map(o=>`<div class="gr-obj${o.fait?' fait':''}"><button class="gr-ck" data-ofait="${o.id}" aria-pressed="${!!o.fait}" aria-label="Atteint">${o.fait?'✓':''}</button><span><b>${esc(o.txt)}</b><small>${o.u&&U(o.u)?H(U(o.u)[1]):'Objectif personnel'}${o.fait?' · atteint':''}</small>${o.pas&&!o.fait?`<small>Premier pas : ${esc(o.pas)}</small>`:''}</span><button class="gr-x" data-odel="${o.id}" aria-label="Supprimer">×</button></div>`).join('')}</div>
   <div class="gr-oadd"><input id="grOTxt" maxlength="160" placeholder="Un objectif : « oser dire non au travail »" aria-label="Nouvel objectif">
-   <select id="grOU" aria-label="Univers"><option value="">Sans univers</option>${D.U.map(u=>`<option value="${u[0]}">${H(u[1])}</option>`).join('')}</select><button class="main" data-gr="oadd">Ajouter</button></div>
+   <select id="grOU" aria-label="Univers"><option value="">Sans univers</option>${D.U.filter(u=>!u[7]).map(u=>`<option value="${u[0]}">${H(u[1])}</option>`).join('')}</select><button class="main" data-gr="oadd">Ajouter</button></div>
   <h2 class="hg-h">Mes préférences</h2>
   <p class="gr-aide">Les exercices que je préfère</p><div class="gr-themes">${[['court','Courts'],['tous','Courts et longs'],['long','Approfondis']].map(([k,n])=>`<button class="gr-chip${pr.pref.long===k?' on':''}" data-plong="${k}">${n}</button>`).join('')}</div>
   <p class="gr-aide">Afficher les sources scientifiques dans les fiches</p><div class="gr-themes">${[[true,'Oui'],[false,'Non']].map(([k,n])=>`<button class="gr-chip${pr.pref.src===k?' on':''}" data-psrc="${k}">${n}</button>`).join('')}</div>
@@ -522,7 +522,8 @@ document.addEventListener('change',e=>{const t=e.target;if(!t.closest||!t.closes
   if(t.dataset.vvie!=null){const n=P().val.top[+t.dataset.vvie];save(g=>{g.val.vie[n]=+t.value})}
   if(t.dataset.vgeste!=null){const n=P().val.top[+t.dataset.vgeste];save(g=>{g.val.geste[n]=t.value.slice(0,160)})}});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest&&e.target.closest('.gr-pet')){e.preventDefault();ui.fam=e.target.closest('.gr-pet').dataset.fam;ui.nu=null;render()}});
-addEventListener('hashchange',()=>{if(location.hash==='#grandir'){if(!ui.keep){ui.p='home';ui.arg=null;ui.pile=[]}ui.keep=false;render()}});
+addEventListener('hashchange',()=>{if(location.hash==='#grandir'){if(!ui.keep){ui.p='home';ui.arg=null;ui.pile=[];ui.sortie=null}ui.keep=false;render()}});
 setTimeout(()=>{if(location.hash==='#grandir')render()},300);
-window.ElyraGrandir={render,ouvrir,P,suggestions,cnvPhrase,defiDuJour,ui,D};
+function ouvrirDepuis(go,h){ui.pile=[];ui.sortie=h;ui.p='home';ui.arg=null;ui.keep=true;ouvrir(go);ui.pile=[]}
+window.ElyraGrandir={ouvrirDepuis,render,ouvrir,P,suggestions,cnvPhrase,defiDuJour,ui,D};
 })();

@@ -34,7 +34,7 @@ const ES=[
   ['Médecine chinoise','Atlas, fiches, séances, rituels','#mtc'],['Anti-stress express','4 minutes, avec les poignets','mtc:antistress'],
   ["Quand tout s'agite",'3 minutes, discrètement','mtc:agitation'],['Nuque et cervicales','6 minutes','mtc:nuque'],['Avant le coucher','10 minutes au lit','mtc:coucher']]],
  ['anxiete','Anxiété et pensées','Inquiétudes, TAG, ruminations','nuages','nuage','#9C8FC9',[
-  ["Apprivoiser l'anxiété",'Comprendre et outils TCC','#tcc'],['Programme anxiété généralisée','Le parcours TAG','#programme'],
+  ['Retrouver ma liberté intérieure','Sortir de la surveillance du corps · 21 jours','#liberte'],["Apprivoiser l'anxiété",'Comprendre et outils TCC','#tcc'],['Programme anxiété généralisée','Le parcours TAG','#programme'],
   ["Mon moment d'inquiétude",'Ranger les inquiétudes','#inquietude'],["Mes pensées sur l'inquiétude",'Croyances, attention','#metacog'],
   ['Relaxation appliquée','Une détente express en 7 étapes','#appliquee'],['Mes moments à venir','Se préparer en douceur','#avance'],['Ma boîte à outils',"Ce qui t'aide, d'après toi",'#outils']]],
  ['corps','Corps et tensions','Relâcher, bouger, apaiser','etire','corps','#D08A7E',[
@@ -89,6 +89,7 @@ const PH=k=>`photos/${k}.webp`;
 let cur=null;
 function home(){const b=$('#homeTop');if(!b)return;moi();
  b.innerHTML=`<a class="hg-guide" href="#guide"><span class="hg-orb" aria-hidden="true"></span><span class="hg-t"><b>Comment te sens-tu maintenant ?</b><small>ELYRA te guide vers ce qui peut t'aider</small></span>${ic('fleche','hg-ch')}</a>
+  <button class="hg-hyper" data-hyper="1">Je sens que je repars dans l'hypervigilance${ic('fleche','hg-ch')}</button>
   <label class="hg-search">${ic('loupe')}<input id="hgQ" type="search" placeholder="Chercher : nerf vague, sommeil, acupression…" aria-label="Chercher dans ELYRA" autocomplete="off"></label>
   <div id="hgRes" class="hg-res" hidden></div>
   <h2 class="hg-h">Mes espaces</h2>
@@ -107,6 +108,7 @@ function resultats(){const q=$('#hgQ'),box=$('#hgRes');if(!q||!box||!window.Elyr
  box.innerHTML=R.length?R.slice(0,8).map((x,i)=>`<button class="moi-r" data-hr="${i}"><small>${esc(x.type)}</small><b>${esc(x.t)}</b><span>${esc(x.d)}</span></button>`).join(''):`<p class="sub">Rien trouvé pour « ${esc(v)} ». Essaie : sommeil, tension, acupression, nerf vague.</p>`}
 document.addEventListener('input',e=>{if(e.target.id==='hgQ')resultats()});
 document.addEventListener('click',e=>{
+ const hy=e.target.closest&&e.target.closest('[data-hyper]');if(hy){if(window.ElyraLiberte)window.ElyraLiberte.ouvrir('moment');return}
  const t=e.target.closest('[data-esp]');if(t){e.preventDefault();cur=t.dataset.esp;ouvert=null;if(location.hash==='#esp')page();else location.hash='#esp';window.scrollTo(0,0);return}
  const t2=e.target.closest('[data-esp2]');if(t2){cur=t2.dataset.esp2;ouvert=null;page();window.scrollTo(0,0);return}
  const f=e.target.closest('[data-pfam]');if(f){ouvert=ouvert===f.dataset.pfam?null:f.dataset.pfam;page();const o=document.querySelector(`[data-pfam="${f.dataset.pfam}"]`);if(o&&o.scrollIntoView)o.scrollIntoView({block:'nearest'});return}
