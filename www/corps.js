@@ -151,7 +151,10 @@ function render(){const box=$('#coBox');if(!box)return;const p=ui.p,a=ui.arg;
   entete(T[0],T[1]);
   box.innerHTML=p==='seances'?seances():p==='seance'?seanceP(a):p==='routine'?routine():p==='zones'?zones():p==='zone'?zone(a):p==='ex'?exo(a):p==='progs'?progs():p==='prog'?prog(a):p==='jour'?jourP(a[0],a[1]):p==='reglages'?reglages():p==='comprendre'?comprendre():p==='fiche'?fiche(a):p==='securite'?securite():home();
   dessiner(box)}
-function dessiner(box){box.querySelectorAll('[data-figr]').forEach(el=>{const e=EXM[el.dataset.figr];if(!e)return;const k=e.fig.k;el.innerHTML=F.svg({...e.fig,k:[k[Math.min(1,k.length-1)]]},0)});box.querySelectorAll('[data-fig]').forEach(el=>{const e=EXM[el.dataset.fig];if(!e)return;el.innerHTML=F.svg(e.fig,0);if(el.dataset.anim)F.animer(el,e.fig)})}
+/* Le personnage articulé (fiches de Priscilla) ; le dessin vectoriel reste en secours */
+function figure(el,e,anime){const PO=window.ELYRA_POSES,PT=window.ElyraPantin;const svg=()=>{if(anime){el.innerHTML=F.svg(e.fig,0);F.animer(el,e.fig)}else{const k=e.fig.k;el.innerHTML=F.svg({...e.fig,k:[k[Math.min(1,k.length-1)]]},0)}};
+  if(PT&&PO&&PO[e.id]&&PT.monter(el,PO[e.id],anime,svg))return;svg()}
+function dessiner(box){box.querySelectorAll('[data-figr]').forEach(el=>{const e=EXM[el.dataset.figr];if(e)figure(el,e,false)});box.querySelectorAll('[data-fig]').forEach(el=>{const e=EXM[el.dataset.fig];if(e)figure(el,e,!!el.dataset.anim)})}
 
 /* ---------- Lecteur ---------- */
 const LT={on:false,ids:[],i:0,l:0,t0:0,el:0,pause:false,ld:0,timer:null,src:null,deb:0,mus:false};
@@ -172,7 +175,7 @@ function lancer(ids,src){ids=ids.filter(id=>EXM[id]);if(!ids.length)return;const
 function majVoix(){const b=document.getElementById('coPlV'),m=document.getElementById('coPlM');if(b)b.textContent=P().voix?'🔊  Voix d\'ELYRA':'🔇  Mode silencieux';if(m)m.textContent=LT.mus?'♪  Musique douce : oui':'♪  Musique douce : non'}
 function entrer(i){const e=EXM[LT.ids[i]];if(!e)return;LT.i=i;LT.l=-1;LT.el=0;LT.trans=0;
   $('#coPlN').textContent=`${i+1} / ${LT.ids.length}`;$('#coPlT').textContent=G(e.t);
-  const f=$('#coPlFig');f.innerHTML=F.svg(e.fig,0);F.animer(f,e.fig);majBarre(0,0);ligne(0)}
+  const f=$('#coPlFig');f.innerHTML='';figure(f,e,true);majBarre(0,0);ligne(0)}
 function ligne(l){const e=EXM[LT.ids[LT.i]];if(!e)return;LT.l=l;LT.el=0;const [t,s]=e.v[l];const txt=G(t);$('#coPlL').textContent=txt;
   let d=s;if(P().voix){try{const x=A.speak(txt,true);if(x)d=Math.max(s,x+1.2)}catch(er){}}LT.ld=d}
 function tick(){if(!LT.on||LT.pause||LT.fin)return;LT.el+=0.25;const e=EXM[LT.ids[LT.i]];if(!e)return;

@@ -6,7 +6,7 @@
    face : + penchée à droite), ht = rotation de la tête (face, −1 à 1), sh = haussement d'épaules, sf = épaules vers l'avant, tw = rotation du buste (face),
    la / ra = bras gauche / droit [bras, avant-bras], ll / rl = jambe gauche / droite [cuisse, jambe, pied], hip = [x, y], bel = ventre. */
 (function(){
-const LEN={T:46,N:7,R:10,UA:28,FA:26,TH:36,SH:34,FT:11,S:17,W:8};
+const LEN={T:46,N:7,R:10,UA:28,FA:26,TH:36,SH:34,FT:11,S:15.5,W:8.6};
 const BASES={
  debout:{v:'side',hip:[96,118],tr:0,la:[4,8],ra:[-4,4],ll:[2,0,90],rl:[-2,0,90]},
  assis:{v:'side',hip:[86,153],tr:-4,la:[30,70],ra:[25,65],ll:[90,0,90],rl:[88,0,90],prop:'chaise'},
@@ -32,21 +32,33 @@ function props(p,v){if(p==='chaise')return `<g class="cf-prop"><path d="M60 156 
 /* Dessine une pose complète (objet déjà fusionné avec la base) */
 /* Personnage illustré : peau, t-shirt, pantalon, cheveux, chaussures. Chaque membre est un trait épais posé sur un contour plus foncé. */
 const seg=(pts,w,c,far)=>{const d='M'+pts.map(P).join(' L');return `<path class="cf-o${far?' cf-far':''}" d="${d}" stroke-width="${w+2.6}"/><path class="${c}${far?' cf-far':''}" d="${d}" stroke-width="${w}"/>`};
+/* Jambe d'un seul tenant : tous les contours d'abord, puis les couleurs (pas de bosse au genou) */
+function jambe(h,k,an,ft,far){const t8=lerp(h,k,0.78),F=far?' cf-far':'',L=(pts,w,c)=>`<path class="${c}${F}" d="M${pts.map(P).join(' L')}" stroke-width="${w}"/>`;
+  return L([h,t8],15,'cf-o')+L([t8,k],13.4,'cf-o')+L([k,an],12,'cf-o')+L([an,ft],8.2,'cf-o')+L([h,t8],12.4,'cf-pantsl')+L([t8,k],10.8,'cf-pantsl')+L([k,an],9.4,'cf-pantsl')+L([an,ft],5.6,'cf-skinl')}
 const rond=(p,r,c,far)=>`<circle class="${c} cf-ol${far?' cf-far':''}" cx="${f1(p[0])}" cy="${f1(p[1])}" r="${r}"/>`;
 function tete(head,hdir,R,front,ht){const fw=rot(hdir,90),dn=rot(hdir,180);const at=(phi,r)=>add(add(head,hdir,r*Math.cos(rad(phi))),fw,r*Math.sin(rad(phi)));let s='';
-  if(!front){s+=rond(head,R,'cf-skin');
-    const pts=[];for(let a=62;a>=-150;a-=12)pts.push(at(a,R+1.6));pts.push(at(-150,R+1.6));const inner=add(head,fw,-R*0.1);
-    s+=`<path class="cf-hair cf-ol" d="M${P(pts[0])} L${pts.slice(1).map(P).join(' L')} Q${P(inner)} ${P(at(62,R+1.6))}Z"/>`;
-    const ear=add(add(head,fw,-R*0.18),dn,R*0.18);s+=`<ellipse class="cf-skin cf-ol" cx="${f1(ear[0])}" cy="${f1(ear[1])}" rx="2.2" ry="3"/>`;
-    const eye=add(add(head,fw,R*0.55),dn,-R*0.05);s+=`<circle class="cf-eye" cx="${f1(eye[0])}" cy="${f1(eye[1])}" r="1.25"/>`;
-    const m1=add(add(head,fw,R*0.62),dn,R*0.5),m2=add(add(head,fw,R*0.85),dn,R*0.42);s+=`<path class="cf-mouth" d="M${P(m1)} L${P(m2)}"/>`;
-  }else{s+=rond(head,R,'cf-skin');const sd=rot(hdir,90);
-    for(const sg of [-1,1]){const e=add(add(head,sd,sg*(R+0.6)),dn,R*0.05);s+=`<ellipse class="cf-skin cf-ol" cx="${f1(e[0])}" cy="${f1(e[1])}" rx="2" ry="2.8"/>`}
+  if(!front){
+    /* queue de cheval : attachée en haut à l'arrière, elle retombe dans le dos */
+    const a0=at(-55,R*0.95),a1=at(-95,R*0.9);let g=[-fw[0]*0.45,1-fw[1]*0.45];const gl=Math.hypot(g[0],g[1])||1;g=[g[0]/gl,g[1]/gl];
+    let tip=add(a1,g,R*2);if(tip[1]>189){tip=[tip[0]+(tip[0]>a1[0]?1:-1)*(tip[1]-189),189]}
+    const nn=[-g[1],g[0]],mid=add(a1,g,R*1.05);s+=`<path class="cf-hair cf-ol" d="M${P(a0)} Q${P(add(mid,nn,R*0.75))} ${P(add(tip,nn,R*0.22))} Q${P(add(tip,g,R*0.25))} ${P(add(tip,nn,-R*0.22))} Q${P(add(mid,nn,-R*0.35))} ${P(a1)}Z"/>`;
     s+=rond(head,R,'cf-skin');
-    const pts=[];for(let a=-104;a<=104;a+=13)pts.push(at(a,R+1.7));const mid=add(add(head,hdir,R*0.42),sd,ht*3);
-    s+=`<path class="cf-hair cf-ol" d="M${P(pts[0])} L${pts.slice(1).map(P).join(' L')} Q${P(add(add(head,hdir,R*0.15),sd,R*0.8))} ${P(mid)} Q${P(add(add(head,hdir,R*0.2),sd,-R*0.9))} ${P(pts[0])}Z"/>`;
-    for(const sg of [-1,1]){const e=add(add(head,sd,sg*3.7+ht*4.6),dn,0.6),op=Math.max(0,1-Math.max(0,sg*ht)*1.1);s+=`<circle class="cf-eye" cx="${f1(e[0])}" cy="${f1(e[1])}" r="1.3" opacity="${op.toFixed(2)}"/>`}
-    const m=add(add(head,sd,ht*5),dn,R*0.5);s+=`<path class="cf-mouth" d="M${P(add(m,sd,-2.4))} Q${P(add(m,dn,1.3))} ${P(add(m,sd,2.4))}"/>`}
+    const pts=[];for(let a=60;a>=-150;a-=12)pts.push(at(a,R+1.2));pts.push(at(-150,R+1.2));const inner=add(add(head,fw,-R*0.05),hdir,R*0.15);
+    s+=`<path class="cf-hair cf-ol" d="M${P(pts[0])} L${pts.slice(1).map(P).join(' L')} Q${P(inner)} ${P(at(60,R+1.2))}Z"/>`;
+    const ear=add(add(head,fw,-R*0.12),dn,R*0.2);s+=`<ellipse class="cf-skin cf-ol" cx="${f1(ear[0])}" cy="${f1(ear[1])}" rx="2" ry="2.8"/>`;
+    const eye=add(add(head,fw,R*0.58),dn,-R*0.02);s+=`<circle class="cf-eye" cx="${f1(eye[0])}" cy="${f1(eye[1])}" r="1.3"/>`;
+    const jo=add(add(head,fw,R*0.45),dn,R*0.35);s+=`<circle class="cf-joue" cx="${f1(jo[0])}" cy="${f1(jo[1])}" r="2.2"/>`;
+    const m1=add(add(head,fw,R*0.66),dn,R*0.52),m2=add(add(head,fw,R*0.86),dn,R*0.45);s+=`<path class="cf-mouth" d="M${P(m1)} L${P(m2)}"/>`;
+  }else{const sd=rot(hdir,90);
+    /* chignon de la queue de cheval, visible au-dessus de la tête */
+    const bun=add(add(head,hdir,R*0.95),sd,-ht*2);s+=`<ellipse class="cf-hair cf-ol" cx="${f1(bun[0])}" cy="${f1(bun[1])}" rx="${(R*0.5).toFixed(1)}" ry="${(R*0.38).toFixed(1)}"/>`;
+    for(const sg of [-1,1]){const e=add(add(head,sd,sg*(R+0.4)),dn,R*0.1);s+=`<ellipse class="cf-skin cf-ol" cx="${f1(e[0])}" cy="${f1(e[1])}" rx="1.8" ry="2.6"/>`}
+    s+=rond(head,R,'cf-skin');
+    const pts=[];for(let a=-100;a<=100;a+=12.5)pts.push(at(a,R+1.2));const mid=add(add(head,hdir,R*0.5),sd,ht*3);
+    s+=`<path class="cf-hair cf-ol" d="M${P(pts[0])} L${pts.slice(1).map(P).join(' L')} Q${P(add(add(head,hdir,R*0.3),sd,R*0.7))} ${P(mid)} Q${P(add(add(head,hdir,R*0.3),sd,-R*0.75))} ${P(pts[0])}Z"/>`;
+    for(const sg of [-1,1]){const e=add(add(head,sd,sg*3.6+ht*4.6),dn,0.8),op=Math.max(0,1-Math.max(0,sg*ht)*1.1);s+=`<circle class="cf-eye" cx="${f1(e[0])}" cy="${f1(e[1])}" r="1.4" opacity="${op.toFixed(2)}"/>`;
+      const j=add(add(head,sd,sg*5.6+ht*4),dn,3.6);s+=`<circle class="cf-joue" cx="${f1(j[0])}" cy="${f1(j[1])}" r="2" opacity="${op.toFixed(2)}"/>`}
+    const m=add(add(head,sd,ht*5),dn,R*0.52);s+=`<path class="cf-mouth" d="M${P(add(m,sd,-2.3))} Q${P(add(m,dn,1.4))} ${P(add(m,sd,2.3))}"/>`}
   return s}
 function draw(o){const L=LEN,v=o.v||'side';const hip=o.hip,tr=o.tr||0;let s='';
   const dir=[Math.sin(rad(tr)),-Math.cos(rad(tr))];
@@ -57,14 +69,18 @@ function draw(o){const L=LEN,v=o.v||'side';const hip=o.hip,tr=o.tr||0;let s='';
     const hdir=rot(dir,o.hd||0),neck=add(shUp,hdir,L.N+2),head=add(shUp,hdir,L.N+L.R+3);
     const sho=add(shUp,dir,-3);
     const arm=(a,far)=>{const e=add(sho,limb(a[0]),L.UA),w=add(e,limb(a[1]),L.FA),h=add(e,limb(a[1]),L.FA+3);const sl=add(sho,limb(a[0]),L.UA*0.44);
-      return seg([sho,e,w],6.6,'cf-skinl',far)+seg([sho,sl],8.8,'cf-shirtl',far)+rond(h,3.1,'cf-skin',far)};
+      return seg([sho,e,w],6.2,'cf-skinl',far)+rond(h,3,'cf-skin',far)};
     const leg=(a,far)=>{const k=add(hip,limb(a[0]),L.TH),an=add(k,limb(a[1]),L.SH),ft=add(an,limb(a[2]??90),L.FT);
-      return seg([hip,k],13,'cf-pantsl',far)+seg([k,an],10.5,'cf-pantsl',far)+seg([an,ft],6.4,'cf-shoel',far)};
+      return jambe(hip,k,an,ft,far)};
     s+=arm(o.la,1)+leg(o.ll,1);
     s+=seg([shUp,neck],6,'cf-skinl');
-    const hb=add(hip,back,10),hf=add(hip,fwd,9),mb=add(mid,back,11.5),mf=add(mid,fwd,11+(o.bel||0)*2.5),sb=add(sho,back,10),sf=add(sho,fwd,10),top=add(shUp,dir,3.5);
-    s+=`<path class="cf-shirt cf-ol" d="M${P(hf)} Q${P(mf)} ${P(sf)} Q${P(add(top,fwd,3))} ${P(top)} Q${P(add(top,back,6))} ${P(sb)} Q${P(mb)} ${P(hb)} Z"/>`;
-    s+=rond(hip,10,'cf-pants');
+    const hb=add(hip,back,11.5),hf=add(hip,fwd,8.5),mb=add(mid,back,9),mf=add(mid,fwd,9+(o.bel||0)*2.5),sb=add(sho,back,9),sf=add(sho,fwd,8.5),top=add(shUp,dir,3.5);
+    const ch=add(add(hip,dir,L.T*0.72),fwd,11.5);/* poitrine */
+    s+=`<path class="cf-skin cf-ol" d="M${P(add(mid,fwd,8))} L${P(sf)} Q${P(add(top,fwd,3))} ${P(top)} Q${P(add(top,back,6))} ${P(sb)} L${P(add(mid,back,8))}Z"/>`;
+    const tt=add(hip,dir,L.T*0.8),tb=add(tt,back,9),tf=add(tt,fwd,9.5);
+    s+=`<path class="cf-shirt cf-ol" d="M${P(add(add(hip,dir,7),fwd,9))} Q${P(mf)} ${P(ch)} Q${P(add(ch,dir,3))} ${P(tf)} Q${P(add(tt,dir,2))} ${P(tb)} Q${P(mb)} ${P(add(add(hip,dir,7),back,10.5))}Z"/>`;
+    s+=`<path class="cf-o" d="M${P(add(tt,back,1))} L${P(add(sho,dir,1))}" stroke-width="4.6"/><path class="cf-shirtl" d="M${P(add(tt,back,1))} L${P(add(sho,dir,1))}" stroke-width="2.4"/>`;
+    s+=`<path class="cf-pants cf-ol" d="M${P(add(add(hip,dir,8),fwd,9))} L${P(add(add(hip,dir,8),back,10.5))} Q${P(add(add(hip,back,14),dir,-2))} ${P(add(add(hip,dir,-8),back,6))} L${P(add(add(hip,dir,-6),fwd,7))} Q${P(add(hf,dir,2))} ${P(add(add(hip,dir,8),fwd,9))}Z"/>`;
     s+=leg(o.rl,0)+arm(o.ra,0);
     s+=tete(head,hdir,L.R+0.5,false,0);
   }else{
@@ -73,14 +89,19 @@ function draw(o){const L=LEN,v=o.v||'side';const hip=o.hip,tr=o.tr||0;let s='';
     const hL=add(hip,lat,-L.W),hR=add(hip,lat,L.W);const ls=o.legScale||1;
     const base=add(chest,up,2),hdir=rot(up,o.hd||0),neck=add(base,hdir,L.N+2),head=add(base,hdir,L.N+L.R+3);
     const arm=(p,a,sg)=>{const d1=[sg*Math.sin(rad(a[0])),Math.cos(rad(a[0]))],e=add(p,d1,L.UA),d2=[sg*Math.sin(rad(a[1])),Math.cos(rad(a[1]))],w=add(e,d2,L.FA),h=add(e,d2,L.FA+3),sl=add(p,d1,L.UA*0.48);
-      return seg([p,e,w],6.4,'cf-skinl')+seg([add(p,d1,1.5),sl],8.4,'cf-shirtl')+rond(h,3.1,'cf-skin')};
+      return seg([p,e,w],6.2,'cf-skinl')+rond(h,3,'cf-skin')};
     const leg=(p,a,sg)=>{const d1=[sg*Math.sin(rad(a[0])),Math.cos(rad(a[0]))],k=add(p,d1,L.TH*ls),d2=[sg*Math.sin(rad(a[1])),Math.cos(rad(a[1]))],an=add(k,d2,L.SH),ft=add(an,[sg*4,1.5],1);
-      return seg([p,k],12.5,'cf-pantsl')+seg([k,an],10,'cf-pantsl')+seg([add(an,[0,-1],1),ft],7,'cf-shoel')};
+      return jambe(p,k,an,ft,false)};
     s+=leg(hL,o.ll,-1)+leg(hR,o.rl,1);
-    s+=`<path class="cf-pants cf-ol" d="M${P(add(hL,lat,-6))} L${P(add(hR,lat,6))} L${P(add(add(hR,lat,5),up,-8))} L${P(add(add(hL,lat,-5),up,-8))}Z"/>`;
+    s+=`<path class="cf-pants" d="M${P(add(add(hL,lat,-3.5),up,9))} L${P(add(add(hR,lat,3.5),up,9))} L${P(add(add(hR,lat,6.2),up,-1))} Q${P(add(hip,up,-15))} ${P(add(add(hL,lat,-6.2),up,-1))}Z"/>`;
     s+=seg([base,neck],6.5,'cf-skinl');
     const wL=add(add(hL,lat,-4),up,2),wR=add(add(hR,lat,4),up,2),cL=add(shL,lat,-1),cR=add(shR,lat,1);
-    s+=`<path class="cf-shirt cf-ol" d="M${P(wL)} Q${P(add(add(chest,up,-L.T*0.45),lat,-sw*0.78))} ${P(add(cL,up,-3))} Q${P(add(cL,up,3))} ${P(add(add(base,lat,-4),up,1))} Q${P(add(base,up,-3))} ${P(add(add(base,lat,4),up,1))} Q${P(add(cR,up,3))} ${P(add(cR,up,-3))} Q${P(add(add(chest,up,-L.T*0.45),lat,sw*0.78))} ${P(wR)} Z"/>`;
+    /* épaules et haut du buste (peau), puis le débardeur à fines bretelles */
+    const wa=add(chest,up,-L.T*0.5);
+    s+=`<path class="cf-skin cf-ol" d="M${P(add(wa,lat,-sw*0.7))} L${P(add(cL,up,-3))} Q${P(add(cL,up,3))} ${P(add(add(base,lat,-4),up,1))} Q${P(add(base,up,-3))} ${P(add(add(base,lat,4),up,1))} Q${P(add(cR,up,3))} ${P(add(cR,up,-3))} L${P(add(wa,lat,sw*0.7))}Z"/>`;
+    const bL=add(add(chest,lat,-sw*0.52),up,0.5),bR=add(add(chest,lat,sw*0.52),up,0.5),aL=add(add(chest,lat,-sw*0.86),up,-9),aR=add(add(chest,lat,sw*0.86),up,-9),nk=add(chest,up,-9);
+    s+=`<path class="cf-shirt cf-ol" d="M${P(wL)} Q${P(add(wa,lat,-sw*0.62))} ${P(aL)} Q${P(add(aL,up,5))} ${P(bL)} L${P(add(bL,lat,3))} Q${P(add(nk,lat,-3))} ${P(nk)} Q${P(add(nk,lat,3))} ${P(add(bR,lat,-3))} L${P(bR)} Q${P(add(aR,up,5))} ${P(aR)} Q${P(add(wa,lat,sw*0.62))} ${P(wR)} Z"/>`;
+    s+=`<path class="cf-collier" d="M${P(add(add(base,lat,-3.5),up,-1))} Q${P(add(base,up,-6))} ${P(add(add(base,lat,3.5),up,-1))}"/>`;
     s+=arm(shL,o.la,-1)+arm(shR,o.ra,1);
     s+=tete(head,hdir,L.R+0.5,true,o.ht||0);
   }
