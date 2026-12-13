@@ -38,7 +38,7 @@ const ES=[
   ["Mon moment d'inquiétude",'Ranger les inquiétudes','#inquietude'],["Mes pensées sur l'inquiétude",'Croyances, attention','#metacog'],
   ['Relaxation appliquée','Une détente express en 7 étapes','#appliquee'],['Mes moments à venir','Se préparer en douceur','#avance'],['Ma boîte à outils',"Ce qui t'aide, d'après toi",'#outils']]],
  ['corps','Corps et tensions','Relâcher, bouger, apaiser','etire','corps','#D08A7E',[
-  ['Relâcher le corps anxieux','Le programme de 30 jours','#relacher'],['Relaxation de Jacobson','Contracter, relâcher','med:jacobson'],
+  ['Corps & fascias','Mobilité douce, routine du jour, jambes légères','#fascias'],['Relâcher le corps anxieux','Le programme de 30 jours','#relacher'],['Relaxation de Jacobson','Contracter, relâcher','med:jacobson'],
   ['Mon corps','Douleurs, tensions, sensations','#corps'],['Le balancement','Se bercer doucement','med:vn_balance'],['Yoga doux du matin','Pour se réveiller','med:yogamatin']]],
  ['sommeil','Sommeil','Soirées, endormissement, réveils','jardinnuit','lune','#7F86B8',[
   ['Mon sommeil','Routine, audios, journal des nuits','#sommeil'],['Détente profonde','8 minutes allongée','med:vn_profond'],

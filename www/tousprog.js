@@ -4,7 +4,7 @@
 const A=window.ElyraApp;if(!A)return;const {$,esc,G}=A;
 const FAM=[['anx','🌀','Anxiété et pensées'],['vague','🫁','Système nerveux'],['liens','🤝','Relations et proches'],['corps','💪','Corps et tensions'],['som','🌙','Sommeil'],['moral','💛','Moral et émotions'],['quot','☀️','Énergie, travail, habitudes'],['sante','🌸','Santé et hormones']];
 /* [source, id, thème] — les titres et la durée viennent de chaque module. */
-const LISTE=[['lib','liberte','anx'],['sp','vn7','vague'],['sp','vn14','vague'],['sp','vn30','vague'],['sp','vntag','vague'],['sp','vnhyper','vague'],['sp','vnsommeil','vague'],['rel','relacher','corps'],['tag','tag','anx'],['p8','pleine','anx'],['ra','appliquee','anx'],['mc','metacog','anx'],['sp','serenite30','anx'],['sp','act14','anx'],
+const LISTE=[['lib','liberte','anx'],['co','derouiller','corps'],['co','tensions','corps'],['co','fluidite','corps'],['co','jambes','corps'],['co','apaise','corps'],['sp','vn7','vague'],['sp','vn14','vague'],['sp','vn30','vague'],['sp','vntag','vague'],['sp','vnhyper','vague'],['sp','vnsommeil','vague'],['rel','relacher','corps'],['tag','tag','anx'],['p8','pleine','anx'],['ra','appliquee','anx'],['mc','metacog','anx'],['sp','serenite30','anx'],['sp','act14','anx'],
  ['pc','anx','anx'],['pc','panique','anx'],['pc','anticip','anx'],['pc','controle','anx'],['pc','rumi','anx'],['pc','perfection','anx'],['sp','securite','anx'],
  ['sp','tensions','corps'],['pc','sommeil','som'],['sp','dormir','som'],
  ['sp','relations','liens'],['sp','emotions','anx'],['pc','confiance','moral'],['pc','emotions','moral'],['pc','soin','moral'],['pc','elan','moral'],
@@ -13,6 +13,7 @@ const LISTE=[['lib','liberte','anx'],['sp','vn7','vague'],['sp','vn14','vague'],
 let filtre='';
 
 function info([src,id,fam]){const P=A.st().prof;
+  if(src==='co'){const R=window.ElyraCorps,D=window.ELYRA_CORPS;if(!R||!D)return null;const p=D.PROGS.find(x=>x[0]===id);if(!p)return null;const s=(R.P().progs||{})[id]||{},n=Object.keys(s.done||{}).length;return{t:p[1],d:p[2],len:p[3].length+' jours',n,tot:p[3].length,go:'co:'+id,fam}}
   if(src==='lib'){const R=window.ElyraLiberte;if(!R)return null;const i=R.info();return{t:'Retrouver ma liberté intérieure',d:'Réapprendre à vivre sans surveiller constamment son corps',len:'21 jours',n:i.n,tot:i.tot,go:'#liberte',fam}}
   if(src==='rel'){const n=Object.keys((P.relach||{}).done||{}).length;return{t:'Relâcher le corps anxieux',d:'30 jours pour apaiser les tensions et l\'hypervigilance',len:'30 jours',n,tot:30,go:'#relacher',fam}}
   if(src==='tag'){const T=window.ELYRA_TAG,m=(P.tag&&P.tag.m)||{},n=T?T.mods.filter(x=>{const s=m[x.id]||{};return s.fini||(s.ex&&s.synth)}).length:0;
@@ -26,6 +27,7 @@ function info([src,id,fam]){const P=A.st().prof;
   return{t:G(p[1]),d:G(p[2]),len:p[4].length+' jours',n,tot:p[4].length,go:'sp:'+id,fam}}
 
 function ouvrir(go){if(go.startsWith('#')){location.hash=go;return}
+  if(go.startsWith('co:')){if(window.ElyraCorps)window.ElyraCorps.ouvrir('prog',go.slice(3));return}
   if(go.startsWith('pc:')){location.hash='#parcours';setTimeout(()=>{const b=document.querySelector(`#progBox [data-prog="${go.slice(3)}"]`);if(b)b.click()},80);return}
   if(go.startsWith('sp:')){location.hash='#sante';setTimeout(()=>{try{window.ElyraSante.render('prog');window.ElyraProgrammes.render(go.slice(3));window.scrollTo(0,0)}catch(e){}},80)}}
 

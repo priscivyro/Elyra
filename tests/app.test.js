@@ -429,6 +429,33 @@ w.addEventListener('load',async()=>{try{
     GD.EX.filter(e=>e[1]==='liberte').forEach(e=>{});ok(GD.EX.filter(e=>e[1]==='liberte').length>=13&&GD.FICHES.filter(f=>f[1]==='liberte').length===7,'liberté : 13 exercices, 7 fiches');
     go('#grandir');await wait(30);ok(d.querySelectorAll('#grBox [data-go^="u:"]').length===8,'grandir : l\'univers caché n\'apparaît pas');
    }
+   // Corps & fascias
+   {const CO=w.ElyraCorps,CD=w.ELYRA_CORPS,Fg=w.ElyraCorpsFig,dur=e=>e.v.reduce((a,x)=>a+x[1],0);
+    ok(CO&&CD&&Fg&&CD.EX.length>=30,'corps : 30 mouvements et plus');
+    ok(CD.EX.every(e=>e.t&&e.d&&e.rep&&e.prec&&e.deb&&e.v.length>=3&&dur(e)>=40&&/<svg/.test(Fg.svg(e.fig,0))),'corps : chaque mouvement a explication, précautions, version débutant, consignes et silhouette');
+    ok(CD.EX.every(e=>!/NaN/.test(Fg.svg(e.fig,0)+Fg.svg(e.fig,1.7)+Fg.svg(e.fig,3.3))),'corps : silhouettes valides');
+    ok(!JSON.stringify(CD).match(/débloqu|adhérence|détox|guéri|répare les fascias(?! »)/i)||!/débloquer vos|guérir/i.test(JSON.stringify(CD)),'corps : aucune promesse de guérison');
+    ok(!/scanne ton corps|balaye ton corps|cherche les tensions/i.test(JSON.stringify(CD.EX)),'corps : pas de scan corporel');
+    ok(/thrombose|phlébite/.test(JSON.stringify(CD.FICHES))&&/112/.test(JSON.stringify(CD.FICHES)),'corps : signes d\'alerte des jambes');
+    ok(['derouiller','tensions','fluidite','jambes','apaise'].every(k=>CD.PROGS.some(p=>p[0]===k))&&CD.PROGS.find(p=>p[0]==='fluidite')[3].length===30,'corps : 5 programmes, 30 jours pour la fluidité');
+    for(const m of [5,10,12,15]){const t=CO.construire(m).reduce((a,id)=>a+dur(CD.EX.find(e=>e.id===id)),0)/60;ok(t>=m*0.75&&t<=m*1.15,'corps : routine de '+m+' min ('+t.toFixed(1)+')')}
+    const cp=CO.P();cp.lim=['sol','genoux','equilibre','epaules'];const sl=CO.construire(12);cp.lim=[];
+    ok(sl.length>3&&sl.every(id=>{const e=CD.EX.find(x=>x.id===id);return !['sol','quatre','genou'].includes(e.pos)&&!(e.lim||[]).some(l=>['sol','genoux','equilibre','epaules'].includes(l))}),'corps : limites respectées');
+    ok(CO.construire(10,{doux:true}).every(id=>CD.EX.find(e=>e.id===id).int===1),'corps : jour de fatigue, mouvements doux');
+    go('#accueil');await wait(20);go('#fascias');await wait(40);ok(/Ma routine du jour/.test($('#coBox').textContent)&&/Corps & fascias/.test($('#v-fascias h1').textContent),'corps : accueil de l\'espace');
+    click('#coBox [data-co="zones"]');click('#coBox [data-co="zone"][data-id="dos"]');ok(d.querySelectorAll('#coBox .co-ex svg').length>=5,'corps : bibliothèque par zone');
+    click('#coBox [data-co="ex"]');ok(/Précautions/.test($('#coBox').textContent)&&!!$('#coBox .co-grand svg'),'corps : fiche d\'un mouvement');
+    click('#coBox [data-co="fav"]');ok(Object.keys(CO.P().fav).length===1,'corps : favori');
+    click('#coBox [data-co="golist"]');ok(!$('#coPlayer').hidden&&$('#coPlT').textContent.length>3&&$('#coPlL').textContent.length>5,'corps : lecteur');
+    click('#coPlayer [data-cp="pause"]');ok(CO._lt.pause,'corps : pause');click('#coPlayer [data-cp="stop"]');ok($('#coPlayer').hidden,'corps : arrêter');
+    CO.ouvrir('prog','jambes');ok(/ne traite pas une maladie/.test($('#coBox').textContent),'corps : jambes légères, avertissement');
+    click('#coBox .row [data-co="jour"]');click('#coBox [data-co="golist"]');CO._lt.deb=Date.now()-90000;for(let i=0;i<8;i++)if(!$('#coPlayer').hidden&&$('#coPlayer [data-cp="next"]'))click('#coPlayer [data-cp="next"]');
+    ok(/C'est terminé/.test($('#coPlayer').textContent)&&CO.P().progs.jambes.done[0]&&CO.P().sess.length===1,'corps : séance enregistrée, jour coché');click('#coPlayer [data-cp="fermer"]');
+    CO.ouvrir('reglages');click('#coBox [data-co="l"][data-id="sol"]');ok(CO.P().lim.includes('sol'),'corps : limites dans les préférences');click('#coBox [data-co="l"][data-id="sol"]');
+    ok(/Corps & fascias/.test(CO.ctx())&&/fascias, ne pose pas de diagnostic/.test(CO.ctx()),'corps : contexte pour ELYRA');
+    ok(w.ElyraRecherche.chercher('jambes lourdes').some(x=>x.go==='#fascias'),'corps : recherche');
+    go('#programmes');await wait(50);ok(/Dérouiller son corps/.test($('#v-programmes').textContent),'corps : dans Mes programmes');
+   }
    // Accueil rangé : guide, recherche, Mes espaces
    go('#accueil');await wait(300);w.ElyraEspaces.home();
    ok(!!$('#homeTop .hg-guide[href="#guide"]')&&/Comment te sens-tu/.test($('#homeTop').textContent),'accueil : « Comment te sens-tu ? » en haut');

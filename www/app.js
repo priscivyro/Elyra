@@ -122,8 +122,8 @@ async function acVoice(url,rate){const my=++VA.n;try{const ac=SND.ctx();if(!ac)r
 function stopVoice(){VA.n++;if(VA.src){try{VA.src.stop()}catch(e){}VA.src=null}if(VO.el){try{VO.el.pause()}catch(e){}}const cap=CapTTS();if(cap){try{cap.stop().catch(()=>{})}catch(e){}}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}SND.duck(false)}
 
 /* ============ NAVIGATION ============ */
-const VIEWS=['liberte','grandir','esp','guide','vague','mtc','pleine','rechute','appliquee','metacog','questionnaires','inquietude','avance','programmes','sante','relacher','instant','tcc','accueil','elyra','calme','journal','pensee','moi','programme','parcours','sommeil','progres','kit','espace','comprendre','outils','outil','expo','corps','consult'];
-const TABOF={liberte:'accueil',grandir:'accueil',esp:'accueil',guide:'accueil',vague:'sante',mtc:'sante',pleine:'programmes',rechute:'moi',appliquee:'programmes',metacog:'programmes',questionnaires:'sante',inquietude:'moi',avance:'moi',programmes:'programmes',relacher:'programmes',programme:'programmes',parcours:'programmes',tcc:'programmes',expo:'programmes',sante:'sante',corps:'sante',consult:'sante',instant:'calme',outils:'moi',outil:'moi',sommeil:'moi',progres:'moi',kit:'moi',espace:'moi',comprendre:'moi',journal:'moi',pensee:'moi'};
+const VIEWS=['fascias','liberte','grandir','esp','guide','vague','mtc','pleine','rechute','appliquee','metacog','questionnaires','inquietude','avance','programmes','sante','relacher','instant','tcc','accueil','elyra','calme','journal','pensee','moi','programme','parcours','sommeil','progres','kit','espace','comprendre','outils','outil','expo','corps','consult'];
+const TABOF={fascias:'accueil',liberte:'accueil',grandir:'accueil',esp:'accueil',guide:'accueil',vague:'sante',mtc:'sante',pleine:'programmes',rechute:'moi',appliquee:'programmes',metacog:'programmes',questionnaires:'sante',inquietude:'moi',avance:'moi',programmes:'programmes',relacher:'programmes',programme:'programmes',parcours:'programmes',tcc:'programmes',expo:'programmes',sante:'sante',corps:'sante',consult:'sante',instant:'calme',outils:'moi',outil:'moi',sommeil:'moi',progres:'moi',kit:'moi',espace:'moi',comprendre:'moi',journal:'moi',pensee:'moi'};
 const TABS=[['accueil','Accueil','<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/>'],['elyra','Parler','<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/>'],
  ['calme','Méditer','<circle cx="12" cy="12" r="8"/><path d="M8 13c1.5-2 2.5-2 4 0s2.5 2 4 0"/>'],['programmes','Programmes','<path d="M4 19c4 0 4-6 8-6s4-6 8-6"/><circle cx="4" cy="19" r="1.5"/><circle cx="20" cy="7" r="1.5"/>'],
  ['sante','Santé','<path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/><path d="M8 12h2l1-2 2 4 1-2h2"/>']];
@@ -1300,6 +1300,7 @@ function ctxText(){const P=ST.prof;const L=[];if(P.name)L.push('Prénom : '+P.na
   const bad=Object.entries(helpStats()).filter(([id,h])=>h.n>=2&&h.avg<.6&&EX[id]).map(([id])=>EX[id]).slice(0,3);if(bad.length)L.push("Ce qui l'aide peu : "+bad.join(', '));
   try{const r=window.ElyraRelacher&&window.ElyraRelacher.ctx();if(r)L.push(r)}catch(e){}
   try{const r=window.ElyraLiberte&&window.ElyraLiberte.ctx();if(r)L.push(r)}catch(e){}
+  try{const r=window.ElyraCorps&&window.ElyraCorps.ctx();if(r)L.push(r)}catch(e){}
   try{const r=window.ElyraSante&&window.ElyraSante.ctx();if(r)L.push(r)}catch(e){}
   try{const r=window.ElyraNutrition&&window.ElyraNutrition.ctx();if(r)L.push(r)}catch(e){}
   try{const r=window.ElyraAnalyses&&window.ElyraAnalyses.ctx();if(r)L.push(r)}catch(e){}
@@ -1535,5 +1536,5 @@ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}ca
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!isNative){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&cur()==='accueil')renderHome()});
 /* Passerelle pour les modules ajoutés (instant.js). */
-window.ElyraApp={$,$$,esc,G,st:()=>ST,setP,addItem,wakeOn,wakeOff,SND,doEx,speak,stopVoice,voixUrl:VOIX_URL,toast,applyRappels,prepare,render:renderHome};
+window.ElyraApp={$,$$,esc,G,st:()=>ST,setP,addItem,wakeOn,wakeOff,SND,doEx,speak,stopVoice,jouerAuto,voixUrl:VOIX_URL,toast,applyRappels,prepare,render:renderHome};
 }

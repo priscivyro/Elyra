@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import vm from 'node:vm';
 const sandbox = { window: {} };
-for (const f of ['content.js', 'seances.js', 'mtc-data.js'])
+for (const f of ['content.js', 'seances.js', 'mtc-data.js', 'corps-data.js'])
   vm.runInNewContext(fs.readFileSync(new URL('../../www/' + f, import.meta.url), 'utf8'), sandbox);
 const C = sandbox.window.ELYRA_CONTENT;
 
@@ -31,5 +31,9 @@ const M = sandbox.window.ELYRA_MTC;
 for (const s of M.SE) for (const st of s.st) add(st[3], s.id === 'coucher' ? 'doux' : 'chaleureux');
 for (const p of M.P) { add(p.geste, 'chaleureux'); add('Installe-toi. Le point : ' + p.py + '.', 'chaleureux'); }
 ['Change de côté.', "C'est terminé."].forEach(t => add(t, 'chaleureux'));
+// Corps & fascias : consignes des mouvements, titres, fin de séance.
+const CO = sandbox.window.ELYRA_CORPS;
+for (const e of CO.EX) for (const v of e.v) add(v[0], e.cat === 'apaiser' ? 'doux' : 'chaleureux');
+add("C'est terminé. Tu peux reprendre ta journée, à ton rythme.", 'chaleureux');
 add("Bonjour. Je suis la voix de tes séances. Prends ton temps, tu n'as rien à réussir.", 'chaleureux');
 process.stdout.write(JSON.stringify([...out]));

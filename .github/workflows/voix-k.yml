@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['www/content.js', 'www/seances.js', 'tools/voix/voix_c.py', 'tools/voix/lignes_c.mjs', 'tools/voix/rythme.py', '.github/workflows/voix-k.yml']
+    paths: ['www/content.js', 'www/seances.js', 'www/corps-data.js', 'tools/voix/voix_c.py', 'tools/voix/lignes_c.mjs', 'tools/voix/rythme.py', '.github/workflows/voix-k.yml']
 permissions:
   contents: write
   actions: write
