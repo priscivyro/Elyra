@@ -58,10 +58,11 @@ function home(){const c=P(),last=c.sess[0],sem=c.sess.filter(s=>Date.now()-s.t<7
    <div class="row mt"><button class="main" data-co="go">Commencer</button><button class="ghost" data-co="routine">Changer la durée</button></div></div>
   ${pa?`<div class="card"><span class="tag">Mon programme</span><h3 class="mt">${H(pa[1])}</h3><p class="sub">Jour ${pa[2]+1} sur ${pa[3]} : ${H(pa[4][0])}</p><div class="row mt"><button class="main" data-co="jour" data-id="${pa[0]}" data-n="${pa[2]}">Faire le jour ${pa[2]+1}</button></div></div>`:''}
   <div class="co-grille">
-   <button class="co-tuile" data-co="zones"><b>Bibliothèque</b><small>${C.EX.length} mouvements doux, par zone</small></button>
+   <button class="co-tuile co-tuile-fig" data-co="seances"><span class="co-rond" style="background:#DCEFE0" data-figr="epaules_hausser"></span><b>Séances guidées</b><small>${C.SEANCES.length} séances de 2 à 8 min</small></button>
+   <button class="co-tuile co-tuile-fig" data-co="zones"><span class="co-rond" style="background:#FBF3D5" data-figr="rotation_assise"></span><b>Mouvements</b><small>${C.EX.length} mouvements, un par un</small></button>
    <button class="co-tuile" data-co="progs"><b>Programmes</b><small>Dérouiller, libérer, jambes légères…</small></button>
    <button class="co-tuile" data-co="zone" data-id="apaiser"><b>Apaiser le système nerveux</b><small>Respiration naturelle, détente</small></button>
-   <button class="co-tuile" data-co="zone" data-id="jambes"><b>Jambes légères</b><small>Chevilles, mollets, marche</small></button>
+   
    <button class="co-tuile" data-co="comprendre"><b>Comprendre</b><small>Fascias, mouvement, prudence</small></button>
    <button class="co-tuile" data-co="reglages"><b>Mes préférences</b><small>Zones, limites, voix, rappel</small></button></div>
   <div class="card co-suivi"><span class="tag">Mon cheminement</span><p class="mt">${last?H(`${sem?sem+' séance'+(sem>1?'s':'')+' ces 7 derniers jours. ':''}Dernière : le ${fmt(last.t)}, ${last.n}.`):H("Ta première séance t'attend. Même trois minutes comptent.")}</p>
@@ -75,6 +76,21 @@ function routine(){const c=P(),f=ui.fat||c.fat,m=ui.min||c.min;
    <p class="sub mt">${H(f==='fatigue'?'Séance plus douce : uniquement des mouvements légers.':"Tu peux toujours passer un exercice ou t'arrêter.")}</p></div>
    <div class="card"><span class="tag">Au programme · ${mn(total(ids))} min</span>${ids.map(id=>`<p class="co-li">${H(EXM[id].t)} <small>${mn(dur(EXM[id]))} min</small></p>`).join('')}
    <div class="row mt"><button class="main" data-co="go">Commencer</button></div></div>`}
+const COUL=['#F6D8D2','#FBF3D5','#DCEFE0','#E3EEF2','#ECE4F6'];
+const SZ=[['tout','Tout'],['nuque','Nuque'],['epaules','Épaules'],['dos','Dos'],['hanches','Hanches'],['jambes','Jambes'],['ventre','Détente']];
+function idsSeance(x){return x[4].filter(id=>EXM[id]&&permis(EXM[id]))}
+function rond(fig,i){return `<span class="co-rond" style="background:${COUL[i%COUL.length]}" data-figr="${fig}"></span>`}
+function seances(){const f=ui.zf||'tout';let n=0;
+  const ok=x=>{const L=idsSeance(x);if(L.length<2)return false;if(f==='tout')return true;if(f==='ventre')return x[2]==='detente'||L.some(id=>EXM[id].cat==='apaiser');return x[3]===f||L.some(id=>EXM[id].z===f)};
+  const rows=C.RANGEES.map(([k,t])=>{const L=C.SEANCES.filter(x=>x[2]===k&&ok(x));if(!L.length)return '';
+    return `<h3 class="co-rangee">${H(t)}</h3><div class="co-defile">${L.map(x=>{const ids=idsSeance(x);return `<button class="co-carte" data-co="seance" data-id="${x[0]}">${rond(ids[0],n++)}<b>${H(x[1])}</b><small>${mn(total(ids))} min</small></button>`}).join('')}</div>`}).join('');
+  return `${back()}<div class="chips co-filtres">${SZ.map(([k,t])=>`<button data-co="zf" data-id="${k}" aria-pressed="${k===f}">${H(t)}</button>`).join('')}</div>
+   ${rows||`<p class="sub mt">${H('Aucune séance ne correspond à ce filtre avec tes limites.')}</p>`}
+   <div class="row mt"><button class="ghost" data-co="zones">Tous les mouvements, un par un</button></div>`}
+function seanceP(id){const x=C.SEANCES.find(y=>y[0]===id);if(!x)return seances();const ids=idsSeance(x);
+  return `${back()}<div class="card co-fiche"><div class="co-grand" data-fig="${ids[0]}" data-anim="1"></div><h2 class="co-h2">${H(x[1])}</h2><p class="sub">${mn(total(ids))} min · ${ids.length} mouvements doux</p>
+   <div class="row mt"><button class="main" data-co="golist" data-ids="${ids.join(',')}">Commencer</button></div></div>
+   <div class="co-liste">${ids.map(i=>vignette(EXM[i])).join('')}</div>`}
 function zones(){const c=P();const groupes=[['apaiser','Apaiser le système nerveux',e=>e.cat==='apaiser'],...C.ZONES.filter(z=>z[0]!=='global').map(([k,t])=>[k,t,e=>(k==='nuque'?['nuque','epaules'].includes(e.z):e.z===k)&&e.cat!=='apaiser']),['massage','Automassages doux',e=>e.cat==='massage'],['fav','Mes favoris',e=>!!c.fav[e.id]]];
   return `${back()}<div class="chips">${groupes.map(([k,t])=>`<button data-co="zone" data-id="${k}">${H(t)}</button>`).join('')}</div>
    ${c.lim.length?`<p class="sub mt">${H('Les mouvements déconseillés avec tes limites sont masqués.')} <button class="lien" data-co="reglages">Modifier</button></p>`:''}`}
@@ -96,7 +112,8 @@ function exo(id){const e=EXM[id];if(!e)return home();const c=P();
 const PG=id=>C.PROGS.find(p=>p[0]===id);
 function progEnCours(){const c=P();let best=null;for(const p of C.PROGS){const s=c.progs[p[0]];if(!s||!s.start)continue;const n=p[3].findIndex((d,i)=>!s.done[i]);if(n<0)continue;if(!best||s.start>best.s)best={s:s.start,r:[p[0],p[1],n,p[3].length,p[3][n]]}}return best&&best.r}
 function progs(){const c=P();return `${back()}<p class="sub">${H("Sans matériel. Avance à ton rythme : tu peux faire un jour quand tu veux, et reprendre après une pause.")}</p>
-  ${C.PROGS.map(p=>{const s=c.progs[p[0]]||{},n=Object.keys(s.done||{}).length;return `<button class="co-prog" data-co="prog" data-id="${p[0]}"><b>${H(p[1])}</b><small>${H(p[2])}</small><small>${p[3].length} jours${n?' · '+n+' fait'+(n>1?'s':''):''}</small></button>`}).join('')}`}
+  <div class="co-progs">${C.PROGS.map((p,i)=>{const s=c.progs[p[0]]||{},n=Object.keys(s.done||{}).length;return `<button class="co-pcarte" data-co="prog" data-id="${p[0]}" style="--fond:${['#DCEFE0','#F6D8D2','#E3EEF2','#FBF3D5','#ECE4F6'][i%5]}"><span class="co-pfig" data-figr="${PFIG[p[0]]||'bras_ciel'}"></span><span class="co-ptxt"><b>${H(p[1])}</b><small>${p[3].length} jours${n?' · '+n+' fait'+(n>1?'s':''):''}</small></span></button>`}).join('')}</div>`}
+const PFIG={derouiller:'pandiculation',tensions:'epaules_hausser',fluidite:'incl_laterale',jambes:'mollets',apaise:'ventre_respire'};
 function prog(id){const p=PG(id);if(!p)return progs();const s=P().progs[id]||{},done=s.done||{};const k=p[3].findIndex((d,i)=>!done[i]);
   return `${back()}<h2 class="co-h2">${H(p[1])}</h2><p class="sub">${H(p[2])}</p>
    ${id==='jambes'?`<div class="card co-alerte"><p>${H("Ce programme améliore le confort, il ne traite pas une maladie veineuse ou lymphatique. Lis d'abord la fiche « Jambes légères » : elle indique les signes qui doivent faire consulter rapidement.")}</p><button class="ghost" data-co="fiche" data-id="co-jambes">Lire la fiche</button></div>`:''}
@@ -129,12 +146,12 @@ function securite(){return `${back()}<div class="card"><h3>Arrête l'exercice si
   <div class="card"><p class="sub">${H("Ce module propose des mouvements de bien-être. Il ne pose aucun diagnostic, ne traite aucune maladie et ne remplace pas un professionnel de santé. Toutes les douleurs ne viennent pas des fascias.")}</p></div>`}
 
 function render(){const box=$('#coBox');if(!box)return;const p=ui.p,a=ui.arg;
-  const T={home:['Corps & fascias',SIG],routine:['Ma routine','Choisis ta durée'],zones:['Bibliothèque','Des mouvements doux, sans matériel'],zone:['Bibliothèque','Des mouvements doux, sans matériel'],ex:['Un mouvement','Doux, sans douleur'],
+  const T={home:['Corps & fascias',SIG],routine:['Ma routine','Choisis ta durée'],seances:['Séances','Des séances guidées, sans matériel'],seance:['Séance','Doux, sans douleur'],zones:['Mouvements','Un par un, sans matériel'],zone:['Bibliothèque','Des mouvements doux, sans matériel'],ex:['Un mouvement','Doux, sans douleur'],
     progs:['Programmes','Sans matériel, à ton rythme'],prog:['Programme','Un jour à la fois'],jour:['Programme','Un jour à la fois'],reglages:['Mes préférences','Ta séance, à ta mesure'],comprendre:['Comprendre','Ce que dit la recherche'],fiche:['Comprendre','Ce que dit la recherche'],securite:['Prudence','Quand demander conseil']}[p]||['Corps & fascias',SIG];
   entete(T[0],T[1]);
-  box.innerHTML=p==='routine'?routine():p==='zones'?zones():p==='zone'?zone(a):p==='ex'?exo(a):p==='progs'?progs():p==='prog'?prog(a):p==='jour'?jourP(a[0],a[1]):p==='reglages'?reglages():p==='comprendre'?comprendre():p==='fiche'?fiche(a):p==='securite'?securite():home();
+  box.innerHTML=p==='seances'?seances():p==='seance'?seanceP(a):p==='routine'?routine():p==='zones'?zones():p==='zone'?zone(a):p==='ex'?exo(a):p==='progs'?progs():p==='prog'?prog(a):p==='jour'?jourP(a[0],a[1]):p==='reglages'?reglages():p==='comprendre'?comprendre():p==='fiche'?fiche(a):p==='securite'?securite():home();
   dessiner(box)}
-function dessiner(box){box.querySelectorAll('[data-fig]').forEach(el=>{const e=EXM[el.dataset.fig];if(!e)return;el.innerHTML=F.svg(e.fig,0);if(el.dataset.anim)F.animer(el,e.fig)})}
+function dessiner(box){box.querySelectorAll('[data-figr]').forEach(el=>{const e=EXM[el.dataset.figr];if(!e)return;const k=e.fig.k;el.innerHTML=F.svg({...e.fig,k:[k[Math.min(1,k.length-1)]]},0)});box.querySelectorAll('[data-fig]').forEach(el=>{const e=EXM[el.dataset.fig];if(!e)return;el.innerHTML=F.svg(e.fig,0);if(el.dataset.anim)F.animer(el,e.fig)})}
 
 /* ---------- Lecteur ---------- */
 const LT={on:false,ids:[],i:0,l:0,t0:0,el:0,pause:false,ld:0,timer:null,src:null,deb:0,mus:false};
@@ -143,23 +160,28 @@ function lancer(ids,src){ids=ids.filter(id=>EXM[id]);if(!ids.length)return;const
   let ov=document.getElementById('coPlayer');if(!ov){ov=document.createElement('div');ov.id='coPlayer';ov.className='co-player';ov.setAttribute('role','dialog');ov.setAttribute('aria-label','Séance Corps & fascias');document.body.appendChild(ov)}
   ov.hidden=false;document.body.classList.add('co-lock');try{A.wakeOn()}catch(e){}
   LT.mus=false;if(c.mus){try{const S=A.SND;if(S&&!S.active().length&&A.jouerAuto&&A.jouerAuto('corps','co'+Date.now()%7))LT.mus=true}catch(e){}}
-  ov.innerHTML=`<div class="co-pl-top"><button class="co-x" data-cp="stop" aria-label="Arrêter la séance">✕</button><span id="coPlN"></span><button class="co-x" data-cp="voix" id="coPlV" aria-label="Voix ou silence"></button></div>
+  LT.tot=total(ids);
+  ov.innerHTML=`<div class="co-pl-top"><button class="co-x" data-cp="stop" aria-label="Arrêter la séance">⌄</button><span id="coPlN"></span><button class="co-x" data-cp="menu" aria-label="Options : voix et musique">⋯</button></div>
+   <div class="co-pl-menu" id="coPlMenu" hidden><button data-cp="voix" id="coPlV"></button><button data-cp="mus" id="coPlM"></button></div>
    <div class="co-pl-fig" id="coPlFig"></div><h2 id="coPlT"></h2><p id="coPlL" aria-live="polite"></p>
-   <div class="co-pl-bar"><i id="coPlBar"></i></div><p class="co-pl-temps" id="coPlTps"></p>
+   <div class="co-pl-segs" id="coPlSegs">${ids.map(id=>`<span style="flex:${dur(EXM[id])}"><i></i></span>`).join('')}<b class="co-pl-pt" id="coPlPt"></b></div>
+   <div class="co-pl-temps"><span id="coPlEl">0:00</span><span>${Math.floor(LT.tot/60)}:${String(LT.tot%60).padStart(2,'0')}</span></div>
    <div class="co-pl-ctl"><button class="ghost" data-cp="prev" aria-label="Exercice précédent">‹</button><button class="main" data-cp="pause" id="coPlP">Pause</button><button class="ghost" data-cp="next" aria-label="Exercice suivant">›</button></div>
    <p class="co-pl-stop">${H("Une douleur, un malaise ? Arrête-toi, sans hésiter.")}</p>`;
   majVoix();entrer(0);clearInterval(LT.timer);LT.timer=setInterval(tick,250)}
-function majVoix(){const b=document.getElementById('coPlV');if(b)b.textContent=P().voix?'🔊':'🔇'}
+function majVoix(){const b=document.getElementById('coPlV'),m=document.getElementById('coPlM');if(b)b.textContent=P().voix?'🔊  Voix d\'ELYRA':'🔇  Mode silencieux';if(m)m.textContent=LT.mus?'♪  Musique douce : oui':'♪  Musique douce : non'}
 function entrer(i){const e=EXM[LT.ids[i]];if(!e)return;LT.i=i;LT.l=-1;LT.el=0;LT.trans=0;
   $('#coPlN').textContent=`${i+1} / ${LT.ids.length}`;$('#coPlT').textContent=G(e.t);
-  const f=$('#coPlFig');f.innerHTML=F.svg(e.fig,0);F.animer(f,e.fig);ligne(0)}
+  const f=$('#coPlFig');f.innerHTML=F.svg(e.fig,0);F.animer(f,e.fig);majBarre(0,0);ligne(0)}
 function ligne(l){const e=EXM[LT.ids[LT.i]];if(!e)return;LT.l=l;LT.el=0;const [t,s]=e.v[l];const txt=G(t);$('#coPlL').textContent=txt;
   let d=s;if(P().voix){try{const x=A.speak(txt,true);if(x)d=Math.max(s,x+1.2)}catch(er){}}LT.ld=d}
 function tick(){if(!LT.on||LT.pause||LT.fin)return;LT.el+=0.25;const e=EXM[LT.ids[LT.i]];if(!e)return;
   const avant=e.v.slice(0,LT.l).reduce((a,x)=>a+x[1],0),tot=dur(e);
-  const prog=Math.min(1,(avant+Math.min(LT.el,e.v[LT.l][1]))/tot);const b=$('#coPlBar');if(b)b.style.width=(prog*100).toFixed(1)+'%';
-  const rest=Math.max(0,Math.round(tot-avant-Math.min(LT.el,e.v[LT.l][1])));const tp=$('#coPlTps');if(tp)tp.textContent=`${Math.floor(rest/60)}:${String(rest%60).padStart(2,'0')}`;
+  const fait=avant+Math.min(LT.el,e.v[LT.l][1]),prog=Math.min(1,fait/tot);majBarre(prog,fait);
   if(LT.el>=LT.ld){if(LT.l+1<e.v.length)ligne(LT.l+1);else suivant()}}
+function majBarre(prog,fait){const segs=document.querySelectorAll('#coPlSegs>span');segs.forEach((sp,j)=>{const i=sp.firstChild;if(i)i.style.width=(j<LT.i?100:j>LT.i?0:prog*100).toFixed(1)+'%'});
+  const passe=LT.ids.slice(0,LT.i).reduce((a,id)=>a+dur(EXM[id]),0)+(fait||0);const pt=$('#coPlPt');if(pt&&LT.tot)pt.style.left=Math.min(100,passe/LT.tot*100).toFixed(2)+'%';
+  const el=$('#coPlEl');if(el){const t=Math.round(passe);el.textContent=`${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`}}
 function suivant(){if(LT.i+1<LT.ids.length)return entrer(LT.i+1);terminer(true)}
 function terminer(complet){clearInterval(LT.timer);try{A.stopVoice()}catch(e){}const ov=document.getElementById('coPlayer');
   const sec=Math.round((Date.now()-LT.deb)/1000);const faits=complet?LT.ids.length:LT.i;LT.fin=true;
@@ -174,9 +196,11 @@ function fermer(){clearInterval(LT.timer);LT.on=false;try{A.stopVoice()}catch(e)
   const ov=document.getElementById('coPlayer');if(ov){ov.hidden=true;ov.innerHTML=''}document.body.classList.remove('co-lock');try{A.wakeOff()}catch(e){}render()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-cp]');if(!b||!LT.on&&b.dataset.cp!=='fermer')return;const a=b.dataset.cp;
   if(a==='stop')return terminer(false);if(a==='fermer')return fermer();
-  if(a==='pause'){LT.pause=!LT.pause;b.textContent=LT.pause?'Reprendre':'Pause';if(LT.pause){try{A.stopVoice()}catch(er){}}else ligne(LT.l);return}
+  if(a==='pause'){LT.pause=!LT.pause;b.textContent=LT.pause?'Reprendre':'Pause';const fg=$('#coPlFig');if(fg&&fg._cf)fg._cf.p=LT.pause;if(LT.pause){try{A.stopVoice()}catch(er){}}else ligne(LT.l);return}
   if(a==='next')return suivant();if(a==='prev')return entrer(Math.max(0,LT.l>0?LT.i:LT.i-1));
-  if(a==='voix'){save(c=>{c.voix=!c.voix});if(!P().voix){try{A.stopVoice()}catch(er){}}majVoix();return}});
+  if(a==='menu'){const m=$('#coPlMenu');if(m)m.hidden=!m.hidden;return}
+  if(a==='voix'){save(c=>{c.voix=!c.voix});if(!P().voix){try{A.stopVoice()}catch(er){}}majVoix();return}
+  if(a==='mus'){if(LT.mus){try{A.SND.stopAll&&A.SND.stopAll()}catch(er){}LT.mus=false;save(c=>{c.mus=false})}else{try{if(A.jouerAuto&&A.jouerAuto('corps','co'+Date.now()%7))LT.mus=true}catch(er){}save(c=>{c.mus=true})}majVoix();return}});
 addEventListener('hashchange',()=>{if(LT.on&&!LT.fin)terminer(false);else if(LT.on)fermer()});
 
 /* ---------- Rappel ---------- */
@@ -192,7 +216,8 @@ if(box)box.addEventListener('click',e=>{const b=e.target.closest('[data-co]');if
   if(a==='golist'){const src=b.dataset.prog?{prog:b.dataset.prog,n:+b.dataset.n}:null;return lancer(b.dataset.ids.split(','),src)}
   if(a==='routine'){ui.min=null;ui.fat=null;return page('routine')}
   if(a==='min'){ui.min=+b.dataset.n;return render()}if(a==='fat'){ui.fat=id;return render()}
-  if(['zones','progs','reglages','comprendre','securite'].includes(a))return page(a);
+  if(['seances','zones','progs','reglages','comprendre','securite'].includes(a))return page(a);
+  if(a==='zf'){ui.zf=id;return render()}if(a==='seance')return page('seance',id);
   if(a==='zone'||a==='ex'||a==='prog'||a==='fiche')return page(a,id);
   if(a==='jour')return page('jour',[id,+b.dataset.n]);
   if(a==='fav'){save(c=>{if(c.fav[id])delete c.fav[id];else c.fav[id]=1});return render()}

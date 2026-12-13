@@ -443,6 +443,13 @@ w.addEventListener('load',async()=>{try{
     ok(sl.length>3&&sl.every(id=>{const e=CD.EX.find(x=>x.id===id);return !['sol','quatre','genou'].includes(e.pos)&&!(e.lim||[]).some(l=>['sol','genoux','equilibre','epaules'].includes(l))}),'corps : limites respectées');
     ok(CO.construire(10,{doux:true}).every(id=>CD.EX.find(e=>e.id===id).int===1),'corps : jour de fatigue, mouvements doux');
     go('#accueil');await wait(20);go('#fascias');await wait(40);ok(/Ma routine du jour/.test($('#coBox').textContent)&&/Corps & fascias/.test($('#v-fascias h1').textContent),'corps : accueil de l\'espace');
+    CO.ouvrir('seances');ok(d.querySelectorAll('#coBox .co-carte svg').length>=15&&/Routines du quotidien/.test($('#coBox').textContent),'corps : séances guidées en rangées');
+    click('#coBox [data-co="zf"][data-id="jambes"]');ok(d.querySelectorAll('#coBox .co-carte').length>=3&&d.querySelectorAll('#coBox .co-carte').length<18,'corps : filtre par zone');
+    click('#coBox [data-co="seance"]');ok(!!$('#coBox .co-grand svg')&&d.querySelectorAll('#coBox .co-ex').length>=2,'corps : page d\'une séance');
+    click('#coBox [data-co="golist"]');ok(d.querySelectorAll('#coPlSegs>span').length>=2&&/\d:\d\d/.test($('#coPlEl').textContent),'corps : barre découpée par mouvement');
+    click('#coPlayer [data-cp="menu"]');ok(!$('#coPlMenu').hidden,'corps : menu voix et musique');click('#coPlayer [data-cp="stop"]');
+    CO.ouvrir('progs');ok(d.querySelectorAll('#coBox .co-pcarte svg').length===5,'corps : programmes illustrés');
+    CO.ouvrir('home');
     click('#coBox [data-co="zones"]');click('#coBox [data-co="zone"][data-id="dos"]');ok(d.querySelectorAll('#coBox .co-ex svg').length>=5,'corps : bibliothèque par zone');
     click('#coBox [data-co="ex"]');ok(/Précautions/.test($('#coBox').textContent)&&!!$('#coBox .co-grand svg'),'corps : fiche d\'un mouvement');
     click('#coBox [data-co="fav"]');ok(Object.keys(CO.P().fav).length===1,'corps : favori');

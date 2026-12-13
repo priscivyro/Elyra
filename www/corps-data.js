@@ -119,6 +119,27 @@ const EX=[
  v:[["Desserre doucement les dents, les lèvres peuvent rester fermées.",10],["Laisse ta langue se poser au fond de ta bouche.",10],["Du bout des doigts, masse tes joues, près des oreilles, par petits cercles.",20],["Relâche ton visage tout entier.",10]],
  fig:{b:'assis',k:[{ra:[60,-150],la:[62,-146]},{ra:[56,-140],la:[58,-138],t:0.9,h:0}]}}];
 
+/* Séances toutes prêtes (comme une bibliothèque audio) : [id, titre, rangée, zone principale, exercices] */
+const SEANCES=[
+ ['s_matin','Routine du matin','quotidien','global',['pandiculation','epaules_cercles','chat_assis','rotation_assise','chevilles_cercles','bras_ciel']],
+ ['s_midi','Pause du midi','quotidien','global',['epaules_hausser','nuque_incl','omoplates','pompe_chevilles']],
+ ['s_soir','Routine du soir','quotidien','global',['ventre_respire','nuque_oui','enroule_assis','massage_pieds','balancement']],
+ ['s_bureau','Au bureau','quotidien','global',['omoplates','rotation_assise','pompe_chevilles','ischio_assis']],
+ ['s_nuque','Libérer la nuque','tensions','nuque',['nuque_oui','nuque_incl','nuque_rot','massage_nuque']],
+ ['s_epaules','Alléger les épaules','tensions','epaules',['epaules_hausser','epaules_cercles','omoplates','bras_croise','poitrine']],
+ ['s_dos','Libérer le dos','tensions','dos',['chat_assis','rotation_assise','enroule_assis','incl_laterale']],
+ ['s_lombaires','Soulager les lombaires','tensions','dos',['bascule','genoux_poitrine','pont','chat_vache']],
+ ['s_machoire','Desserrer la mâchoire','tensions','nuque',['machoire','epaules_hausser','nuque_incl']],
+ ['s_colonne','Réveiller la colonne','mobilite','dos',['chat_vache','chat_assis','rotation_assise','incl_laterale']],
+ ['s_hanches','Hanches libres','mobilite','hanches',['cercles_bassin','genou_lever','fente_douce','bascule']],
+ ['s_tete','De la tête aux pieds','mobilite','global',['nuque_incl','epaules_cercles','rotation_assise','cercles_bassin','chevilles_cercles','marche_place']],
+ ['s_apaise','Apaiser le corps','detente','ventre',['ventre_respire','secouer','balancement','pandiculation']],
+ ['s_lent','Tout en lenteur','detente','global',['balancement','chat_assis','enroule_assis','ventre_respire']],
+ ['s_secouer','Secouer la tension','detente','global',['secouer','epaules_hausser','balancement']],
+ ['s_jambes','Jambes légères','jambes','jambes',['pompe_chevilles','chevilles_cercles','mollets','marche_place']],
+ ['s_jambes_soir','Jambes lourdes, le soir','jambes','jambes',['massage_pieds','chevilles_cercles','jambes_surelevees']],
+ ['s_marche','Marcher en conscience','jambes','jambes',['marche_place','marche_consciente']]];
+const RANGEES=[['quotidien','Routines du quotidien'],['tensions','Libérer les tensions'],['mobilite','Mobilité et fluidité'],['detente','Détente et apaisement'],['jambes','Jambes légères']];
 /* Routines de base : [minutes, blocs [[secondes, zones, catégories préférées]]] */
 const ROUTINES={
  5:[[60,['apaiser'],['apaiser']],[90,['nuque','epaules'],['mobilite']],[90,['dos'],['mobilite']],[60,['jambes'],['jambes']]],
@@ -193,5 +214,5 @@ const PROGS=[
 
 /* Pourquoi arrêter : affiché avant chaque séance et dans les fiches */
 const SECURITE="Arrête l\'exercice en cas de douleur inhabituelle, de malaise ou si quelque chose s\'aggrave. Ce module est un outil de bien-être, pas un traitement : il ne remplace ni ton médecin ni un kinésithérapeute.";
-return {ZONES,LIMITES,EX,ROUTINES,BLOCS,FICHES,PROGS,SECURITE};
+return {SEANCES,RANGEES,ZONES,LIMITES,EX,ROUTINES,BLOCS,FICHES,PROGS,SECURITE};
 })();

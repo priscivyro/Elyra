@@ -30,35 +30,59 @@ function props(p,v){if(p==='chaise')return `<g class="cf-prop"><path d="M60 156 
   if(p==='chaise_sol')return `<g class="cf-prop"><path d="M22 189 H182 M140 154 H186 M144 154 V188 M182 154 V188"/></g>`;
   if(p==='tapis')return `<g class="cf-prop"><path d="M22 189 H182"/></g>`;return ''}
 /* Dessine une pose complète (objet déjà fusionné avec la base) */
+/* Personnage illustré : peau, t-shirt, pantalon, cheveux, chaussures. Chaque membre est un trait épais posé sur un contour plus foncé. */
+const seg=(pts,w,c,far)=>{const d='M'+pts.map(P).join(' L');return `<path class="cf-o${far?' cf-far':''}" d="${d}" stroke-width="${w+2.6}"/><path class="${c}${far?' cf-far':''}" d="${d}" stroke-width="${w}"/>`};
+const rond=(p,r,c,far)=>`<circle class="${c} cf-ol${far?' cf-far':''}" cx="${f1(p[0])}" cy="${f1(p[1])}" r="${r}"/>`;
+function tete(head,hdir,R,front,ht){const fw=rot(hdir,90),dn=rot(hdir,180);const at=(phi,r)=>add(add(head,hdir,r*Math.cos(rad(phi))),fw,r*Math.sin(rad(phi)));let s='';
+  if(!front){s+=rond(head,R,'cf-skin');
+    const pts=[];for(let a=62;a>=-150;a-=12)pts.push(at(a,R+1.6));pts.push(at(-150,R+1.6));const inner=add(head,fw,-R*0.1);
+    s+=`<path class="cf-hair cf-ol" d="M${P(pts[0])} L${pts.slice(1).map(P).join(' L')} Q${P(inner)} ${P(at(62,R+1.6))}Z"/>`;
+    const ear=add(add(head,fw,-R*0.18),dn,R*0.18);s+=`<ellipse class="cf-skin cf-ol" cx="${f1(ear[0])}" cy="${f1(ear[1])}" rx="2.2" ry="3"/>`;
+    const eye=add(add(head,fw,R*0.55),dn,-R*0.05);s+=`<circle class="cf-eye" cx="${f1(eye[0])}" cy="${f1(eye[1])}" r="1.25"/>`;
+    const m1=add(add(head,fw,R*0.62),dn,R*0.5),m2=add(add(head,fw,R*0.85),dn,R*0.42);s+=`<path class="cf-mouth" d="M${P(m1)} L${P(m2)}"/>`;
+  }else{s+=rond(head,R,'cf-skin');const sd=rot(hdir,90);
+    for(const sg of [-1,1]){const e=add(add(head,sd,sg*(R+0.6)),dn,R*0.05);s+=`<ellipse class="cf-skin cf-ol" cx="${f1(e[0])}" cy="${f1(e[1])}" rx="2" ry="2.8"/>`}
+    s+=rond(head,R,'cf-skin');
+    const pts=[];for(let a=-104;a<=104;a+=13)pts.push(at(a,R+1.7));const mid=add(add(head,hdir,R*0.42),sd,ht*3);
+    s+=`<path class="cf-hair cf-ol" d="M${P(pts[0])} L${pts.slice(1).map(P).join(' L')} Q${P(add(add(head,hdir,R*0.15),sd,R*0.8))} ${P(mid)} Q${P(add(add(head,hdir,R*0.2),sd,-R*0.9))} ${P(pts[0])}Z"/>`;
+    for(const sg of [-1,1]){const e=add(add(head,sd,sg*3.7+ht*4.6),dn,0.6),op=Math.max(0,1-Math.max(0,sg*ht)*1.1);s+=`<circle class="cf-eye" cx="${f1(e[0])}" cy="${f1(e[1])}" r="1.3" opacity="${op.toFixed(2)}"/>`}
+    const m=add(add(head,sd,ht*5),dn,R*0.5);s+=`<path class="cf-mouth" d="M${P(add(m,sd,-2.4))} Q${P(add(m,dn,1.3))} ${P(add(m,sd,2.4))}"/>`}
+  return s}
 function draw(o){const L=LEN,v=o.v||'side';const hip=o.hip,tr=o.tr||0;let s='';
   const dir=[Math.sin(rad(tr)),-Math.cos(rad(tr))];
   if(v==='side'){
     const back=[dir[1],-dir[0]],fwd=[-back[0],-back[1]];
     const shUp=add(add(add(hip,dir,L.T),fwd,o.sf||0),dir,o.sh||0);
     const mid=add(add(hip,dir,L.T/2),back,(o.bd||0)*16);
-    const hdir=rot(dir,o.hd||0),neck=add(shUp,hdir,L.N),head=add(shUp,hdir,L.N+L.R+2);
-    const arm=(a,far)=>{const e=add(shUp,limb(a[0]),L.UA),w=add(e,limb(a[1]),L.FA);return `<path class="cf-l${far?' cf-far':''}" d="M${P(shUp)} L${P(e)} L${P(w)}"/>`};
-    const leg=(a,far)=>{const k=add(hip,limb(a[0]),L.TH),an=add(k,limb(a[1]),L.SH),ft=add(an,limb(a[2]??90),L.FT);return `<path class="cf-l${far?' cf-far':''}" d="M${P(hip)} L${P(k)} L${P(an)} L${P(ft)}"/>`};
+    const hdir=rot(dir,o.hd||0),neck=add(shUp,hdir,L.N+2),head=add(shUp,hdir,L.N+L.R+3);
+    const sho=add(shUp,dir,-3);
+    const arm=(a,far)=>{const e=add(sho,limb(a[0]),L.UA),w=add(e,limb(a[1]),L.FA),h=add(e,limb(a[1]),L.FA+3);const sl=add(sho,limb(a[0]),L.UA*0.44);
+      return seg([sho,e,w],6.6,'cf-skinl',far)+seg([sho,sl],8.8,'cf-shirtl',far)+rond(h,3.1,'cf-skin',far)};
+    const leg=(a,far)=>{const k=add(hip,limb(a[0]),L.TH),an=add(k,limb(a[1]),L.SH),ft=add(an,limb(a[2]??90),L.FT);
+      return seg([hip,k],13,'cf-pantsl',far)+seg([k,an],10.5,'cf-pantsl',far)+seg([an,ft],6.4,'cf-shoel',far)};
     s+=arm(o.la,1)+leg(o.ll,1);
-    s+=`<path class="cf-t cf-ts" d="M${P(hip)} Q${P(mid)} ${P(shUp)}"/><path class="cf-t" d="M${P(shUp)} L${P(neck)}"/>`;
-    if(o.bel)s+=`<path class="cf-bel" d="M${P(add(add(hip,dir,10),fwd,2))} Q${P(add(add(hip,dir,20),fwd,6+o.bel*6))} ${P(add(add(hip,dir,30),fwd,2))}"/>`;
+    s+=seg([shUp,neck],6,'cf-skinl');
+    const hb=add(hip,back,10),hf=add(hip,fwd,9),mb=add(mid,back,11.5),mf=add(mid,fwd,11+(o.bel||0)*2.5),sb=add(sho,back,10),sf=add(sho,fwd,10),top=add(shUp,dir,3.5);
+    s+=`<path class="cf-shirt cf-ol" d="M${P(hf)} Q${P(mf)} ${P(sf)} Q${P(add(top,fwd,3))} ${P(top)} Q${P(add(top,back,6))} ${P(sb)} Q${P(mb)} ${P(hb)} Z"/>`;
+    s+=rond(hip,10,'cf-pants');
     s+=leg(o.rl,0)+arm(o.ra,0);
-    s+=`<circle class="cf-h" cx="${f1(head[0])}" cy="${f1(head[1])}" r="${L.R}"/>`;
-    const nose=add(head,rot(hdir,90),L.R-2.5);s+=`<circle class="cf-n" cx="${f1(nose[0])}" cy="${f1(nose[1])}" r="1.6"/>`;
+    s+=tete(head,hdir,L.R+0.5,false,0);
   }else{
     const lat=[Math.cos(rad(tr)),Math.sin(rad(tr))],up=dir;const chest=add(hip,dir,L.T);const sw=L.S*(1-.45*Math.abs(o.tw||0));
     const shL=add(add(chest,lat,-sw),up,o.sh||0),shR=add(add(chest,lat,sw),up,o.sh||0);
     const hL=add(hip,lat,-L.W),hR=add(hip,lat,L.W);const ls=o.legScale||1;
-    const base=add(chest,up,2),hdir=rot(up,o.hd||0),neck=add(base,hdir,L.N),head=add(base,hdir,L.N+L.R+2);
-    const arm=(p,a,sg)=>{const d1=[sg*Math.sin(rad(a[0])),Math.cos(rad(a[0]))],e=add(p,d1,L.UA),d2=[sg*Math.sin(rad(a[1])),Math.cos(rad(a[1]))],w=add(e,d2,L.FA);return `<path class="cf-l" d="M${P(p)} L${P(e)} L${P(w)}"/>`};
-    const leg=(p,a,sg)=>{const d1=[sg*Math.sin(rad(a[0])),Math.cos(rad(a[0]))],k=add(p,d1,L.TH*ls),d2=[sg*Math.sin(rad(a[1])),Math.cos(rad(a[1]))],an=add(k,d2,L.SH),ft=add(an,[sg,0],6);return `<path class="cf-l" d="M${P(p)} L${P(k)} L${P(an)} L${P(ft)}"/>`};
+    const base=add(chest,up,2),hdir=rot(up,o.hd||0),neck=add(base,hdir,L.N+2),head=add(base,hdir,L.N+L.R+3);
+    const arm=(p,a,sg)=>{const d1=[sg*Math.sin(rad(a[0])),Math.cos(rad(a[0]))],e=add(p,d1,L.UA),d2=[sg*Math.sin(rad(a[1])),Math.cos(rad(a[1]))],w=add(e,d2,L.FA),h=add(e,d2,L.FA+3),sl=add(p,d1,L.UA*0.48);
+      return seg([p,e,w],6.4,'cf-skinl')+seg([add(p,d1,1.5),sl],8.4,'cf-shirtl')+rond(h,3.1,'cf-skin')};
+    const leg=(p,a,sg)=>{const d1=[sg*Math.sin(rad(a[0])),Math.cos(rad(a[0]))],k=add(p,d1,L.TH*ls),d2=[sg*Math.sin(rad(a[1])),Math.cos(rad(a[1]))],an=add(k,d2,L.SH),ft=add(an,[sg*4,1.5],1);
+      return seg([p,k],12.5,'cf-pantsl')+seg([k,an],10,'cf-pantsl')+seg([add(an,[0,-1],1),ft],7,'cf-shoel')};
     s+=leg(hL,o.ll,-1)+leg(hR,o.rl,1);
-    s+=`<path class="cf-t" d="M${P(hL)} L${P(shL)} M${P(hR)} L${P(shR)} M${P(shL)} Q${P(add(chest,up,4))} ${P(shR)} M${P(hL)} L${P(hR)} M${P(base)} L${P(neck)}"/>`;
+    s+=`<path class="cf-pants cf-ol" d="M${P(add(hL,lat,-6))} L${P(add(hR,lat,6))} L${P(add(add(hR,lat,5),up,-8))} L${P(add(add(hL,lat,-5),up,-8))}Z"/>`;
+    s+=seg([base,neck],6.5,'cf-skinl');
+    const wL=add(add(hL,lat,-4),up,2),wR=add(add(hR,lat,4),up,2),cL=add(shL,lat,-1),cR=add(shR,lat,1);
+    s+=`<path class="cf-shirt cf-ol" d="M${P(wL)} Q${P(add(add(chest,up,-L.T*0.45),lat,-sw*0.78))} ${P(add(cL,up,-3))} Q${P(add(cL,up,3))} ${P(add(add(base,lat,-4),up,1))} Q${P(add(base,up,-3))} ${P(add(add(base,lat,4),up,1))} Q${P(add(cR,up,3))} ${P(add(cR,up,-3))} Q${P(add(add(chest,up,-L.T*0.45),lat,sw*0.78))} ${P(wR)} Z"/>`;
     s+=arm(shL,o.la,-1)+arm(shR,o.ra,1);
-    s+=`<circle class="cf-h" cx="${f1(head[0])}" cy="${f1(head[1])}" r="${L.R}"/>`;
-    const ht=o.ht||0,side=rot(hdir,90),dn=rot(hdir,180);
-    for(const sg of [-1,1]){const e=add(add(head,side,sg*3.6+ht*4.6),dn,-1.5),op=Math.max(0,1-Math.max(0,sg*ht)*1.1);s+=`<circle class="cf-n" cx="${f1(e[0])}" cy="${f1(e[1])}" r="1.4" opacity="${op.toFixed(2)}"/>`}
-    const no=add(add(head,side,ht*6),dn,2.4);s+=`<circle class="cf-n" cx="${f1(no[0])}" cy="${f1(no[1])}" r="1.2"/>`;
+    s+=tete(head,hdir,L.R+0.5,true,o.ht||0);
   }
   return s}
 /* Cadre ajusté à la silhouette (toutes les poses de l'exercice et l'accessoire), pour qu'elle remplisse la vignette */
