@@ -8,9 +8,9 @@ _V = 'aeiouyàâéèêëîïôûAEIOUYÉÈÊ'
 
 
 def prononce(t):
-    # « sans » (pour les anciennes voix) : seulement en minuscule ; « San » en début de phrase était lu « sane ».
-    t = re.sub(r'\bsans\b(\s+)(?=[' + _V + '])', r'sanz\1', t)
-    t = re.sub(r'\bsans\b', 'san', t)
+    # « sans » : la voix disait « sanse », et « san » / « sanz » étaient lus « sane » / « sanse ».
+    # On écrit « sang », un vrai mot qui se prononce exactement pareil (sans liaison, comme à l'oral courant).
+    t = re.sub(r'\b([Ss])ans\b', lambda m: m.group(1) + 'ang', t)
     # Pour les verbes, on écrit un vrai mot qui se prononce pareil (la voix lisait « San » comme « sane ») :
     # « tu sens » → « tu sent », « ressens » → « ressent ».
     # « ressens », « pressens » : toujours le verbe, le « s » final ne se prononce pas (la voix disait « ressense »).
