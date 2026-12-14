@@ -70,7 +70,16 @@ def decouper(fichier, pieces, chaise=None, tapis=None, bois=None, peau_v=140):
     peau = cv2.dilate(cv2.morphologyEx(peau, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)), np.ones((5, 5), np.uint8)) > 0
     decor = np.zeros((H, W), bool)
     if chaise:  # bois clair peu saturé
-        decor |= poly(chaise, H, W) & (s < 50) & (v > 95) & m
+        pz = poly(chaise, H, W) & m
+        coeur = (pz & (s < 50) & (v > 95)).astype(np.uint8)
+        # contours de la chaise compris (traits plus sombres), sans prendre la peau, le débardeur ni le legging
+        coeur = cv2.morphologyEx(coeur, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+        k, lab, st, _ = cv2.connectedComponentsWithStats(coeur, 8)
+        coeur = np.isin(lab, [i for i in range(1, k) if st[i, 4] >= 150]).astype(np.uint8)
+        ch = (cv2.dilate(coeur, np.ones((5, 5), np.uint8)) > 0) & pz & (v > 62) & (s < 70)
+        # on ne garde que ce qui tient au bois (pas les traits du corps qui touchent la chaise)
+        k, lab, st, _ = cv2.connectedComponentsWithStats(ch.astype(np.uint8), 8)
+        decor |= np.isin(lab, [i for i in range(1, k) if st[i, 4] >= 150])
     if bois:    # chaise en bois vue de face (plus sombre et plus saturée que la peau)
         bz = poly(bois, H, W) & m
         coeur = (bz & (hsv[..., 0] <= 30) & (s >= 80) & (v < 205)).astype(np.uint8)
@@ -121,6 +130,11 @@ def decouper(fichier, pieces, chaise=None, tapis=None, bois=None, peau_v=140):
     def ecrire(n, pm, src, piv):
         if n in pieces and not pieces[n].get('peau'):
             pm = pm | ((cv2.dilate(pm.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0) & corps & ~brut_peau)
+        elif n in pieces:
+            # membre de peau : il emporte son trait de contour (sinon le contour reste peint sur le buste)
+            zone = poly(pieces[n]['p'], H, W) & corps & ~brut_peau & (v < 125)
+            if pieces[n].get('art'): zone &= articulation(H, W, pieces[n]['art'])
+            pm = pm | ((cv2.dilate(pm.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0) & zone)
         a = cv2.GaussianBlur((pm * 255).astype(np.uint8), (3, 3), 0)
         ys, xs = np.where(a > 8); x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
         cv2.imwrite(os.path.join(OUT, n + '.webp'), np.dstack([src[y0:y1, x0:x1], a[y0:y1, x0:x1]]), [cv2.IMWRITE_WEBP_QUALITY, 92])
@@ -129,6 +143,8 @@ def decouper(fichier, pieces, chaise=None, tapis=None, bois=None, peau_v=140):
         """Remplit le disque de chaque articulation (coude, genou, cheville) avec la couleur du membre, contour compris."""
         src = src.copy(); yy, xx = np.mgrid[0:H, 0:W]
         silh = corps
+        if pieces[n].get('peau'):  # membre de peau : le disque reste dans les membres (il ne déborde pas sur le buste)
+            silh = corps & (cv2.dilate(brut_peau.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0)
         for (px, py), _, R in pieces[n].get('art', []):
             dt = cv2.distanceTransform(pm.astype(np.uint8), cv2.DIST_L2, 5)
             r = R  # rayon = demi-épaisseur du membre (mesurée au recentrage)
@@ -163,12 +179,15 @@ def decouper(fichier, pieces, chaise=None, tapis=None, bois=None, peau_v=140):
         if d.get('trous'):
             hole = np.zeros((H, W), bool)
             for o in d['trous']: hole |= masks[o]
-            hole = (cv2.dilate(hole.astype(np.uint8), np.ones((11, 11), np.uint8)) > 0) & poly(d['p'], H, W) & m  # contour du bras compris
+            hole = (cv2.dilate(hole.astype(np.uint8), np.ones((7, 7), np.uint8)) > 0) & poly(d['p'], H, W) & m
             bord = None
             if d.get('dos'):
                 ys, xs = zip(*[(y, x) for x, y in d['dos']]); bord = np.interp(np.arange(H), ys, xs)
             body = pm & ~hole
-            src, hole = reconstruire(src, body, hole) if d.get('plein') else remplir(src, body, hole, bord, d.get('cote'))
+            if d.get('plein'):
+                if bord is not None: hole = hole & (np.arange(W)[None, :] < bord[:, None])
+                src, hole = reconstruire(src, body, hole)
+            else: src, hole = remplir(src, body, hole, bord, d.get('cote'))
             if bord is not None:
                 yy = np.arange(min(ys), max(ys)); cv2.polylines(src, [np.stack([bord[yy], yy], 1).astype(np.int32)], False, (52, 48, 50), 2)
             pm = body | hole
@@ -201,13 +220,13 @@ for k in ['bras', 'avbras', 'cuisse', 'jambe']:
 POSTURES = {
  # assise, de profil (regarde à droite)
  'a_tete': dict(p=[(98,168),(218,168),(218,258),(180,262),(176,284),(142,284),(134,302),(98,302)], piv=(160,268)),
- 'a_bras': dict(p=[(138,276),(184,276),(182,372),(140,372)], piv=(155,294), peau=1, art=[((160,362),(155,292),17),((155,294),(160,362),18)]),
+ 'a_bras': dict(p=[(138,276),(170,276),(184,318),(182,372),(140,372)], piv=(155,294), peau=1, art=[((160,362),(155,292),17),((155,294),(160,362),18)]),
  'a_avbras': dict(p=[(142,346),(280,346),(280,412),(142,412)], piv=(160,362), peau=1, art=[((160,362),(267,400),17)]),
  'a_buste': dict(plein=1, p=[(128,260),(186,256),(202,290),(208,330),(208,385),(205,412),(118,414),(116,380),(126,300)], piv=(150,405), trous=['a_bras','a_avbras']),
  'a_bassin': dict(plein=1, p=[(114,392),(206,386),(208,446),(114,454)], piv=(152,418), trous=['a_avbras']),
  'a_cuisse': dict(plein=1, p=[(124,392),(300,382),(304,446),(124,452)], piv=(152,418), trous=['a_avbras'], art=[((275,418),(152,418),24)]),
- 'a_jambe': dict(p=[(236,394),(306,394),(302,530),(242,530)], piv=(275,418), art=[((275,418),(270,520),24),((270,520),(275,418),14)]),
- 'a_pied': dict(p=[(236,506),(336,506),(336,560),(236,560)], piv=(270,520), art=[((270,520),(317,545),14)]),
+ 'a_jambe': dict(p=[(236,394),(306,394),(300,470),(277,498),(274,528),(242,530)], piv=(275,418), art=[((275,418),(270,520),24),((270,520),(275,418),14)]),
+ 'a_pied': dict(p=[(236,506),(275,506),(275,528),(296,545),(318,550),(336,552),(336,566),(236,566)], piv=(270,520), art=[((270,520),(317,545),14)]),
  # allongée sur le dos (tête à gauche)
  'o_tete': dict(p=[(398,448),(502,448),(508,498),(496,512),(474,548),(398,548)], piv=(495,497)),
  'o_bras': dict(p=[(500,506),(690,512),(690,552),(500,552)], piv=(515,512), peau=1),

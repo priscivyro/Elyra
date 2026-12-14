@@ -11,7 +11,7 @@ const VUES={
  side:{root:[845,398],sol:[830,730,95],ordre:[
   ['s_cuisse_loin','root'],['s_jambe_loin','s_cuisse_loin'],['s_pied_loin','s_jambe_loin'],['s_buste','root'],
   ['s_cuisse','root'],['s_jambe','s_cuisse'],['s_pied','s_jambe'],['s_bras','s_buste'],['s_avbras','s_bras'],['s_tete','s_buste']]},
- assis:{root:[152,418],sol:[200,560,120],decor:'fiche-postures_chaise',ordre:[
+ assis:{root:[152,418],sol:[200,560,120],def:{'a_pied_loin.d':[9,-10]},decor:'fiche-postures_chaise',ordre:[
   ['a_cuisse_loin','root'],['a_jambe_loin','a_cuisse_loin'],['a_pied_loin','a_jambe_loin'],['a_bassin','root'],
   ['a_cuisse','root'],['a_jambe','a_cuisse'],['a_pied','a_jambe'],['a_buste','root'],['a_bras','a_buste'],['a_avbras','a_bras'],['a_tete','a_buste']]},
  sol:{root:[605,512],decor:'fiche-postures_tapis',ordre:[
@@ -36,7 +36,7 @@ function matrices(vue,pose){const V=VUES[vue],M={},K={},D=V.ordre,parN=Object.fr
     if(par!=='root'&&par!=='monde'){const a=calc(par).transformPoint(new DOMPoint(piv[0],piv[1])),b=P.transformPoint(new DOMPoint(piv[0],piv[1]));if(a.x!==b.x||a.y!==b.y)P=new DOMMatrix().translate(a.x-b.x,a.y-b.y).multiply(P)}
     if(opt&&opt.suit){const S=calc(opt.suit),b=opt.bout,t=S.transformPoint(new DOMPoint(b[0],b[1])),w=P.transformPoint(new DOMPoint(piv[0],piv[1]));
       ang+=(Math.atan2(t.y-w.y,t.x-w.x)-Math.atan2(b[1]-piv[1],b[0]-piv[0]))*180/Math.PI}
-    const d=pose[n+'.d']||[0,0],sx=pose[n+'.sx']||1,sy=pose[n+'.sy']||1;
+    const d=pose[n+'.d']||(V.def&&V.def[n+'.d'])||[0,0]/* l'autre pied, un peu en retrait */,sx=pose[n+'.sx']||1,sy=pose[n+'.sy']||1;
     K[n]=P.translate(d[0],d[1]).translate(piv[0],piv[1]).rotate(ang).translate(-piv[0],-piv[1]);
     M[n]=K[n].translate(piv[0],piv[1]).scale(sx,sy).translate(-piv[0],-piv[1]);return M[n]};
   for(const [n] of D)calc(n);return M}
@@ -63,7 +63,7 @@ function dessiner(cv,fig,t){const ctx=cv.getContext('2d'),V=VUES[fig.v],W=cv.wid
   for(const b of fig.props||[]){ctx.fillStyle='#E4D8C4';ctx.strokeStyle='#8C7F70';ctx.lineWidth=2.5;ctx.beginPath();ctx.roundRect(b[0],b[1],b[2],b[3],8);ctx.fill();ctx.stroke()}
   const M=matrices(fig.v,poseA(fig,t));
   for(const [n] of V.ordre){const j=J[base(n)],im=IMG[base(n)];if(!im||!im.complete||!im.naturalWidth)continue;
-    ctx.setTransform(B.multiply(M[n]));if(n.endsWith('_loin'))ctx.filter='brightness(0.7)';ctx.drawImage(im,j.x,j.y);ctx.filter='none'}}
+    ctx.setTransform(B.multiply(M[n]));if(n.endsWith('_loin'))ctx.filter='brightness(0.8)';ctx.drawImage(im,j.x,j.y);ctx.filter='none'}}
 const reduit=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
 function monter(el,fig,anime,repli){if(!el||!fig||!VUES[fig.v])return false;if(echec&&!J){if(repli)repli();return true}
   const go=()=>{if(!J){if(repli)repli();return}if(!el.isConnected&&el._pt)return;const r=el.getBoundingClientRect(),dpr=Math.min(3,window.devicePixelRatio||1);
