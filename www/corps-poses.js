@@ -11,7 +11,7 @@ const P={
  epaules_hausser:{v:'face_assise',k:[{p:{}},{p:{'fa_bras_g.d':[0,-13],'fa_bras_d.d':[0,-13]},t:2,h:2},{p:{},t:0.8,h:2.5}]},
  omoplates:{v:'assis',k:[{p:{a_bras:-4,a_avbras:-14}},{p:{a_bras:28,a_avbras:-48,a_buste:-4,a_tete:-3},t:2.6,h:1.2}]},
  bras_croise:{v:'face_assise',k:[{p:{}},{p:{fa_bras_g:-62,'fa_bras_g.sy':.8,fa_avbras_g:2,fa_bras_d:10,'fa_bras_d.sy':.7,fa_avbras_d:104},t:2.6,h:5},{p:{},t:2.2},{p:{fa_bras_d:62,'fa_bras_d.sy':.8,fa_avbras_d:-2,fa_bras_g:-10,'fa_bras_g.sy':.7,fa_avbras_g:-104},t:2.6,h:5}]},
- chat_vache:{v:'quatre',k:[{p:{}},{p:{q_bas:9,q_haut:-12,q_tete:-26,root:[0,-3]},t:3,h:1},{p:{},t:2.4,h:0},{p:{q_bas:-6,q_haut:7,q_tete:16},t:3,h:1}]},
+ chat_vache:{v:'quatre',k:[{p:{}},{p:{q_bas:9,q_haut:-12,q_tete:-16,root:[0,-3]},t:3,h:1},{p:{},t:2.4,h:0},{p:{q_bas:-6,q_haut:7,q_tete:10},t:3,h:1}]},
  chat_assis:{v:'assis',k:[{p:{a_buste:2}},{p:{a_buste:15,a_tete:28,a_avbras:-14},t:3,h:1},{p:{a_buste:-6,a_tete:-8,a_avbras:6},t:3,h:1}]},
  rotation_assise:{v:'face_assise',k:[{p:{}},{p:{'fa_buste.sx':.9,'fa_tete.sx':.88,'fa_tete.d':[-8,0],fa_bras_d:14,fa_avbras_d:22,'fa_bras_g.d':[4,0]},t:3,h:1.5},{p:{},t:2.5},{p:{'fa_buste.sx':.9,'fa_tete.sx':.88,'fa_tete.d':[8,0],fa_bras_g:-14,fa_avbras_g:-22,'fa_bras_d.d':[-4,0]},t:3,h:1.5}]},
  incl_laterale:{v:'front',k:[{p:{}},{p:{f_buste:12,f_bras_g:162,f_avbras_g:10,f_tete:4},t:3,h:2},{p:{},t:2.5},{p:{f_buste:-12,f_bras_d:-162,f_avbras_d:-10,f_tete:-4},t:3,h:2}]},

@@ -14,7 +14,7 @@ const VUES={
  assis:{root:[152,418],sol:[200,560,120],def:{'a_pied_loin.d':[9,-10]},decor:'fiche-postures_chaise',ordre:[
   ['a_cuisse_loin','root'],['a_jambe_loin','a_cuisse_loin'],['a_pied_loin','a_jambe_loin'],['a_bassin','root'],
   ['a_cuisse','root'],['a_jambe','a_cuisse'],['a_pied','a_jambe'],['a_buste','root'],['a_bras','a_buste'],['a_avbras','a_bras'],['a_tete','a_buste']]},
- sol:{root:[605,512],decor:'fiche-postures_tapis',ordre:[
+ sol:{root:[605,512],def:{'o_cuisse_loin.d':[1,-11]},decor:'fiche-postures_tapis',ordre:[
   ['o_tete','o_buste'],['o_cuisse_loin','o_buste',[605,512]],['o_jambe_loin','o_cuisse_loin'],['o_pied_loin','o_jambe_loin'],
   ['o_buste','root',[515,512]],['o_cuisse','o_buste',[605,512]],['o_jambe','o_cuisse'],['o_pied','o_jambe'],['o_bras','o_buste']]},
  face_assise:{mi:{fa_epaule_g:'fa_bras_g',fa_epaule_d:'fa_bras_d'},root:[431,620],sol:[431,1092,175],decor:'fiche-assise-face_chaise',ordre:[
