@@ -41,15 +41,20 @@ def remplir(src, body, hole, bord=None, cote=None):
     src = np.where(hole[..., None], cv2.GaussianBlur(src, (15, 15), 0), src)
     return src, hole
 
-def decouper(fichier, pieces, chaise=None, tapis=None):
+def decouper(fichier, pieces, chaise=None, tapis=None, bois=None, peau_v=140):
     im = cv2.imread(os.path.join(ICI, fichier)); H, W = im.shape[:2]
     m, hsv = masque_fond(im)
     s = hsv[..., 1].astype(int); v = hsv[..., 2].astype(int)
-    peau = ((hsv[..., 0] <= 25) & (s >= 45) & (v >= 140)).astype(np.uint8)
+    peau = ((hsv[..., 0] <= 25) & (s >= 45) & (v >= peau_v)).astype(np.uint8)
     peau = cv2.dilate(cv2.morphologyEx(peau, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)), np.ones((5, 5), np.uint8)) > 0
     decor = np.zeros((H, W), bool)
     if chaise:  # bois clair peu saturé
         decor |= poly(chaise, H, W) & (s < 50) & (v > 95) & m
+    if bois:    # chaise en bois vue de face (plus sombre et plus saturée que la peau)
+        bz = poly(bois, H, W) & m
+        coeur = (bz & (hsv[..., 0] <= 30) & (s >= 80) & (v < 205)).astype(np.uint8)
+        coeur = cv2.morphologyEx(coeur, cv2.MORPH_OPEN, np.ones((7, 7), np.uint8))  # sans les traits fins (contours des bras, des pieds)
+        decor |= (cv2.dilate(coeur, np.ones((5, 5), np.uint8)) > 0) & bz & (hsv[..., 0] <= 35)
     if tapis:   # tapis et coussin (clairs, peu saturés)
         tp = poly(tapis, H, W); decor |= tp & (s < 40) & (v > 170)
     corps = m & ~decor
@@ -84,6 +89,7 @@ def decouper(fichier, pieces, chaise=None, tapis=None):
             pm = body | hole
         ecrire(n, pm, src, d['piv'])
     if chaise: ecrire(fichier.split('.')[0] + '_chaise', decor & poly(chaise, H, W), im, (0, 0))
+    if bois: ecrire(fichier.split('.')[0] + '_chaise', decor & poly(bois, H, W), im, (0, 0))
     if tapis: ecrire(fichier.split('.')[0] + '_tapis', poly(tapis, H, W) & ~corps, im, (0, 0))
     return res
 
@@ -131,10 +137,21 @@ POSTURES = {
  'q_cuisse': dict(p=[(1098,428),(1188,428),(1186,548),(1100,548)], piv=(1150,432)),
  'q_jambe': dict(p=[(1100,498),(1312,498),(1312,566),(1100,566)], piv=(1135,540)),
 }
+def mir2(p): return [(861 - x, y) for x, y in p][::-1]
+ASSISE_FACE = {
+ 'fa_tete': dict(p=[(330,60),(540,60),(540,285),(512,322),(468,322),(464,340),(398,340),(392,300),(330,290)], piv=(431,318)),
+ 'fa_buste': dict(p=[(342,308),(522,308),(526,400),(522,540),(528,628),(336,628),(340,540),(338,400)], piv=(431,600)),
+ 'fa_bras_g': dict(p=[(284,334),(347,338),(345,430),(339,560),(278,570),(270,430)], piv=(322,367), peau=1),
+ 'fa_avbras_g': dict(p=[(268,528),(346,528),(404,640),(408,705),(328,705),(266,600)], piv=(300,556), peau=1),
+ 'fa_jambes': dict(p=[(298,590),(564,590),(572,1105),(290,1105)], piv=(431,640), trous=['fa_avbras_g','fa_avbras_d']),
+}
+for k in ['bras', 'avbras']:
+    a = ASSISE_FACE['fa_%s_g' % k]; ASSISE_FACE['fa_%s_d' % k] = dict(p=mir2(a['p']), piv=(861 - a['piv'][0], a['piv'][1]), peau=1)
 P = {}
 P.update(decouper('fiche-debout.jpg', DEBOUT))
 P.update(decouper('fiche-postures.jpg', POSTURES,
     chaise=[(78,312),(232,312),(232,566),(78,566)],
     tapis=[(362,563),(398,512),(878,520),(900,563)]))
+P.update(decouper('fiche-assise-face.jpg', ASSISE_FACE, bois=[(222,440),(640,440),(640,1062),(222,1062)], peau_v=192))
 json.dump(P, open(os.path.join(OUT, 'pieces.json'), 'w'), separators=(',', ':'))
 print(len(P), 'pièces', sum(os.path.getsize(os.path.join(OUT, f)) for f in os.listdir(OUT)) // 1024, 'Ko')

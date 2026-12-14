@@ -17,6 +17,8 @@ const VUES={
  sol:{root:[605,512],decor:'fiche-postures_tapis',ordre:[
   ['o_tete','o_buste'],['o_cuisse_loin','o_buste',[605,512]],['o_jambe_loin','o_cuisse_loin'],['o_pied_loin','o_jambe_loin'],
   ['o_buste','root',[515,512]],['o_cuisse','o_buste',[605,512]],['o_jambe','o_cuisse'],['o_pied','o_jambe'],['o_bras','o_buste']]},
+ face_assise:{root:[431,620],sol:[431,1092,175],decor:'fiche-assise-face_chaise',ordre:[
+  ['fa_jambes','root'],['fa_buste','root'],['fa_bras_d','fa_buste'],['fa_avbras_d','fa_bras_d'],['fa_bras_g','fa_buste'],['fa_avbras_g','fa_bras_g'],['fa_tete','fa_buste']]},
  quatre:{root:[1150,430],sol:[1120,562,170],ordre:[
   ['q_jambe','root'],['q_cuisse','root'],['q_bas','root'],['q_haut','q_bas'],['q_tete','q_haut'],
   ['q_bras','monde',null,{suit:'q_haut',bout:[1012,397]}]]}};
@@ -26,17 +28,20 @@ function charger(){if(pret)return pret;
   pret=fetch('pantin/pieces.json').then(r=>r.json()).then(j=>{J=j;return Promise.all(Object.keys(j).map(n=>new Promise(ok=>{const i=new Image();i.onload=()=>ok();i.onerror=()=>ok();i.src='pantin/'+n+'.webp';IMG[n]=i})))})
    .catch(()=>{J=null;echec=true}).then(()=>{for(const f of enAttente)try{f()}catch(e){}enAttente.clear()});return pret}
 const base=n=>n.replace('_loin','');
-function matrices(vue,pose){const V=VUES[vue],M={},D=V.ordre,parN=Object.fromEntries(D.map(x=>[x[0],x]));const r=pose.root||[0,0];
+function matrices(vue,pose){const V=VUES[vue],M={},K={},D=V.ordre,parN=Object.fromEntries(D.map(x=>[x[0],x]));const r=pose.root||[0,0];
   const R0=new DOMMatrix().translate(r[0],r[1]);const W0=new DOMMatrix();
+  const cin=n=>n==='root'?R0:n==='monde'?W0:(calc(n),K[n]);
   const calc=n=>{if(n==='root')return R0;if(n==='monde')return W0;if(M[n])return M[n];const [,par,pv,opt]=parN[n];const j=J[base(n)];const piv=pv||[j.px,j.py];
-    let ang=pose[n]||0;const P=calc(par);
+    let ang=pose[n]||0;let P=cin(par);
+    if(par!=='root'&&par!=='monde'){const a=calc(par).transformPoint(new DOMPoint(piv[0],piv[1])),b=P.transformPoint(new DOMPoint(piv[0],piv[1]));if(a.x!==b.x||a.y!==b.y)P=new DOMMatrix().translate(a.x-b.x,a.y-b.y).multiply(P)}
     if(opt&&opt.suit){const S=calc(opt.suit),b=opt.bout,t=S.transformPoint(new DOMPoint(b[0],b[1])),w=P.transformPoint(new DOMPoint(piv[0],piv[1]));
       ang+=(Math.atan2(t.y-w.y,t.x-w.x)-Math.atan2(b[1]-piv[1],b[0]-piv[0]))*180/Math.PI}
-    const d=pose[n+'.d']||[0,0],sx=pose[n+'.sx']||1;
-    M[n]=P.translate(d[0],d[1]).translate(piv[0],piv[1]).rotate(ang).scale(sx,1).translate(-piv[0],-piv[1]);return M[n]};
+    const d=pose[n+'.d']||[0,0],sx=pose[n+'.sx']||1,sy=pose[n+'.sy']||1;
+    K[n]=P.translate(d[0],d[1]).translate(piv[0],piv[1]).rotate(ang).translate(-piv[0],-piv[1]);
+    M[n]=K[n].translate(piv[0],piv[1]).scale(sx,sy).translate(-piv[0],-piv[1]);return M[n]};
   for(const [n] of D)calc(n);return M}
 function lerp(a,b,u){const o={};for(const k of new Set([...Object.keys(a),...Object.keys(b)])){const x=a[k],y=b[k];
-  if(Array.isArray(x)||Array.isArray(y)){const p=x||[0,0],q=y||[0,0];o[k]=[p[0]+(q[0]-p[0])*u,p[1]+(q[1]-p[1])*u]}else{const n0=k.endsWith('.sx')?1:0,p=x??n0,q=y??n0;o[k]=p+(q-p)*u}}return o}
+  if(Array.isArray(x)||Array.isArray(y)){const p=x||[0,0],q=y||[0,0];o[k]=[p[0]+(q[0]-p[0])*u,p[1]+(q[1]-p[1])*u]}else{const n0=(k.endsWith('.sx')||k.endsWith('.sy'))?1:0,p=x??n0,q=y??n0;o[k]=p+(q-p)*u}}return o}
 function poseA(fig,t){const k=fig.k||[{}],B=x=>Object.assign({},fig.base||{},x.p||{});if(k.length<2||t==null)return B(k[0]||{});
   const seg=k.map(x=>(x.t??2.4)+(x.h??0.4)),tot=seg.reduce((a,b)=>a+b,0);let u=((t%tot)+tot)%tot,i=0;while(u>seg[i]){u-=seg[i];i++}
   const a=B(k[i]),b=B(k[(i+1)%k.length]),h=k[i].h??0.4;if(u<=h)return a;const x=Math.min(1,(u-h)/(k[i].t??2.4));return lerp(a,b,.5-.5*Math.cos(Math.PI*x))}
