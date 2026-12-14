@@ -5,9 +5,9 @@
    API : ElyraPantin.monter(el, fig, anime) dessine dans un conteneur ; renvoie false si la figure n'existe pas. */
 (function(){
 const VUES={
- front:{root:[511,398],sol:[511,730,110],ordre:[
+ front:{mi:{f_epaule_g:'f_bras_g',f_epaule_d:'f_bras_d'},root:[511,398],sol:[511,730,110],ordre:[
   ['f_jambe_d','f_cuisse_d'],['f_jambe_g','f_cuisse_g'],['f_cuisse_d','root'],['f_cuisse_g','root'],['f_buste','root'],
-  ['f_bras_d','f_buste'],['f_avbras_d','f_bras_d'],['f_bras_g','f_buste'],['f_avbras_g','f_bras_g'],['f_tete','f_buste']]},
+  ['f_bras_d','f_buste'],['f_avbras_d','f_bras_d'],['f_bras_g','f_buste'],['f_avbras_g','f_bras_g'],['f_epaule_g','f_buste'],['f_epaule_d','f_buste'],['f_tete','f_buste']]},
  side:{root:[845,398],sol:[830,730,95],ordre:[
   ['s_cuisse_loin','root'],['s_jambe_loin','s_cuisse_loin'],['s_pied_loin','s_jambe_loin'],['s_buste','root'],
   ['s_cuisse','root'],['s_jambe','s_cuisse'],['s_pied','s_jambe'],['s_bras','s_buste'],['s_avbras','s_bras'],['s_tete','s_buste']]},
@@ -17,8 +17,8 @@ const VUES={
  sol:{root:[605,512],decor:'fiche-postures_tapis',ordre:[
   ['o_tete','o_buste'],['o_cuisse_loin','o_buste',[605,512]],['o_jambe_loin','o_cuisse_loin'],['o_pied_loin','o_jambe_loin'],
   ['o_buste','root',[515,512]],['o_cuisse','o_buste',[605,512]],['o_jambe','o_cuisse'],['o_pied','o_jambe'],['o_bras','o_buste']]},
- face_assise:{root:[431,620],sol:[431,1092,175],decor:'fiche-assise-face_chaise',ordre:[
-  ['fa_jambes','root'],['fa_buste','root'],['fa_bras_d','fa_buste'],['fa_avbras_d','fa_bras_d'],['fa_bras_g','fa_buste'],['fa_avbras_g','fa_bras_g'],['fa_tete','fa_buste']]},
+ face_assise:{mi:{fa_epaule_g:'fa_bras_g',fa_epaule_d:'fa_bras_d'},root:[431,620],sol:[431,1092,175],decor:'fiche-assise-face_chaise',ordre:[
+  ['fa_jambes','root'],['fa_buste','root'],['fa_bras_d','fa_buste'],['fa_avbras_d','fa_bras_d'],['fa_bras_g','fa_buste'],['fa_avbras_g','fa_bras_g'],['fa_epaule_g','fa_buste'],['fa_epaule_d','fa_buste'],['fa_tete','fa_buste']]},
  quatre:{root:[1150,430],sol:[1120,562,170],ordre:[
   ['q_jambe','root'],['q_cuisse','root'],['q_bas','root'],['q_haut','q_bas'],['q_tete','q_haut'],
   ['q_bras','monde',null,{suit:'q_haut',bout:[1012,397]}]]}};
@@ -32,11 +32,11 @@ function matrices(vue,pose){const V=VUES[vue],M={},K={},D=V.ordre,parN=Object.fr
   const R0=new DOMMatrix().translate(r[0],r[1]);const W0=new DOMMatrix();
   const cin=n=>n==='root'?R0:n==='monde'?W0:(calc(n),K[n]);
   const calc=n=>{if(n==='root')return R0;if(n==='monde')return W0;if(M[n])return M[n];const [,par,pv,opt]=parN[n];const j=J[base(n)];const piv=pv||[j.px,j.py];
-    let ang=pose[n]||0;let P=cin(par);
+    let ang=pose[n]||(V.mi&&V.mi[n]?0.5*(pose[V.mi[n]]||0):0);let P=cin(par);/* l'épaule suit le bras à moitié */
     if(par!=='root'&&par!=='monde'){const a=calc(par).transformPoint(new DOMPoint(piv[0],piv[1])),b=P.transformPoint(new DOMPoint(piv[0],piv[1]));if(a.x!==b.x||a.y!==b.y)P=new DOMMatrix().translate(a.x-b.x,a.y-b.y).multiply(P)}
     if(opt&&opt.suit){const S=calc(opt.suit),b=opt.bout,t=S.transformPoint(new DOMPoint(b[0],b[1])),w=P.transformPoint(new DOMPoint(piv[0],piv[1]));
       ang+=(Math.atan2(t.y-w.y,t.x-w.x)-Math.atan2(b[1]-piv[1],b[0]-piv[0]))*180/Math.PI}
-    const d=pose[n+'.d']||(V.def&&V.def[n+'.d'])||[0,0]/* l'autre pied, un peu en retrait */,sx=pose[n+'.sx']||1,sy=pose[n+'.sy']||1;
+    const d=pose[n+'.d']||(V.mi&&V.mi[n]&&pose[V.mi[n]+'.d'])||(V.def&&V.def[n+'.d'])||[0,0]/* l'autre pied, un peu en retrait */,sx=pose[n+'.sx']||1,sy=pose[n+'.sy']||1;
     K[n]=P.translate(d[0],d[1]).translate(piv[0],piv[1]).rotate(ang).translate(-piv[0],-piv[1]);
     M[n]=K[n].translate(piv[0],piv[1]).scale(sx,sy).translate(-piv[0],-piv[1]);return M[n]};
   for(const [n] of D)calc(n);return M}

@@ -132,8 +132,9 @@ def decouper(fichier, pieces, chaise=None, tapis=None, bois=None, peau_v=140):
             pm = pm | ((cv2.dilate(pm.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0) & corps & ~brut_peau)
         elif n in pieces:
             # membre de peau : il emporte son trait de contour (sinon le contour reste peint sur le buste)
-            zone = poly(pieces[n]['p'], H, W) & corps & ~brut_peau & (v < 125)
-            if pieces[n].get('art'): zone &= articulation(H, W, pieces[n]['art'])
+            zone = poly(pieces[n]['p'], H, W) & corps & ~brut_peau & (v < 80) & (s < 120) & ((hsv[..., 0] < 70) | (hsv[..., 0] > 130))
+            if pieces[n].get('art'): zone &= articulation(H, W, [(p0, t0, 0) for p0, t0, _ in pieces[n]['art']])  # pas de trait au bout du membre
+            pm = pm & ~((hsv[..., 0] >= 70) & (hsv[..., 0] <= 130) & (s >= 40))  # pas de bout de débardeur collé au bras
             pm = pm | ((cv2.dilate(pm.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0) & zone)
         a = cv2.GaussianBlur((pm * 255).astype(np.uint8), (3, 3), 0)
         ys, xs = np.where(a > 8); x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
@@ -166,6 +167,18 @@ def decouper(fichier, pieces, chaise=None, tapis=None, bois=None, peau_v=140):
             ref = disque & brut_peau
             col = np.median(im[ref], axis=0) if ref.sum() > 10 else np.array([160, 190, 235])
             neuf = disque & ~pm; src[neuf] = col; pm = pm | disque
+            if n.startswith(('f_', 'fa_')):
+                # aisselle : du bord du bras levé jusqu'au flanc, une courbe douce (et pas un coin carré)
+                g = -1 if c0[0] < pieces[n]['piv'][0] else 1
+                yb = int(c0[1] + min(3.2 * r, 48)); row = np.where(masks[n][yb])[0]
+                if len(row):
+                    sx = row.min() if g < 0 else row.max()
+                    A = np.array([c0[0] + g * r, c0[1]], float); Bp = np.array([sx, yb], float); Q = (A + Bp) / 2 + np.array([g * 0.25 * r, -0.1 * r])
+                    tt = np.linspace(0, 1, 24)[:, None]; courbe = ((1 - tt) ** 2) * A + 2 * (1 - tt) * tt * Q + (tt ** 2) * Bp
+                    poly_a = np.vstack([[c0[0], c0[1] - 4], [c0[0] + g * r, c0[1] - 4], courbe, [sx - g * 10, yb + 6], [sx - g * 10, c0[1] - 4]]).astype(np.int32)
+                    z = np.zeros((H, W), np.uint8); cv2.fillPoly(z, [poly_a], 1); neuf = (z > 0) & ~pm
+                    src[neuf] = col; pm = pm | (z > 0)
+                    cv2.polylines(src, [courbe.astype(np.int32)], False, (52, 48, 50), 1, cv2.LINE_AA)
             # arrondi de l'épaule : les pixels du bras d'origine que le bras a cédés (au-dessus de la coupe) restent sur le buste
             for n2, d2 in (pieces.items() if n.startswith(('f_', 'fa_')) else []):  # de face seulement : de profil, le bras passe devant le buste
                 if d2.get('peau') and any(C(p0) == c0 for p0, _, _ in d2.get('art', [])):
@@ -191,6 +204,13 @@ def decouper(fichier, pieces, chaise=None, tapis=None, bois=None, peau_v=140):
             if bord is not None:
                 yy = np.arange(min(ys), max(ys)); cv2.polylines(src, [np.stack([bord[yy], yy], 1).astype(np.int32)], False, (52, 48, 50), 2)
             pm = body | hole
+        for nom, c0, cote in d.get('epaules', []):
+            # boule d'épaule : un disque (pris sur l'image d'origine) posé sur la racine du bras ;
+            # il tourne à moitié avec le bras, et comme il est rond, l'épaule reste ronde quand le bras se lève
+            c0 = C(c0); yy, xx = np.mgrid[0:H, 0:W]; r = rayons.get(c0, 16)
+            bleu = (hsv[..., 0] >= 70) & (hsv[..., 0] <= 130) & (s >= 40)
+            boule = (((xx - c0[0]) ** 2 + (yy - c0[1]) ** 2) <= (r + 1) ** 2) & corps & ~bleu & (v > 150)
+            ecrire(nom, boule, im, c0)
         ecrire(n, pm, src, d['piv'])
     if chaise: ecrire(fichier.split('.')[0] + '_chaise', decor & poly(chaise, H, W), im, (0, 0))
     if bois: ecrire(fichier.split('.')[0] + '_chaise', decor & poly(bois, H, W), im, (0, 0))
@@ -200,8 +220,8 @@ def decouper(fichier, pieces, chaise=None, tapis=None, bois=None, peau_v=140):
 def mir(p): return [(1022 - x, y) for x, y in p][::-1]
 DEBOUT = {
  'f_tete': dict(p=[(448,25),(576,25),(576,168),(542,174),(536,206),(486,206),(480,174),(446,168)], piv=(511,195)),
- 'f_buste': dict(p=[(452,182),(570,182),(568,250),(572,330),(577,428),(445,428),(450,330),(454,250)], piv=(511,405), moins=['f_bras_g','f_bras_d','f_avbras_g','f_avbras_d'], bouchons=[(443,222),(579,222)]),
- 'f_bras_g': dict(p=[(398,188),(452,190),(458,232),(457,300),(454,338),(398,338)], piv=(443,222), peau=1, art=[((428,316),(443,215),25),((443,222),(428,316),24)]),
+ 'f_buste': dict(p=[(452,182),(570,182),(568,250),(572,330),(577,428),(445,428),(450,330),(454,250)], piv=(511,405), moins=['f_bras_g','f_bras_d','f_avbras_g','f_avbras_d'], bouchons=[(443,222),(579,222)], epaules=[('f_epaule_g',(443,222),'g'),('f_epaule_d',(579,222),'d')]),
+ 'f_bras_g': dict(p=[(398,188),(452,190),(458,232),(457,300),(454,338),(398,338)], piv=(443,222), peau=1, art=[((428,316),(443,215),25),((443,222),(428,316),15)]),
  'f_avbras_g': dict(p=[(390,298),(460,298),(458,378),(443,390),(443,478),(390,478)], piv=(428,316), peau=1, art=[((428,316),(422,426),25)]),
  'f_cuisse_g': dict(p=[(442,372),(509,372),(509,562),(438,562)], piv=(476,396), art=[((480,548),(476,396),28)]),
  'f_jambe_g': dict(p=[(446,522),(509,522),(509,740),(436,740)], piv=(480,548), art=[((480,548),(486,670),28)]),
@@ -219,7 +239,7 @@ for k in ['bras', 'avbras', 'cuisse', 'jambe']:
         art=[((1022 - p[0], p[1]), (1022 - t[0], t[1]), R) for p, t, R in a.get('art', [])])
 POSTURES = {
  # assise, de profil (regarde à droite)
- 'a_tete': dict(p=[(98,168),(218,168),(218,258),(180,262),(176,284),(142,284),(134,302),(98,302)], piv=(160,268)),
+ 'a_tete': dict(p=[(98,168),(218,168),(218,258),(182,262),(172,270),(150,267),(140,263),(135,276),(130,302),(98,302)], piv=(160,268)),
  'a_bras': dict(p=[(138,276),(170,276),(184,318),(182,372),(140,372)], piv=(155,294), peau=1, art=[((160,362),(155,292),17),((155,294),(160,362),18)]),
  'a_avbras': dict(p=[(142,346),(280,346),(280,412),(142,412)], piv=(160,362), peau=1, art=[((160,362),(267,400),17)]),
  'a_buste': dict(plein=1, p=[(128,260),(186,256),(202,290),(208,330),(208,385),(205,412),(118,414),(116,380),(126,300)], piv=(150,405), trous=['a_bras','a_avbras']),
@@ -245,8 +265,8 @@ POSTURES = {
 def mir2(p): return [(861 - x, y) for x, y in p][::-1]
 ASSISE_FACE = {
  'fa_tete': dict(p=[(330,60),(540,60),(540,285),(512,322),(468,322),(464,340),(398,340),(392,300),(330,290)], piv=(431,318)),
- 'fa_buste': dict(p=[(342,308),(522,308),(526,400),(522,540),(528,628),(336,628),(340,540),(338,400)], piv=(431,600), moins=['fa_bras_g','fa_bras_d','fa_avbras_g','fa_avbras_d'], bouchons=[(322,374),(539,374)]),
- 'fa_bras_g': dict(p=[(284,334),(347,338),(345,430),(339,575),(278,585),(270,430)], piv=(322,374), peau=1, art=[((300,556),(322,367),26),((322,374),(300,556),26)]),
+ 'fa_buste': dict(p=[(342,308),(522,308),(526,400),(522,540),(528,628),(336,628),(340,540),(338,400)], piv=(431,600), moins=['fa_bras_g','fa_bras_d','fa_avbras_g','fa_avbras_d'], bouchons=[(322,374),(539,374)], epaules=[('fa_epaule_g',(322,374),'g'),('fa_epaule_d',(539,374),'d')]),
+ 'fa_bras_g': dict(p=[(284,334),(347,338),(345,430),(339,575),(278,585),(270,430)], piv=(322,374), peau=1, art=[((300,556),(322,367),26),((322,374),(300,556),17)]),
  'fa_avbras_g': dict(p=[(268,528),(346,528),(404,640),(408,705),(328,705),(266,600)], piv=(300,556), peau=1, art=[((300,556),(361,667),26)]),
  'fa_jambes': dict(plein=1, p=[(298,590),(564,590),(572,1105),(290,1105)], piv=(431,640), trous=['fa_avbras_g','fa_avbras_d']),
 }
