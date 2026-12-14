@@ -41,6 +41,15 @@ def remplir(src, body, hole, bord=None, cote=None):
     src = np.where(hole[..., None], cv2.GaussianBlur(src, (15, 15), 0), src)
     return src, hole
 
+def articulation(H, W, regles):
+    """Coupe ronde aux articulations : on garde le côté du membre (demi-plan) et un disque autour du pivot.
+    Les deux pièces partagent ce disque, qui tourne sur lui-même : rien ne dépasse quand le membre se plie."""
+    yy, xx = np.mgrid[0:H, 0:W]; ok = np.ones((H, W), bool)
+    for (px, py), (tx, ty), R in regles:
+        vx, vy = tx - px, ty - py
+        ok &= (((xx - px) * vx + (yy - py) * vy) >= 0) | (((xx - px) ** 2 + (yy - py) ** 2) <= R * R)
+    return ok
+
 def decouper(fichier, pieces, chaise=None, tapis=None, bois=None, peau_v=140):
     im = cv2.imread(os.path.join(ICI, fichier)); H, W = im.shape[:2]
     m, hsv = masque_fond(im)
@@ -67,14 +76,58 @@ def decouper(fichier, pieces, chaise=None, tapis=None, bois=None, peau_v=140):
                 garde = [i for i in range(1, k) if st[i, 4] > 0.15 * st[1:, 4].max()]
                 pm = np.isin(lab, garde)
         masks[n] = pm
+    # Recentrage des articulations : chaque pivot est replacé au milieu du membre (perpendiculairement à son axe)
+    brut = {n: masks[n].copy() for n in pieces}
+    centres = {}; rayons = {}
+    for n, d in pieces.items():
+        for (p, t, R) in d.get('art', []):
+            if p in centres: continue
+            M = np.zeros((H, W), bool)
+            for n2, d2 in pieces.items():
+                if any(q == p for q, _, _ in d2.get('art', [])): M |= brut[n2]
+            vx, vy = t[0] - p[0], t[1] - p[1]; L = (vx * vx + vy * vy) ** .5 or 1; ux, uy = -vy / L, vx / L
+            ss = np.arange(-50, 50.5, 0.5); xs = np.clip((p[0] + ux * ss).round().astype(int), 0, W - 1); ys = np.clip((p[1] + uy * ss).round().astype(int), 0, H - 1)
+            ins = M[ys, xs]
+            if not ins.any(): continue
+            i0 = int(np.argmin(np.where(ins, np.abs(ss), 1e9))); a0 = b0 = i0
+            while a0 > 0 and ins[a0 - 1]: a0 -= 1
+            while b0 < len(ss) - 1 and ins[b0 + 1]: b0 += 1
+            mid = (ss[a0] + ss[b0]) / 2
+            centres[p] = (int(round(p[0] + ux * mid)), int(round(p[1] + uy * mid)))
+            rayons[centres[p]] = (ss[b0] - ss[a0]) / 2 + 1.5  # demi-épaisseur du membre
+    C = lambda q: centres.get(tuple(q), tuple(q))
+    for n, d in pieces.items():
+        if d.get('art'): d['art'] = [(C(p), C(t), min(R, rayons.get(C(p), R))) for p, t, R in d['art']]
+        d['piv'] = C(d['piv'])
+        if d.get('art'): masks[n] = brut[n] & articulation(H, W, d['art'])
+    for n, d in pieces.items():
+        for o in d.get('moins', []): masks[n] &= ~(cv2.dilate(masks[o].astype(np.uint8), np.ones((3, 3), np.uint8)) > 0)
     res = {}
     def ecrire(n, pm, src, piv):
         a = cv2.GaussianBlur((pm * 255).astype(np.uint8), (3, 3), 0)
         ys, xs = np.where(a > 8); x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
         cv2.imwrite(os.path.join(OUT, n + '.webp'), np.dstack([src[y0:y1, x0:x1], a[y0:y1, x0:x1]]), [cv2.IMWRITE_WEBP_QUALITY, 92])
         res[n] = dict(x=int(x0), y=int(y0), w=int(x1 - x0), h=int(y1 - y0), px=piv[0], py=piv[1])
+    def rondir(n, pm, src):
+        """Remplit le disque de chaque articulation (coude, genou, cheville) avec la couleur du membre, contour compris."""
+        src = src.copy(); yy, xx = np.mgrid[0:H, 0:W]
+        for (px, py), _, R in pieces[n].get('art', []):
+            dt = cv2.distanceTransform(pm.astype(np.uint8), cv2.DIST_L2, 5)
+            r = R  # rayon = demi-épaisseur du membre (mesurée au recentrage)
+            disque = ((xx - px) ** 2 + (yy - py) ** 2) <= r * r
+            dedans = disque & pm
+            if dedans.sum() < 20: continue
+            coeur = dedans & (((xx - px) ** 2 + (yy - py) ** 2) <= (r * 0.6) ** 2)
+            c = np.median(src[coeur if coeur.sum() > 10 else dedans], axis=0)
+            neuf = disque & ~pm
+            src[neuf] = c
+            bord = neuf & (((xx - px) ** 2 + (yy - py) ** 2) >= (r - 1.8) ** 2)
+            src[bord] = (52, 46, 46)
+            pm = pm | disque
+        return pm, src
     for n, d in pieces.items():
         pm = masks[n]; src = im
+        if d.get('art'): pm, src = rondir(n, pm, src)
         if d.get('trous'):
             hole = np.zeros((H, W), bool)
             for o in d['trous']: hole |= masks[o]
@@ -83,7 +136,7 @@ def decouper(fichier, pieces, chaise=None, tapis=None, bois=None, peau_v=140):
             if d.get('dos'):
                 ys, xs = zip(*[(y, x) for x, y in d['dos']]); bord = np.interp(np.arange(H), ys, xs)
             body = pm & ~hole
-            src, hole = remplir(im, body, hole, bord, d.get('cote'))
+            src, hole = remplir(src, body, hole, bord, d.get('cote'))
             if bord is not None:
                 yy = np.arange(min(ys), max(ys)); cv2.polylines(src, [np.stack([bord[yy], yy], 1).astype(np.int32)], False, (52, 48, 50), 2)
             pm = body | hole
@@ -96,39 +149,40 @@ def decouper(fichier, pieces, chaise=None, tapis=None, bois=None, peau_v=140):
 def mir(p): return [(1022 - x, y) for x, y in p][::-1]
 DEBOUT = {
  'f_tete': dict(p=[(448,25),(576,25),(576,168),(542,174),(536,206),(486,206),(480,174),(446,168)], piv=(511,195)),
- 'f_buste': dict(p=[(452,182),(570,182),(568,250),(572,330),(577,428),(445,428),(450,330),(454,250)], piv=(511,405)),
- 'f_bras_g': dict(p=[(398,188),(452,190),(458,232),(457,300),(454,338),(398,338)], piv=(443,215), peau=1),
- 'f_avbras_g': dict(p=[(390,298),(460,298),(458,378),(443,390),(443,478),(390,478)], piv=(428,314), peau=1),
- 'f_cuisse_g': dict(p=[(442,372),(509,372),(509,562),(438,562)], piv=(476,396)),
- 'f_jambe_g': dict(p=[(446,538),(509,538),(509,740),(436,740)], piv=(480,548)),
+ 'f_buste': dict(p=[(452,182),(570,182),(568,250),(572,330),(577,428),(445,428),(450,330),(454,250)], piv=(511,405), moins=['f_bras_g','f_bras_d','f_avbras_g','f_avbras_d']),
+ 'f_bras_g': dict(p=[(398,188),(452,190),(458,232),(457,300),(454,338),(398,338)], piv=(443,215), peau=1, art=[((428,316),(443,215),25)]),
+ 'f_avbras_g': dict(p=[(390,298),(460,298),(458,378),(443,390),(443,478),(390,478)], piv=(428,316), peau=1, art=[((428,316),(422,426),25)]),
+ 'f_cuisse_g': dict(p=[(442,372),(509,372),(509,562),(438,562)], piv=(476,396), art=[((480,548),(476,396),28)]),
+ 'f_jambe_g': dict(p=[(446,522),(509,522),(509,740),(436,740)], piv=(480,548), art=[((480,548),(486,670),28)]),
  's_tete': dict(p=[(772,35),(935,35),(935,242),(882,242),(870,203),(772,203)], piv=(842,190)),
- 's_bras': dict(p=[(834,198),(886,198),(882,342),(832,342)], piv=(857,224), peau=1),
- 's_avbras': dict(p=[(806,312),(872,312),(868,482),(806,482)], piv=(854,332), peau=1),
+ 's_bras': dict(p=[(834,198),(886,198),(882,342),(832,342)], piv=(857,224), peau=1, art=[((854,332),(857,224),19)]),
+ 's_avbras': dict(p=[(806,312),(872,312),(868,482),(806,482)], piv=(854,332), peau=1, art=[((854,332),(834,426),19)]),
  's_buste': dict(p=[(776,180),(884,180),(888,250),(898,400),(892,432),(786,432)], piv=(845,405), trous=['s_bras','s_avbras'],
                  dos=[(876,180),(879,240),(875,300),(869,345),(873,380),(886,420),(890,440)]),
- 's_cuisse': dict(p=[(772,378),(896,378),(892,572),(790,572)], piv=(845,398), trous=['s_avbras']),
- 's_jambe': dict(p=[(790,548),(884,548),(888,692),(790,692)], piv=(842,566)),
- 's_pied': dict(p=[(752,676),(890,676),(892,742),(752,742)], piv=(846,684)),
+ 's_cuisse': dict(p=[(772,378),(896,378),(892,590),(790,590)], piv=(845,398), trous=['s_avbras'], art=[((842,566),(845,398),30)]),
+ 's_jambe': dict(p=[(800,536),(886,536),(888,694),(846,694),(841,640),(812,600)], piv=(842,566), art=[((842,566),(846,684),30),((846,684),(842,566),16)]),
+ 's_pied': dict(p=[(786,706),(812,703),(840,690),(838,668),(884,668),(884,742),(780,742)], piv=(846,684), art=[((846,684),(790,720),16)]),
 }
 for k in ['bras', 'avbras', 'cuisse', 'jambe']:
-    a = DEBOUT['f_%s_g' % k]; DEBOUT['f_%s_d' % k] = dict(p=mir(a['p']), piv=(1022 - a['piv'][0], a['piv'][1]), peau=a.get('peau', 0))
+    a = DEBOUT['f_%s_g' % k]; DEBOUT['f_%s_d' % k] = dict(p=mir(a['p']), piv=(1022 - a['piv'][0], a['piv'][1]), peau=a.get('peau', 0),
+        art=[((1022 - p[0], p[1]), (1022 - t[0], t[1]), R) for p, t, R in a.get('art', [])])
 POSTURES = {
  # assise, de profil (regarde à droite)
  'a_tete': dict(p=[(98,168),(218,168),(218,258),(180,262),(176,284),(142,284),(134,302),(98,302)], piv=(160,268)),
- 'a_bras': dict(p=[(138,276),(184,276),(182,372),(140,372)], piv=(155,292), peau=1),
- 'a_avbras': dict(p=[(142,346),(280,346),(280,412),(142,412)], piv=(160,362), peau=1),
+ 'a_bras': dict(p=[(138,276),(184,276),(182,372),(140,372)], piv=(155,292), peau=1, art=[((160,362),(155,292),17)]),
+ 'a_avbras': dict(p=[(142,346),(280,346),(280,412),(142,412)], piv=(160,362), peau=1, art=[((160,362),(267,400),17)]),
  'a_buste': dict(p=[(128,260),(186,256),(202,290),(208,330),(208,385),(205,412),(118,414),(116,380),(126,300)], piv=(150,405), trous=['a_bras','a_avbras']),
  'a_bassin': dict(p=[(114,392),(206,386),(208,446),(114,454)], piv=(152,418), trous=['a_avbras']),
- 'a_cuisse': dict(p=[(124,392),(292,382),(298,446),(124,452)], piv=(152,418), trous=['a_avbras']),
- 'a_jambe': dict(p=[(240,404),(304,404),(300,526),(244,526)], piv=(275,418)),
- 'a_pied': dict(p=[(236,512),(336,512),(336,560),(236,560)], piv=(270,520)),
+ 'a_cuisse': dict(p=[(124,392),(300,382),(304,446),(124,452)], piv=(152,418), trous=['a_avbras'], art=[((275,418),(152,418),24)]),
+ 'a_jambe': dict(p=[(236,394),(306,394),(302,530),(242,530)], piv=(275,418), art=[((275,418),(270,520),24),((270,520),(275,418),14)]),
+ 'a_pied': dict(p=[(236,506),(336,506),(336,560),(236,560)], piv=(270,520), art=[((270,520),(317,545),14)]),
  # allongée sur le dos (tête à gauche)
  'o_tete': dict(p=[(398,448),(502,448),(508,498),(496,512),(474,548),(398,548)], piv=(495,497)),
  'o_bras': dict(p=[(500,506),(690,512),(690,552),(500,552)], piv=(515,512), peau=1),
  'o_buste': dict(p=[(488,466),(612,466),(618,500),(615,535),(488,535)], piv=(605,512), trous=['o_bras']),
- 'o_cuisse': dict(p=[(598,486),(738,486),(738,548),(598,548)], piv=(605,512), trous=['o_bras']),
- 'o_jambe': dict(p=[(722,484),(838,484),(838,548),(722,548)], piv=(730,515)),
- 'o_pied': dict(p=[(824,470),(892,470),(892,548),(824,548)], piv=(832,522)),
+ 'o_cuisse': dict(p=[(598,486),(752,486),(752,548),(598,548)], piv=(605,512), trous=['o_bras'], art=[((730,515),(605,512),22)]),
+ 'o_jambe': dict(p=[(706,484),(842,484),(842,548),(706,548)], piv=(730,515), art=[((730,515),(830,525),22),((832,522),(730,515),15)]),
+ 'o_pied': dict(p=[(816,470),(892,470),(892,548),(816,548)], piv=(832,522), art=[((832,522),(875,495),15)]),
  # à quatre pattes (regarde à gauche)
  'q_tete': dict(p=[(912,298),(1062,298),(1062,368),(1030,372),(1005,386),(992,404),(930,396),(912,360)], piv=(990,380)),
  'q_bras': dict(p=[(950,388),(1040,388),(1036,566),(950,566)], piv=(995,545), peau=1),
@@ -140,13 +194,14 @@ POSTURES = {
 def mir2(p): return [(861 - x, y) for x, y in p][::-1]
 ASSISE_FACE = {
  'fa_tete': dict(p=[(330,60),(540,60),(540,285),(512,322),(468,322),(464,340),(398,340),(392,300),(330,290)], piv=(431,318)),
- 'fa_buste': dict(p=[(342,308),(522,308),(526,400),(522,540),(528,628),(336,628),(340,540),(338,400)], piv=(431,600)),
- 'fa_bras_g': dict(p=[(284,334),(347,338),(345,430),(339,560),(278,570),(270,430)], piv=(322,367), peau=1),
- 'fa_avbras_g': dict(p=[(268,528),(346,528),(404,640),(408,705),(328,705),(266,600)], piv=(300,556), peau=1),
+ 'fa_buste': dict(p=[(342,308),(522,308),(526,400),(522,540),(528,628),(336,628),(340,540),(338,400)], piv=(431,600), moins=['fa_bras_g','fa_bras_d','fa_avbras_g','fa_avbras_d']),
+ 'fa_bras_g': dict(p=[(284,334),(347,338),(345,430),(339,575),(278,585),(270,430)], piv=(322,367), peau=1, art=[((300,556),(322,367),26)]),
+ 'fa_avbras_g': dict(p=[(268,528),(346,528),(404,640),(408,705),(328,705),(266,600)], piv=(300,556), peau=1, art=[((300,556),(361,667),26)]),
  'fa_jambes': dict(p=[(298,590),(564,590),(572,1105),(290,1105)], piv=(431,640), trous=['fa_avbras_g','fa_avbras_d']),
 }
 for k in ['bras', 'avbras']:
-    a = ASSISE_FACE['fa_%s_g' % k]; ASSISE_FACE['fa_%s_d' % k] = dict(p=mir2(a['p']), piv=(861 - a['piv'][0], a['piv'][1]), peau=1)
+    a = ASSISE_FACE['fa_%s_g' % k]; ASSISE_FACE['fa_%s_d' % k] = dict(p=mir2(a['p']), piv=(861 - a['piv'][0], a['piv'][1]), peau=1,
+        art=[((861 - p[0], p[1]), (861 - t[0], t[1]), R) for p, t, R in a.get('art', [])])
 P = {}
 P.update(decouper('fiche-debout.jpg', DEBOUT))
 P.update(decouper('fiche-postures.jpg', POSTURES,
