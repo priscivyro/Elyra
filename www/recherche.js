@@ -78,7 +78,7 @@ const RUB=[
  ['Vers qui se tourner','Psychologue, écoute, numéros utiles','psychologue therapeute aide professionnel numero ecoute rembourse','gr:fiche:bl-aide'],
  ['Mon accompagnatrice','Un dialogue guidé pour réfléchir','accompagnatrice dialogue parler explorer difficulte','gr:accomp'],
  ['30 jours pour prendre soin de soi','Parcours de 30 jours','30 jours mois parcours prendre soin','gr:pc:soin30'],
- ['Corps & fascias','Mobilité douce, étirements, jambes légères, routine du jour','corps fascias fascia mobilite mobilité etirement étirement souplesse raideur nuque epaules épaules dos lombaires hanches jambes lourdes legeres légères mollets chevilles automassage routine bouger','#fascias'],
+ ['Corps & fascias','Mobilité douce, étirements, jambes légères, routine du jour','corps fascias fascia mobilite mobilité etirement étirement souplesse raideur nuque epaules épaules dos lombaires hanches jambes lourdes legeres légères mollets chevilles automassage routine bouger psoas iliopsoas fléchisseurs flechisseurs aine assise','#fascias'],
  ['Retrouver ma liberté intérieure','Sortir de l\'hypervigilance corporelle · 21 jours','liberte liberté hypervigilance surveiller surveillance corps vertige sensations verifier vérifier','#liberte'],
  ['Je repars dans l\'hypervigilance','2, 5 ou 10 minutes','hypervigilance repars surveiller surveillance spirale vertige moment difficile','med:li_moment5'],
  ['Le réveil sans inspection','Commencer la journée tourné vers le monde','reveil réveil matin inspection bilan','med:li_reveil'],

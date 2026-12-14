@@ -448,7 +448,9 @@ w.addEventListener('load',async()=>{try{
     click('#coBox [data-co="seance"]');ok(!!$('#coBox .co-grand svg')&&d.querySelectorAll('#coBox .co-ex').length>=2,'corps : page d\'une séance');
     click('#coBox [data-co="golist"]');ok(d.querySelectorAll('#coPlSegs>span').length>=2&&/\d:\d\d/.test($('#coPlEl').textContent),'corps : barre découpée par mouvement');
     click('#coPlayer [data-cp="menu"]');ok(!$('#coPlMenu').hidden,'corps : menu voix et musique');click('#coPlayer [data-cp="stop"]');
-    CO.ouvrir('progs');ok(d.querySelectorAll('#coBox .co-pcarte svg').length===5,'corps : programmes illustrés');
+    CO.ouvrir('progs');ok(d.querySelectorAll('#coBox .co-pcarte svg').length===6,'corps : programmes illustrés');
+    CO.ouvrir('seances');click('#coBox [data-co="zf"][data-id="psoas"]');ok(/Le psoas/.test($('#coBox').textContent)&&d.querySelectorAll('#coBox .co-carte').length>=3,'corps : rubrique psoas');
+    ok(CD.FICHES.some(f=>f[0]==='co-psoas'&&/pas démontré/.test(JSON.stringify(f))),'corps : fiche psoas sans légendes');
     CO.ouvrir('home');
     click('#coBox [data-co="zones"]');click('#coBox [data-co="zone"][data-id="dos"]');ok(d.querySelectorAll('#coBox .co-ex svg').length>=5,'corps : bibliothèque par zone');
     click('#coBox [data-co="ex"]');ok(/Précautions/.test($('#coBox').textContent)&&!!$('#coBox .co-grand svg'),'corps : fiche d\'un mouvement');

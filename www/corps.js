@@ -63,6 +63,7 @@ function home(){const c=P(),last=c.sess[0],sem=c.sess.filter(s=>Date.now()-s.t<7
    <button class="co-tuile" data-co="progs"><b>Programmes</b><small>Dérouiller, libérer, jambes légères…</small></button>
    <button class="co-tuile" data-co="zone" data-id="apaiser"><b>Apaiser le système nerveux</b><small>Respiration naturelle, détente</small></button>
    
+   <button class="co-tuile co-tuile-fig" data-co="psoas"><span class="co-rond" style="background:#ECE4F6" data-figr="psoas_debout"></span><b>Le psoas</b><small>Avant des hanches, bas du dos</small></button>
    <button class="co-tuile" data-co="comprendre"><b>Comprendre</b><small>Fascias, mouvement, prudence</small></button>
    <button class="co-tuile" data-co="reglages"><b>Mes préférences</b><small>Zones, limites, voix, rappel</small></button></div>
   <div class="card co-suivi"><span class="tag">Mon cheminement</span><p class="mt">${last?H(`${sem?sem+' séance'+(sem>1?'s':'')+' ces 7 derniers jours. ':''}Dernière : le ${fmt(last.t)}, ${last.n}.`):H("Ta première séance t'attend. Même trois minutes comptent.")}</p>
@@ -77,11 +78,11 @@ function routine(){const c=P(),f=ui.fat||c.fat,m=ui.min||c.min;
    <div class="card"><span class="tag">Au programme · ${mn(total(ids))} min</span>${ids.map(id=>`<p class="co-li">${H(EXM[id].t)} <small>${mn(dur(EXM[id]))} min</small></p>`).join('')}
    <div class="row mt"><button class="main" data-co="go">Commencer</button></div></div>`}
 const COUL=['#F6D8D2','#FBF3D5','#DCEFE0','#E3EEF2','#ECE4F6'];
-const SZ=[['tout','Tout'],['nuque','Nuque'],['epaules','Épaules'],['dos','Dos'],['hanches','Hanches'],['jambes','Jambes'],['ventre','Détente']];
+const SZ=[['tout','Tout'],['psoas','Psoas'],['nuque','Nuque'],['epaules','Épaules'],['dos','Dos'],['hanches','Hanches'],['jambes','Jambes'],['ventre','Détente']];
 function idsSeance(x){return x[4].filter(id=>EXM[id]&&permis(EXM[id]))}
 function rond(fig,i){return `<span class="co-rond" style="background:${COUL[i%COUL.length]}" data-figr="${fig}"></span>`}
 function seances(){const f=ui.zf||'tout';let n=0;
-  const ok=x=>{const L=idsSeance(x);if(L.length<2)return false;if(f==='tout')return true;if(f==='ventre')return x[2]==='detente'||L.some(id=>EXM[id].cat==='apaiser');return x[3]===f||L.some(id=>EXM[id].z===f)};
+  const ok=x=>{const L=idsSeance(x);if(L.length<2)return false;if(f==='tout')return true;if(f==='ventre')return x[2]==='detente'||L.some(id=>EXM[id].cat==='apaiser');if(f==='psoas')return x[2]==='psoas'||L.filter(id=>EXM[id].ps).length>=2;return x[3]===f||L.some(id=>EXM[id].z===f)};
   const rows=C.RANGEES.map(([k,t])=>{const L=C.SEANCES.filter(x=>x[2]===k&&ok(x));if(!L.length)return '';
     return `<h3 class="co-rangee">${H(t)}</h3><div class="co-defile">${L.map(x=>{const ids=idsSeance(x);return `<button class="co-carte" data-co="seance" data-id="${x[0]}">${rond(ids[0],n++)}<b>${H(x[1])}</b><small>${mn(total(ids))} min</small></button>`}).join('')}</div>`}).join('');
   return `${back()}<div class="chips co-filtres">${SZ.map(([k,t])=>`<button data-co="zf" data-id="${k}" aria-pressed="${k===f}">${H(t)}</button>`).join('')}</div>
@@ -113,7 +114,7 @@ const PG=id=>C.PROGS.find(p=>p[0]===id);
 function progEnCours(){const c=P();let best=null;for(const p of C.PROGS){const s=c.progs[p[0]];if(!s||!s.start)continue;const n=p[3].findIndex((d,i)=>!s.done[i]);if(n<0)continue;if(!best||s.start>best.s)best={s:s.start,r:[p[0],p[1],n,p[3].length,p[3][n]]}}return best&&best.r}
 function progs(){const c=P();return `${back()}<p class="sub">${H("Sans matériel. Avance à ton rythme : tu peux faire un jour quand tu veux, et reprendre après une pause.")}</p>
   <div class="co-progs">${C.PROGS.map((p,i)=>{const s=c.progs[p[0]]||{},n=Object.keys(s.done||{}).length;return `<button class="co-pcarte" data-co="prog" data-id="${p[0]}" style="--fond:${['#DCEFE0','#F6D8D2','#E3EEF2','#FBF3D5','#ECE4F6'][i%5]}"><span class="co-pfig" data-figr="${PFIG[p[0]]||'bras_ciel'}"></span><span class="co-ptxt"><b>${H(p[1])}</b><small>${p[3].length} jours${n?' · '+n+' fait'+(n>1?'s':''):''}</small></span></button>`}).join('')}</div>`}
-const PFIG={derouiller:'pandiculation',tensions:'epaules_hausser',fluidite:'incl_laterale',jambes:'mollets',apaise:'ventre_respire'};
+const PFIG={psoas:'psoas_debout',derouiller:'pandiculation',tensions:'epaules_hausser',fluidite:'incl_laterale',jambes:'mollets',apaise:'ventre_respire'};
 function prog(id){const p=PG(id);if(!p)return progs();const s=P().progs[id]||{},done=s.done||{};const k=p[3].findIndex((d,i)=>!done[i]);
   return `${back()}<h2 class="co-h2">${H(p[1])}</h2><p class="sub">${H(p[2])}</p>
    ${id==='jambes'?`<div class="card co-alerte"><p>${H("Ce programme améliore le confort, il ne traite pas une maladie veineuse ou lymphatique. Lis d'abord la fiche « Jambes légères » : elle indique les signes qui doivent faire consulter rapidement.")}</p><button class="ghost" data-co="fiche" data-id="co-jambes">Lire la fiche</button></div>`:''}
@@ -220,7 +221,7 @@ if(box)box.addEventListener('click',e=>{const b=e.target.closest('[data-co]');if
   if(a==='routine'){ui.min=null;ui.fat=null;return page('routine')}
   if(a==='min'){ui.min=+b.dataset.n;return render()}if(a==='fat'){ui.fat=id;return render()}
   if(['seances','zones','progs','reglages','comprendre','securite'].includes(a))return page(a);
-  if(a==='zf'){ui.zf=id;return render()}if(a==='seance')return page('seance',id);
+  if(a==='zf'){ui.zf=id;return render()}if(a==='psoas'){ui.zf='psoas';return page('seances')}if(a==='seance')return page('seance',id);
   if(a==='zone'||a==='ex'||a==='prog'||a==='fiche')return page(a,id);
   if(a==='jour')return page('jour',[id,+b.dataset.n]);
   if(a==='fav'){save(c=>{if(c.fav[id])delete c.fav[id];else c.fav[id]=1});return render()}

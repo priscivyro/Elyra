@@ -37,5 +37,9 @@ const P={
  secouer:{v:'front',k:[{p:{f_bras_g:5,f_bras_d:-2,f_avbras_g:4},t:0.25,h:0},{p:{f_bras_g:-2,f_bras_d:5,f_avbras_d:-4,'f_bras_g.d':[0,-1.5]},t:0.25,h:0}]},
  balancement:{v:'front',k:[{p:{root:[-7,0],f_buste:2},t:2.6,h:0},{p:{root:[7,0],f_buste:-2},t:2.6,h:0}]},
  pandiculation:{v:'front',k:[{p:{}},{p:{f_bras_g:150,f_avbras_g:20,f_bras_d:-140,f_avbras_d:-30,f_tete:7,root:[0,-4]},t:4,h:1.5},{p:{},t:4.5,h:1}]},
+ psoas_debout:{v:'side',base:{s_bras:44,s_avbras:20},k:[{p:{}},{p:{root:[-6,10],s_cuisse:14,s_jambe:-18,s_cuisse_loin:-24,s_jambe_loin:6,s_pied_loin:16,s_buste:-2},t:3,h:1.2},{p:{root:[-9,12],s_cuisse:16,s_jambe:-20,s_cuisse_loin:-30,s_jambe_loin:6,s_pied_loin:20,s_buste:-5},t:2.5,h:2.5}]},
+ repos_constructif:{v:'sol',base:GP,k:[{p:{}},{p:{'o_buste.sy':1.025},t:3.5,h:0.5},{p:{},t:4,h:0.5}]},
+ marche_allongee:{v:'sol',base:GP,k:[{p:{},t:1.6,h:0.3},{p:{o_cuisse:-48,o_jambe:104},t:1.6,h:0.5},{p:{},t:1.6,h:0.3},{p:{o_cuisse_loin:-48,o_jambe_loin:104},t:1.6,h:0.5}]},
+ genou_assis:{v:'assis',k:[{p:{},t:1.6,h:0.3},{p:{a_cuisse:-14,a_jambe:12,a_pied:2},t:1.6,h:0.8}]},
  machoire:{v:'face_assise',base:{fa_bras_g:-14,'fa_bras_g.sy':.3,fa_avbras_g:-143,fa_bras_d:14,'fa_bras_d.sy':.3,fa_avbras_d:143},k:[{p:{}},{p:{fa_avbras_g:-139,fa_avbras_d:139},t:0.9,h:0}]}};
 return P;})();

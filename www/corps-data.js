@@ -47,23 +47,23 @@ const EX=[
  v:[["Assis{e}, les pieds bien posés.",6],["Laisse ta tête puis ton dos s\'enrouler doucement vers l\'avant, les bras pendants.",14],["Reste un instant, et respire.",10],["Remonte très lentement, la tête en dernier.",14],["Encore une fois, à ton rythme.",14]],
  fig:{b:'assis',k:[{},{tr:38,bd:0.9,hd:35,la:[12,4],ra:[10,2],t:4,h:2}]}},
 /* ---------- Lombaires et bassin ---------- */
-{id:'bascule',z:'dos',cat:'mobilite',pos:'sol',int:1,t:"Bascule du bassin",d:"Allongé{e}, les genoux pliés : plaquer doucement le bas du dos au sol, puis le creuser légèrement.",rep:"8 à 10 fois",prec:"Petit mouvement, sans soulever les fesses.",deb:"Fais-le adossé{e} à un mur, debout.",lim:['sol'],
+{id:'bascule',ps:1,z:'dos',cat:'mobilite',pos:'sol',int:1,t:"Bascule du bassin",d:"Allongé{e}, les genoux pliés : plaquer doucement le bas du dos au sol, puis le creuser légèrement.",rep:"8 à 10 fois",prec:"Petit mouvement, sans soulever les fesses.",deb:"Fais-le adossé{e} à un mur, debout.",lim:['sol'],
  v:[["Allongé{e} sur le dos, les genoux pliés, les pieds au sol.",8],["Plaque doucement le bas de ton dos contre le sol.",8],["Puis creuse-le légèrement.",8],["Continue ce petit balancement, lent et doux.",28],["Repose-toi.",6]],
  fig:{b:'sol',k:[{},{bd:-0.5,t:2.5,h:0.8},{bd:0.35,t:2.5,h:0.8}]}},
-{id:'genoux_poitrine',z:'dos',cat:'etirement',pos:'sol',int:1,t:"Genou vers la poitrine",d:"Allongé{e}, ramener un genou vers la poitrine en le tenant avec les mains, puis changer.",rep:"20 secondes de chaque côté",prec:"Tiens derrière la cuisse si tu as mal au genou.",deb:"Garde le pied posé et rapproche-le juste un peu.",lim:['sol'],
+{id:'genoux_poitrine',ps:1,z:'dos',cat:'etirement',pos:'sol',int:1,t:"Genou vers la poitrine",d:"Allongé{e}, ramener un genou vers la poitrine en le tenant avec les mains, puis changer.",rep:"20 secondes de chaque côté",prec:"Tiens derrière la cuisse si tu as mal au genou.",deb:"Garde le pied posé et rapproche-le juste un peu.",lim:['sol'],
  v:[["Allongé{e} sur le dos, les genoux pliés.",6],["Ramène le genou droit vers ta poitrine, tiens-le avec tes mains.",20],["Repose le pied, et ramène le genou gauche.",20],["Repose le pied et laisse ton dos se détendre.",8]],
  fig:{b:'sol',k:[{},{rl:[196,95,100],ra:[135,125],t:3,h:4},{t:2.5}]}},
-{id:'pont',z:'dos',cat:'mobilite',pos:'sol',int:2,t:"Le petit pont",d:"Allongé{e}, les genoux pliés : soulever doucement le bassin, puis le reposer en déroulant le dos.",rep:"6 à 8 fois",prec:"Soulève peu ; arrête si tu sens une douleur dans le dos.",deb:"Décolle seulement le bas du dos.",lim:['sol','dos'],
+{id:'pont',ps:1,z:'dos',cat:'mobilite',pos:'sol',int:2,t:"Le petit pont",d:"Allongé{e}, les genoux pliés : soulever doucement le bassin, puis le reposer en déroulant le dos.",rep:"6 à 8 fois",prec:"Soulève peu ; arrête si tu sens une douleur dans le dos.",deb:"Décolle seulement le bas du dos.",lim:['sol','dos'],
  v:[["Allongé{e}, les genoux pliés, les bras le long du corps.",6],["Soulève doucement le bassin, juste un peu.",10],["Repose-le lentement, en déroulant le dos.",10],["Continue, à ton rythme.",24],["Repose-toi.",6]],
  fig:{b:'sol',k:[{},{hip:[104,161],tr:-108,ll:[105,3,95],rl:[106,2,95],t:3,h:1.2}]}},
 /* ---------- Hanches ---------- */
-{id:'cercles_bassin',z:'hanches',cat:'mobilite',pos:'debout',int:1,t:"Cercles du bassin",d:"Debout, les mains sur les hanches, dessiner de petits cercles avec le bassin.",rep:"5 cercles dans chaque sens",prec:"Les genoux restent souples.",deb:"Fais de petits mouvements d\'avant en arrière.",lim:[],
+{id:'cercles_bassin',ps:1,z:'hanches',cat:'mobilite',pos:'debout',int:1,t:"Cercles du bassin",d:"Debout, les mains sur les hanches, dessiner de petits cercles avec le bassin.",rep:"5 cercles dans chaque sens",prec:"Les genoux restent souples.",deb:"Fais de petits mouvements d\'avant en arrière.",lim:[],
  v:[["Debout, les pieds écartés, les mains sur les hanches.",6],["Dessine de petits cercles avec ton bassin, dans un sens.",20],["Puis dans l\'autre sens.",20],["Reviens au centre.",4]],
  fig:{v:'front',b:'debout_f',k:[{hip:[100,118],la:[40,-60],ra:[40,-60],t:1.4,h:0},{hip:[106,118],tr:-4,ll:[7,7],rl:[-3,-3],la:[40,-60],ra:[40,-60],t:1.4,h:0},{hip:[100,120],la:[40,-60],ra:[40,-60],t:1.4,h:0},{hip:[94,118],tr:4,ll:[-3,-3],rl:[7,7],la:[40,-60],ra:[40,-60],t:1.4,h:0}]}},
-{id:'fente_douce',z:'hanches',cat:'etirement',pos:'genou',int:2,t:"Ouvrir l\'avant de la hanche",d:"Un genou au sol, l\'autre pied devant : avancer doucement le bassin pour étirer l\'avant de la hanche.",rep:"20 secondes de chaque côté",prec:"Un coussin sous le genou. Le genou avant reste au-dessus de la cheville.",deb:"Fais-le debout, un pied en arrière, en t\'appuyant au dossier d\'une chaise.",lim:['genoux','sol'],
+{id:'fente_douce',ps:1,z:'hanches',cat:'etirement',pos:'genou',int:2,t:"Ouvrir l\'avant de la hanche",d:"Un genou au sol, l\'autre pied devant : avancer doucement le bassin pour étirer l\'avant de la hanche.",rep:"20 secondes de chaque côté",prec:"Un coussin sous le genou. Le genou avant reste au-dessus de la cheville.",deb:"Fais-le debout, un pied en arrière, en t\'appuyant au dossier d\'une chaise.",lim:['genoux','sol'],
  v:[["Un genou au sol sur un coussin, l\'autre pied devant toi.",8],["Avance doucement le bassin, le buste droit.",20],["Reviens, et change de jambe.",8],["Avance doucement le bassin de ce côté.",20],["Reviens.",4]],
  fig:{b:'genou',k:[{},{hip:[104,154],tr:-4,rl:[90,-14,90],ll:[-36,-90,-90],t:3,h:2.5}]}},
-{id:'genou_lever',z:'hanches',cat:'mobilite',pos:'debout',int:1,t:"Lever le genou",d:"Debout, en tenant un appui, lever un genou devant soi puis le reposer.",rep:"6 fois par jambe",prec:"Tiens toujours un appui stable, comme le dossier d\'une chaise.",deb:"Lève le genou à peine.",lim:['equilibre'],
+{id:'genou_lever',ps:1,z:'hanches',cat:'mobilite',pos:'debout',int:1,t:"Lever le genou",d:"Debout, en tenant un appui, lever un genou devant soi puis le reposer.",rep:"6 fois par jambe",prec:"Tiens toujours un appui stable, comme le dossier d\'une chaise.",deb:"Lève le genou à peine.",lim:['equilibre'],
  v:[["Debout, une main sur un appui stable.",6],["Lève doucement le genou droit, puis repose le pied.",10],["Continue avec la même jambe.",14],["Puis l\'autre jambe.",24]],
  fig:{b:'debout',p:'appui',k:[{ra:[55,62]},{ra:[55,62],rl:[70,0,90],t:2,h:1}]}},
 /* ---------- Jambes et chevilles ---------- */
@@ -117,7 +117,20 @@ const EX=[
  fig:{v:'front',b:'debout_f',k:[{},{la:[160,170],ra:[150,165],sh:4,hd:6,hip:[100,116],t:4,h:1.5},{t:4.5,h:1}]}},
 {id:'machoire',z:'nuque',cat:'apaiser',pos:'assis',int:1,t:"Relâcher la mâchoire",d:"Desserrer les dents, laisser la langue se poser, masser doucement les joues près des oreilles.",rep:"1 minute",prec:"Doux, sans pression forte.",deb:"Desserre simplement les dents.",lim:[],
  v:[["Desserre doucement les dents, les lèvres peuvent rester fermées.",10],["Laisse ta langue se poser au fond de ta bouche.",10],["Du bout des doigts, masse tes joues, près des oreilles, par petits cercles.",20],["Relâche ton visage tout entier.",10]],
- fig:{b:'assis',k:[{ra:[60,-150],la:[62,-146]},{ra:[56,-140],la:[58,-138],t:0.9,h:0}]}}];
+ fig:{b:'assis',k:[{ra:[60,-150],la:[62,-146]},{ra:[56,-140],la:[58,-138],t:0.9,h:0}]}},
+/* ---------- Psoas ---------- */
+{id:'psoas_debout',z:'hanches',cat:'etirement',ps:1,pos:'debout',int:1,t:"Étirement du psoas debout",d:"Debout, une main sur un appui, un pied en arrière : rentrer doucement le bassin, comme pour ramener le pubis vers le nombril. L'étirement se sent à l'avant de la hanche de la jambe arrière.",rep:"20 à 30 secondes de chaque côté",prec:"Garde le dos long, sans le creuser. Toujours près d'un appui stable. Doux, jamais douloureux.",deb:"Fais un tout petit pas en arrière, et rentre juste un peu le bassin.",lim:['equilibre'],
+ v:[["Debout, une main sur un appui stable.",6],["Recule le pied droit d'un petit pas, le talon peut se décoller.",10],["Rentre doucement le bassin, comme pour ramener le pubis vers le nombril.",14],["Reste ainsi, et respire tranquillement. Tu sens l'avant de la hanche s'ouvrir.",16],["Reviens, et change de jambe.",8],["Recule l'autre pied, rentre doucement le bassin, et respire.",22],["Reviens les pieds côte à côte.",4]],
+ fig:{b:'debout',k:[{},{ll:[-20,-10,90],rl:[10,10,90],t:3,h:3}]}},
+{id:'repos_constructif',z:'ventre',cat:'apaiser',ps:1,pos:'sol',int:1,t:"Le repos constructif",d:"Allongé{e} sur le dos, les genoux pliés et les pieds posés au sol, écartés de la largeur du bassin. On ne fait rien : on laisse le sol porter le dos et le bassin.",rep:"2 à 5 minutes",prec:"Un coussin sous la tête si besoin. Pour te relever, passe d'abord sur le côté.",deb:"Un coussin sous les genoux si c'est plus confortable.",lim:['sol'],
+ v:[["Allonge-toi sur le dos, les genoux pliés, les pieds posés au sol.",10],["Laisse tes genoux se reposer l'un contre l'autre si c'est plus confortable.",14],["Le sol porte ton dos et ton bassin. Tu n'as rien à faire.",20],["Laisse ton attention se poser sur un bruit autour de toi, ou sur une pensée agréable.",22],["Reste encore un moment.",20],["Pour te relever, roule doucement sur le côté.",8]],
+ fig:{b:'sol',k:[{}]}},
+{id:'marche_allongee',z:'hanches',cat:'mobilite',ps:1,pos:'sol',int:1,t:"La marche allongée",d:"Allongé{e}, les genoux pliés : décoller un pied de quelques centimètres en remontant le genou, le reposer, puis l'autre. Le bas du dos reste tranquille.",rep:"6 à 8 fois de chaque côté",prec:"Mouvement petit et lent ; le dos ne se creuse pas.",deb:"Fais seulement glisser le pied sur le sol, sans le soulever.",lim:['sol'],
+ v:[["Allongé{e} sur le dos, les genoux pliés, les pieds au sol.",8],["Décolle doucement le pied droit, le genou remonte un peu.",8],["Repose-le, puis décolle le pied gauche.",8],["Continue ainsi, lentement, comme une marche très douce.",30],["Repose les deux pieds, et relâche.",6]],
+ fig:{b:'sol',k:[{}]}},
+{id:'genou_assis',z:'hanches',cat:'mobilite',ps:1,pos:'assis',int:1,t:"Lever le genou, assis{e}",d:"Assis{e} au bord de la chaise, le dos long : soulever doucement un genou de quelques centimètres, puis le reposer. Le psoas travaille sans forcer.",rep:"6 à 8 fois de chaque côté",prec:"Garde le dos droit, sans te pencher en arrière.",deb:"Soulève juste le talon, la pointe du pied reste au sol.",lim:[],
+ v:[["Assis{e} au bord de la chaise, le dos long, les pieds bien posés.",8],["Soulève doucement le genou droit, juste un peu.",8],["Repose le pied.",6],["Continue, à ton rythme, puis change de jambe.",30],["Repose les deux pieds, et relâche.",6]],
+ fig:{b:'assis',k:[{}]}}];
 
 /* Séances toutes prêtes (comme une bibliothèque audio) : [id, titre, rangée, zone principale, exercices] */
 const SEANCES=[
@@ -138,8 +151,11 @@ const SEANCES=[
  ['s_secouer','Secouer la tension','detente','global',['secouer','epaules_hausser','balancement']],
  ['s_jambes','Jambes légères','jambes','jambes',['pompe_chevilles','chevilles_cercles','mollets','marche_place']],
  ['s_jambes_soir','Jambes lourdes, le soir','jambes','jambes',['massage_pieds','chevilles_cercles','jambes_surelevees']],
- ['s_marche','Marcher en conscience','jambes','jambes',['marche_place','marche_consciente']]];
-const RANGEES=[['quotidien','Routines du quotidien'],['tensions','Libérer les tensions'],['mobilite','Mobilité et fluidité'],['detente','Détente et apaisement'],['jambes','Jambes légères']];
+ ['s_marche','Marcher en conscience','jambes','jambes',['marche_place','marche_consciente']],
+ ['s_psoas_doux','Psoas en douceur','psoas','hanches',['repos_constructif','bascule','marche_allongee','genoux_poitrine']],
+ ['s_psoas_assise','Après une journée assis{e}','psoas','hanches',['genou_assis','psoas_debout','cercles_bassin','marche_consciente']],
+ ['s_psoas_hanches',"Ouvrir l'avant des hanches",'psoas','hanches',['psoas_debout','fente_douce','pont','repos_constructif']]];
+const RANGEES=[['quotidien','Routines du quotidien'],['psoas','Le psoas'],['tensions','Libérer les tensions'],['mobilite','Mobilité et fluidité'],['detente','Détente et apaisement'],['jambes','Jambes légères']];
 /* Routines de base : [minutes, blocs [[secondes, zones, catégories préférées]]] */
 const ROUTINES={
  5:[[60,['apaiser'],['apaiser']],[90,['nuque','epaules'],['mobilite']],[90,['dos'],['mobilite']],[60,['jambes'],['jambes']]],
@@ -170,6 +186,13 @@ const FICHES=[
   ['Sans hypervigilance',"Ici, on ne te demande pas de scanner ton corps à la recherche de tensions ou de symptômes. L\'attention se pose sur le mouvement que tu fais, puis elle repart vers ta journée. Si un exercice te pousse à t\'observer, choisis-en un autre, plus actif."],
   ['Dans ELYRA',"Le programme « Retrouver ma liberté intérieure » t\'aide si la surveillance du corps prend trop de place."]],
   ['Manzoni GM et al. (2008). Relaxation training for anxiety: a ten-years systematic review with meta-analysis. BMC Psychiatry, 8, 41.']],
+ ['co-psoas','Le psoas, ce qu\'on sait vraiment',"Le muscle qui relie le dos et les jambes, sans les légendes.",[
+  ['Ce que c\'est',"Le psoas est un muscle profond qui part des vertèbres lombaires et descend jusqu'au haut de la cuisse. Avec le muscle iliaque, il forme l'ilio-psoas : il plie la hanche (lever le genou, monter une marche) et participe à la stabilité du bas du dos et du bassin."],
+  ['Pourquoi il se raidit',"Quand on reste longtemps assis{e}, la hanche reste pliée et le psoas reste en position courte. Se lever souvent, marcher et étirer doucement l'avant de la hanche aident à garder de la souplesse."],
+  ['Ce que dit la recherche',"Les études sur les étirements des fléchisseurs de la hanche sont encore peu nombreuses. Une revue de 2023 trouve un petit bénéfice à court terme, avec un niveau de preuve très faible, quand on combine étirements de la hanche et exercices pour le dos chez les personnes qui ont mal au bas du dos. Étirer en douceur 30 à 60 secondes ne semble pas nuire."],
+  ['Les légendes',"On lit souvent que le psoas serait le « muscle de l'âme » qui stockerait les émotions, les traumatismes ou les toxines. Ce n'est pas démontré. Le stress peut augmenter les tensions musculaires en général, et bouger en douceur peut apaiser, mais aucun exercice ne « libère » un traumatisme enfermé dans un muscle."],
+  ['Quand demander conseil',"Une douleur au pli de l'aine qui persiste, qui s'aggrave, avec de la fièvre, une boiterie ou après une chute, mérite l'avis d'un médecin ou d'un kinésithérapeute."]],
+  ['Ceballos-Laita L. et al. (2023). The effectiveness of hip interventions in patients with low-back pain: a systematic review and meta-analysis. Brazilian Journal of Physical Therapy, 27, 100502.','Konrad A. et al. (2021). The influence of stretching the hip flexor muscles on performance parameters. A systematic review with meta-analysis. Int J Environ Res Public Health, 18(4), 1936.']],
  ['co-hydratation','L\'hydratation et les habitudes',"Ce qui compte vraiment, sans promesse miracle.",[
   ['Ce que dit la recherche',"Boire suffisamment, surtout de l\'eau, est utile à la santé générale. Les besoins varient selon la personne, la chaleur et l\'activité ; la soif et des urines claires sont de bons repères. Aucun aliment, aucune boisson, aucun complément n\'a montré qu\'il « répare » ou « hydrate » les fascias."],
   ['Ce qui aide',"Une alimentation variée, du sommeil, du mouvement régulier, et des pauses pour bouger quand on reste longtemps assis{e}."],
@@ -198,6 +221,14 @@ const PROGS=[
   J('Le repos jambes en hauteur',"Le soir, un moment les jambes surélevées, pour le confort.",10,['jambes'],['jambes_surelevees','pompe_chevilles']),J('Mollets',"On active un peu plus les mollets, avec un appui.",10,['jambes'],['mollets','chevilles_cercles','marche_place']),
   J('Les pieds',"Les pieds aussi ont besoin de bouger.",5,['jambes'],['massage_pieds','chevilles_cercles','pompe_chevilles']),J('Tout le bas du corps',"Hanches et jambes ensemble.",10,['jambes','hanches']),
   J('Marche consciente',"Une marche lente, attentive, dehors si possible.",10,['jambes'],['marche_consciente','pompe_chevilles']),J('Ta routine jambes',"Garde les gestes qui te conviennent pour tes journées.",10,['jambes'])]],
+ ['psoas','Psoas en douceur','7 jours pour l\'avant des hanches et le bas du dos.',[
+  J('Le repos constructif',"Aujourd'hui, juste te poser : le sol porte ton dos. Lis aussi la fiche « Le psoas, ce qu'on sait vraiment ».",5,['hanches'],['repos_constructif','bascule']),
+  J('Le bassin qui bouge',"De petits mouvements du bassin, lents et doux.",5,['hanches'],['bascule','marche_allongee','repos_constructif']),
+  J('Après la chaise',"Si tu es resté{e} longtemps assis{e}, ces mouvements ouvrent l'avant des hanches.",10,['hanches'],['genou_assis','psoas_debout','cercles_bassin','marche_consciente']),
+  J('Repos actif',"Une séance très courte : le repos fait partie du progrès.",5,['hanches'],['repos_constructif','genoux_poitrine']),
+  J("L'avant de la hanche","On étire un peu plus longtemps, toujours sans douleur.",10,['hanches'],['psoas_debout','fente_douce','bascule','repos_constructif']),
+  J('Le petit pont',"Le pont renforce doucement l'arrière des hanches, qui travaille en équipe avec le psoas.",10,['hanches'],['marche_allongee','pont','genoux_poitrine','repos_constructif']),
+  J('Ta routine psoas',"Garde les mouvements qui te font du bien, surtout après une journée assis{e}.",10,['hanches'],['genou_assis','psoas_debout','pont','repos_constructif'])]],
  ['apaise','Corps apaisé','7 jours de détente somatique, de respiration confortable et de mouvements doux.',[
   J('Le ventre qui respire',"Pas de technique : juste une main posée, et la respiration qui se fait toute seule.",5,['ventre'],['ventre_respire','epaules_hausser','balancement']),
   J('Relâcher la mâchoire',"Une mâchoire détendue, c\'est souvent tout le visage qui se pose.",5,['nuque'],['machoire','nuque_incl','ventre_respire']),
