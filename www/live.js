@@ -33,7 +33,12 @@ function ElyraFace(host,opt){opt=opt||{};if(opt.mascot&&window.ElyraMascotte)ret
   const root=host.querySelector('.fl'),head=root.querySelector('.fl-head'),body=root.querySelector('.fl-body'),mouth=root.querySelector('.fl-mouth');
   const eyes=[...root.querySelectorAll('.fl-eye')],pup=[...root.querySelectorAll('.fl-pupil')],bl=root.querySelector('.fl-bl'),br=root.querySelector('.fl-br');
   const P=opt.photo?(()=>{const svg=host.querySelector('.fl-svg'),d=document.createElement('div');d.className='fl-svg fl-photo';d.setAttribute('role','img');d.setAttribute('aria-label',opt.label||'Le visage d’ELYRA');
-    const im=document.createElement('img');im.src=opt.photo;im.alt='';d.appendChild(im);svg.replaceWith(d);return im})():null;
+    const im=document.createElement('img');im.src=opt.photo;im.alt='';
+    if(opt.perso){/* le personnage de Priscilla : paupières et bouche posées sur le portrait (coordonnées sur 512 px) */
+      const w=document.createElement('div');w.className='fl-pw';w.appendChild(im);const pc=(v)=>(v/5.12).toFixed(2)+'%';
+      const el=(cls,x,y,ww,hh)=>{const e=document.createElement('i');e.className=cls;Object.assign(e.style,{left:pc(x-ww/2),top:pc(y-hh/2),width:pc(ww),height:pc(hh)});w.appendChild(e);return e};
+      w._lids=[el('fl-lid',215,196,50,30),el('fl-lid',300,196,50,30)];w._bouche=el('fl-bouche',258,266,30,16);d.appendChild(w);svg.replaceWith(d);return w}
+    d.appendChild(im);svg.replaceWith(d);return im})():null;
   const S={state:'idle',mouth:0,target:0,ex:EXPR.doux,cur:{s:.65,b:0,t:0},blinkAt:0,blink:0,gaze:[0,0],gazeT:[0,0],gazeAt:0,talk:null,raf:0,t0:performance.now(),dead:false};
   const mp=(o,s)=>{const w=15+s*3,cy=-s*3.2,up=-o*2.5+s*1.2,lo=o*13+s*4.2+1.8;return `M${-w} ${cy}Q0 ${up} ${w} ${cy}Q0 ${lo} ${-w} ${cy}Z`};
   function frame(now){if(S.dead)return;if(root.offsetParent===null&&!root.closest('.conv.on')){S.raf=0;setTimeout(()=>{if(!S.dead)S.raf=requestAnimationFrame(frame)},600);return}const t=(now-S.t0)/1000,rm=RM();
@@ -56,7 +61,8 @@ function ElyraFace(host,opt){opt=opt||{};if(opt.mascot&&window.ElyraMascotte)ret
     if(!rm){const tilt=S.state==='listen'?2.2:S.state==='think'?-1.5:0;const r=Math.sin(t*.55)*1.1+tilt+(S.state==='speak'?Math.sin(t*2.1)*.6:0);
       head.setAttribute('transform',`rotate(${r.toFixed(2)} 120 170) translate(0 ${(Math.sin(t*.9)*.8).toFixed(2)})`);body.setAttribute('transform',`translate(0 ${(Math.sin(t*.9)*1.2).toFixed(2)})`)}
     if(P){const k=rm?0:1,r=(Math.sin(t*.55)*.8+(S.state==='listen'?1.5:S.state==='think'?-1:0))*k;
-      P.style.transform=`translateY(${(Math.sin(t*.9)*1.4*k).toFixed(2)}px) rotate(${r.toFixed(2)}deg) scale(${(1.03+S.mouth*.02*k).toFixed(4)})`;root.style.setProperty('--talk',S.mouth.toFixed(3))}
+      P.style.transform=`translateY(${(Math.sin(t*.9)*1.4*k).toFixed(2)}px) rotate(${r.toFixed(2)}deg) scale(${(1.03+S.mouth*.02*k).toFixed(4)})`;root.style.setProperty('--talk',S.mouth.toFixed(3));
+      if(P._lids){P._lids.forEach(l=>l.style.transform=`scaleY(${(bk*.98).toFixed(3)})`);const o=Math.max(0,Math.min(1,S.mouth));P._bouche.style.transform=`scale(${(.55+o*.45).toFixed(3)},${o.toFixed(3)})`;P._bouche.style.opacity=o>.04?1:0}}
     S.raf=requestAnimationFrame(frame)}
   S.raf=requestAnimationFrame(frame);
   return{el:root,

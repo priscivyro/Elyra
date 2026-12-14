@@ -1254,3 +1254,9 @@ body.co-lock{overflow:hidden}
 
 canvas.cf-pantin{display:block;width:100%;height:100%}
 .co-rond canvas.cf-pantin{transform:scale(1.12) translateY(5%)}
+
+.fl-pw{position:relative;width:100%;height:100%;transform-origin:50% 60%;will-change:transform}.fl-pw img{transform:none!important}
+.fl-lid{position:absolute;border-radius:50% 50% 45% 45%;background:linear-gradient(#EDBB9C,#F3C7AA);transform:scaleY(0);transform-origin:50% 0;border-bottom:2px solid #3A2A2A;box-sizing:border-box}
+.fl-bouche{position:absolute;border-radius:45% 45% 50% 50%;background:radial-gradient(ellipse at 50% 35%,#6B2C33 0 55%,#9B4A50 70%,#C9787A);transform:scale(.55,0);opacity:0;transition:opacity .08s}
+.masc-perso{width:100%;height:100%;border-radius:50%;cursor:pointer}.masc-perso .fl-ring{inset:-5px}
+.eftd .ep circle{stroke:#fff;stroke-width:1.4;opacity:.92}.eftd .box{stroke:#fff;stroke-width:2}

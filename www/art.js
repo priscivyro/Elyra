@@ -103,16 +103,15 @@ function scene(cat,key){const p=PAL[cat]||PAL.stress;const h=hash(key||cat),r=rn
  return `<svg class="art" viewBox="0 0 120 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p.s1}"/><stop offset="1" stop-color="${p.s2}"/></linearGradient></defs>
  <rect width="120" height="120" fill="url(#${id})"/>${body}</svg>`}
 
-/* ---- schéma EFT (dessin original) ---- */
-const PTS={MK:[27,58],ST:[124,42],DS:[132,80],CO:[160,92],SO:[142,104],SN:[124,115],ME:[124,131],CL:[138,186],SB:[188,218]};
+/* ---- schéma EFT : le personnage de Priscilla (portrait et main posée sur le genou) ---- */
+const PTS={MK:[24,42],ST:[120,31],DS:[135,86],CO:[152,102],SO:[141,114],SN:[121,124.5],ME:[121,144],CL:[139,181],SB:[174,238]};
 function eft(active){const pt=(k)=>{const [x,y]=PTS[k];const on=k===active;
   return `<g class="ep${on?' on':''}" data-pt="${k}">${on?`<circle cx="${x}" cy="${y}" r="10" class="halo"/>`:''}<circle cx="${x}" cy="${y}" r="${on?5:3.6}"/></g>`};
+ const id='ef'+(++uid);
  return `<svg class="eftd" viewBox="0 0 240 250" role="img" aria-label="Schéma des points de tapotement">
- <g class="line"><path d="M54 250 C58 200 84 182 108 172 M140 172 C164 182 190 200 194 250"/><path d="M110 146 L108 172 M138 146 L140 172"/>
- <ellipse cx="124" cy="94" rx="42" ry="53"/><path d="M84 82 C80 46 104 34 126 36 C150 36 170 52 164 86 C158 66 140 58 122 62 C104 60 92 68 84 82Z" class="hair"/>
- <path d="M104 80 q8 -4 15 -1 M129 79 q7 -3 15 1"/><path d="M106 92 q6 4 12 0 M130 92 q6 4 12 0"/><path d="M124 96 v12 q-3 2 -5 1"/><path d="M114 124 q10 6 20 0"/>
- <path d="M96 184 q14 -6 24 -2 M128 182 q12 -4 24 2"/><path d="M180 196 C186 206 190 216 190 228"/>
- <g transform="translate(8 8)"><rect x="0" y="0" width="64" height="88" rx="16" class="box"/><path d="M18 78 V46 C18 40 14 34 14 28 V18 C14 14 20 14 20 18 V30 M20 26 V12 C20 8 26 8 26 12 V28 M26 24 V10 C26 6 32 6 32 10 V28 M32 26 V14 C32 10 38 10 38 14 V40 C42 34 48 34 48 38 C44 48 40 56 36 62 V78"/></g></g>
+ <defs><clipPath id="${id}"><rect x="0" y="0" width="240" height="250" rx="18"/></clipPath><clipPath id="${id}m"><rect x="6" y="6" width="72" height="72" rx="14"/></clipPath></defs>
+ <g clip-path="url(#${id})"><rect width="240" height="250" fill="#EEE6F2"/><image href="personnage-elyra.jpg" x="0" y="10" width="240" height="240" preserveAspectRatio="xMidYMid slice"/></g>
+ <image href="personnage-main.jpg" x="6" y="6" width="72" height="72" clip-path="url(#${id}m)"/><rect x="6" y="6" width="72" height="72" rx="14" class="box" fill="none"/>
  ${Object.keys(PTS).map(pt).join('')}</svg>`}
 
 window.ElyraArt={scene,eft,points:PTS};

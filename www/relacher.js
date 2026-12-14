@@ -177,7 +177,7 @@ function render(){const box=$('#relBox');if(!box)return;const S=R();
   <div class="card"><h3>Mes réponses de départ</h3><p class="sub">Elles servent à adapter le programme. Tu peux les refaire si les choses ont changé.</p><button class="ghost mt" data-rel="reeval">Refaire l'évaluation</button></div>
   <p class="note">${esc(PREC)}</p>`;
   mascot('#relM','ecoute')}
-function mascot(sel,state){try{const el=$(sel);if(el&&window.ElyraMascotte)window.ElyraMascotte.create(el,state||'repos')}catch(e){}}
+function mascot(sel,state){try{const el=$(sel);if(!el)return;const A=window.ElyraApp;if(A&&A.compagnon)A.compagnon(el,state||'repos');else if(window.ElyraMascotte)window.ElyraMascotte.create(el,state||'repos')}catch(e){}}
 
 function renderEval(box){const ans=st.ans;
   box.innerHTML=`<div class="card rel-top"><div class="row" style="gap:14px;flex-wrap:nowrap;align-items:center"><div class="rel-m" id="relM"></div><div><h2>Faisons connaissance avec ton corps</h2><p class="sub">Quelques questions pour adapter le programme. Il n'y a pas de bonne réponse.</p></div></div></div>

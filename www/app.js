@@ -199,7 +199,7 @@ function tileHTML(ex){const [k,v]=ex.split(':');const lab=EX[ex];
 function renderHome(){const h=new Date().getHours();const nm=ST.prof.name?' '+ST.prof.name:'';
   $('#hello').textContent=(h<5?'Bonne nuit':h<12?'Bonjour':h<18?'Bon après-midi':'Bonsoir')+nm;
   $('#hero').className='hero t-'+slot();
-  if(window.ElyraMascotte&&!$('#homeMasc .masc')){const hm=ElyraMascotte.create($('#homeMasc'),'repos');hm.svg.setAttribute('aria-label','ELYRA, touche-la pour dire bonjour');
+  if((window.ElyraMascotte||window.ElyraFace)&&!$('#homeMasc .masc')){const hm=compagnon($('#homeMasc'),'repos');hm.svg.setAttribute('aria-label','ELYRA, touche-la pour dire bonjour');
     hm.svg.addEventListener('click',()=>{const l=TAPS();bubble(l[Math.floor(Math.random()*l.length)])});setTimeout(()=>bubble(greet()),700)}
   const wd=new Date().getDay();renderBilan($('#homeBilan'),true);if(!(wd===0||wd===1))$('#homeBilan').innerHTML='';
   const hr=new Date().getHours();$('#homeNight').innerHTML=hr<5||hr>=23?`<div class="card nightc"><span class="tag lav">La nuit</span><h3 class="mt">${esc(G(hr<5?'Réveillé{e} cette nuit ?':'Pas encore endormi{e} ?'))}</h3><p class="sub">Un écran sombre et calme, pour te reposer sans pression.</p><button class="main mt" data-ex="nuit:1">Ouvrir l'écran de nuit</button></div>`:'';
@@ -218,7 +218,7 @@ async function prepare(u){await copyThen(`J'ai bientôt quelque chose qui m'inqu
 
 /* ============ ELYRA (lien) ============ */
 let elyFace=null;
-function renderElyra(){if(!elyFace&&window.ElyraFace){elyFace=ElyraFace($('#elyFace'),{photo:faceSrc(),mascot:isMascot()});elyFace.expr('sourire')}$('#elyLiveNote').innerHTML=VOIX_URL()?'':'Pas encore activée : il faut un compte Cloudflare gratuit, une seule fois. <a href="https://github.com/priscivyro/Elyra#activer-la-conversation-%C3%A0-voix-haute" target="_blank" rel="noopener">Voir le guide</a>. En attendant, le bouton ouvre la conversation dans Claude.';$('#modes').innerHTML=C.modes.map(([k,n,d])=>`<a class="item" style="text-decoration:none;color:inherit" data-mode="${k}"><span class="go">${covHTML(k==='apaise'?'sos':k==='nuit'?'sommeil':k==='apprendre'?'histoire':k==='encourage'?'confiance':k==='comprend'?'visu':k==='accompagne'?'corps':'stress')}<span><h3>${esc(n)}</h3><p>${esc(d)}</p></span></span></a>`).join('');
+function renderElyra(){if(!elyFace&&window.ElyraFace){elyFace=ElyraFace($('#elyFace'),{photo:faceSrc(),perso:isPerso(),mascot:isMascot()});elyFace.expr('sourire')}$('#elyLiveNote').innerHTML=VOIX_URL()?'':'Pas encore activée : il faut un compte Cloudflare gratuit, une seule fois. <a href="https://github.com/priscivyro/Elyra#activer-la-conversation-%C3%A0-voix-haute" target="_blank" rel="noopener">Voir le guide</a>. En attendant, le bouton ouvre la conversation dans Claude.';$('#modes').innerHTML=C.modes.map(([k,n,d])=>`<a class="item" style="text-decoration:none;color:inherit" data-mode="${k}"><span class="go">${covHTML(k==='apaise'?'sos':k==='nuit'?'sommeil':k==='apprendre'?'histoire':k==='encourage'?'confiance':k==='comprend'?'visu':k==='accompagne'?'corps':'stress')}<span><h3>${esc(n)}</h3><p>${esc(d)}</p></span></span></a>`).join('');
   $$('#modes a').forEach(a=>linkChat(a,a.dataset.mode));linkChat($('#talkHome'),'ecoute')}
 
 /* ============ RESPIRATION ============ */
@@ -293,7 +293,7 @@ function showReflect(note,emos){const box=$('#jRefl');if(!box)return;const pool=
   const q=G(pool[Math.floor(Math.random()*pool.length)]),ai=!!(note&&VOIX_URL());
   box.hidden=false;box.innerHTML=`<div class="row" style="gap:12px;align-items:center;flex-wrap:nowrap"><div class="rmasc" id="rMasc"></div><div style="flex:1"><span class="tag lav">Une piste pour toi</span><p class="rq mt" id="rQ">${esc(q)}</p></div></div>
    <div class="row mt"><button class="ghost" id="rAns">Y répondre</button>${ai?'<button class="ghost" id="rAI">Une piste personnalisée</button>':''}<button class="ghost" id="rX">Plus tard</button></div>${ai?'<p class="note">La piste personnalisée envoie ta note au serveur ELYRA, le temps de répondre. Rien n’y est gardé.</p>':''}`;
-  const M=window.ElyraMascotte?ElyraMascotte.create($('#rMasc'),'reconfort'):null;
+  const M=compagnon($('#rMasc'),'reconfort');
   $('#rAns').onclick=()=>{$('#jPrompt').textContent=$('#rQ').textContent;box.hidden=true;$('#jNote').focus();$('#jForm').scrollIntoView({behavior:'smooth',block:'start'})};
   $('#rX').onclick=()=>{box.hidden=true};
   if(ai)$('#rAI').onclick=async()=>{const b=$('#rAI');b.disabled=true;b.textContent='ELYRA réfléchit…';M&&M.set('reflexion');const ac=new AbortController(),to=setTimeout(()=>ac.abort(),15000);
@@ -317,7 +317,7 @@ function bilan(){const now=Date.now(),wk=ST.items.filter(x=>now-x.t<7*DAY),pw=ST
 function renderBilan(box,compact){if(!box)return;const b=bilan();
   if(compact){if(b.empty){box.innerHTML='';return}box.innerHTML=`<a class="card bilanh" href="#progres"><div class="bmini" data-bm></div><div><span class="tag lav">Bilan de la semaine</span><h3 class="mt">${esc(b.title)}</h3><p class="sub">${esc(b.L[0])}${b.L.length>1?' · et plus encore':''}</p></div></a>`}
   else box.innerHTML=`<div class="row" style="gap:12px;align-items:center;flex-wrap:nowrap"><div class="bmini" data-bm></div><div><span class="tag lav">Bilan de la semaine</span><h2 class="mt">${esc(b.title)}</h2></div></div>${b.L.length?`<ul class="vict">${b.L.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${b.mood?`<p class="sub mt">${esc(b.mood)}</p>`:''}`;
-  const h=box.querySelector('[data-bm]');if(h&&window.ElyraMascotte)ElyraMascotte.create(h,b.st)}
+  const h=box.querySelector('[data-bm]');if(h)compagnon(h,b.st)}
 
 /* ============ EFT ============ */
 const EFTP=Object.fromEntries((C.eftPoints||[]).map(p=>[p[0],p]));
@@ -455,7 +455,7 @@ function openSOS(){$('#rate').classList.remove('on');if(brMain.on)brMain.stop(fa
 function closeSOS(){$('#sos').classList.remove('overlock');toolStop();if(sosBr.b&&sosBr.b.on)sosBr.b.stop(false);stopVoice();$('#sos').classList.remove('on');document.body.style.overflow=''}
 function sosStart(){sosSit=null;sosUsed=[];sosRender(`<div class="sosm" id="sosMasc"></div><h2 id="sosT">Je suis là.</h2><p class="quote mt">Tu as bien fait d'ouvrir ELYRA. On va y aller doucement, une chose à la fois.</p>
   <p class="mt" style="font-weight:600">Qu'est-ce qui se passe pour toi ?</p><div class="sitg">${Object.entries(SOSIT).map(([k,s])=>`<button class="opt" data-sit="${k}"><b>${esc(G(s.n))}</b></button>`).join('')}</div>
-  <button class="opt noir" data-noir="1"><b>J'ai des pensées très sombres</b><span>Des personnes sont là pour t'écouter, 24 h sur 24</span></button>`,false);if(window.ElyraMascotte&&$('#sosMasc'))ElyraMascotte.create($('#sosMasc'),'reconfort')}
+  <button class="opt noir" data-noir="1"><b>J'ai des pensées très sombres</b><span>Des personnes sont là pour t'écouter, 24 h sur 24</span></button>`,false);if($('#sosMasc'))compagnon($('#sosMasc'),'reconfort')}
 function sosNoir(){const N=O.noir;sosRender(`<h2 id="sosT">${esc(G(N.t))}</h2><p class="quote mt">${esc(G(N.m))}</p>
   <div class="urg big">${N.l.map(([n,a,b])=>`<a href="tel:${n.replace(/\s/g,'')}"><b>${esc(n)}</b><span><b>${esc(a)}</b><br>${esc(b)}</span></a>`).join('')}</div>
   <p class="mt">${esc(G(N.apres))}</p>${ST.prof.kit.con.length?`<p class="mt" style="font-weight:600">Tes contacts</p>${ST.prof.kit.con.map(c=>`<a class="btn ghost" style="justify-content:space-between;width:100%;margin-top:8px" href="tel:${esc(c.p.replace(/[^\d+]/g,''))}"><span>${esc(c.n)}</span><b>${esc(c.p)}</b></a>`).join('')}`:''}
@@ -722,9 +722,18 @@ document.addEventListener('click',e=>{const g=e.target.closest('button[data-genr
   const s=e.target.closest('button[data-size]');if(s){setP(p=>p.size=s.dataset.size);applyPrefs()}const t=e.target.closest('button[data-theme]');if(t){setP(p=>p.theme=t.dataset.theme);applyPrefs()}const an=e.target.closest('button[data-anim]');if(an){setP(p=>p.anim=an.dataset.anim);applyPrefs()}const ig=e.target.closest('button[data-img]');if(ig)setP(p=>p.img=ig.dataset.img);});
 /* visage d'ELYRA : image choisie sur le téléphone */
 const PF={img:null};
-function faceSrc(){const f=ST.prof.portrait;return f==='elyra'?'visage-elyra.jpg':(f&&f.startsWith('data:')?f:null)}
-const isMascot=()=>{const f=ST.prof.portrait;return !f||f==='mascotte'};
-function renderPf(){if(PF.img)return;const p=faceSrc(),v=ST.prof.portrait||'mascotte',box=$('#pfPrev');
+/* Par défaut, ELYRA a le visage du personnage de Priscilla ; la lumière, le portrait, le dessin ou une image restent au choix. */
+function faceSrc(){const f=ST.prof.portrait;return f==='elyra'?'visage-elyra.jpg':(!f||f==='personnage')?'personnage-elyra.jpg':(f.startsWith('data:')?f:null)}
+function isPerso(){const f=ST.prof.portrait;return !f||f==="personnage"}
+const isMascot=()=>ST.prof.portrait==='mascotte';
+/* Le compagnon affiché à l'accueil, dans les bilans, le réconfort et SOS : le personnage (si c'est le visage choisi) ou la lumière.
+   La respiration guidée et la nuit gardent la lumière, qui grandit et rétrécit avec le souffle. */
+function compagnon(el,state){if(!el)return null;
+  if(isPerso()&&window.ElyraFace){el.innerHTML='';const box=document.createElement('div');box.className='masc masc-perso';el.appendChild(box);
+    const f=ElyraFace(box,{photo:'personnage-elyra.jpg',perso:true,label:'ELYRA'});const EX={joie:'sourire',repos:'sourire',parole:'sourire',reconfort:'doux',ecoute:'doux',reflexion:'doux'};
+    const o={svg:box,state:state,set(s){o.state=s;try{f.expr(EX[s]||'doux');f.state(s==='reflexion'?'think':s==='ecoute'?'listen':'idle')}catch(e){}}};o.set(state);return o}
+  return window.ElyraMascotte?ElyraMascotte.create(el,state):null}
+function renderPf(){if(PF.img)return;const p=faceSrc(),v=ST.prof.portrait||'personnage',box=$('#pfPrev');
   if(isMascot()){if(!box.querySelector('.masc')&&window.ElyraMascotte){box.innerHTML='';ElyraMascotte.create(box,'repos')}}
   else if(p)box.innerHTML=`<img src="${p}" alt="Le visage d’ELYRA">`;else if(!box.querySelector('.fl-svg')&&window.ElyraFace){box.innerHTML='';ElyraFace(box,{})}
   $$('#pfModes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pf===v||(b.dataset.pf==='perso'&&v.startsWith('data:'))))}
@@ -738,7 +747,7 @@ function pfApply(){$('#pfPrev').innerHTML='';if(elyFace){elyFace.destroy();elyFa
 $('#pfSave').onclick=()=>{const c=$('#pfPrev canvas');if(!c)return;const d=c.toDataURL('image/jpeg',.86);PF.img=null;$('#pfEdit').hidden=true;setP(p=>p.portrait=d);pfApply();sparkle($('#pfPrev'));toast('Voilà le nouveau visage d’ELYRA.')};
 $('#pfCancel').onclick=()=>{PF.img=null;$('#pfEdit').hidden=true;renderPf()};
 $('#pfModes').onclick=e=>{const b=e.target.closest('[data-pf]');if(!b)return;const k=b.dataset.pf;if(k==='perso'){$('#pfFile').click();return}
-  const go=()=>{setP(p=>p.portrait=k==='mascotte'?null:k);$('#pfPrev').innerHTML='';pfApply()};const cur=ST.prof.portrait;
+  const go=()=>{setP(p=>p.portrait=k==='personnage'?null:k);$('#pfPrev').innerHTML='';pfApply()};const cur=ST.prof.portrait;
   if(cur&&cur.startsWith('data:'))ask('Changer de visage ?','Ton image sera retirée de ce téléphone.','Oui',go);else go()};
 let nT;$('#pName').oninput=e=>{clearTimeout(nT);nT=setTimeout(()=>setP(p=>p.name=e.target.value.trim().slice(0,40)),400)};
 $('#pAnt').onchange=e=>setP(p=>p.anticip=e.target.checked);$('#pCtx').onchange=e=>setP(p=>p.ctxShare=e.target.checked);$('#pVoiceSel').onchange=e=>setP(p=>p.vname=e.target.value);
@@ -1336,7 +1345,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 function openConv(o){o=o||{};const c=cvP();CV.open=true;wakeOn();CV.sess=0;CV.textMode=!!o.text&&!o.voice;CV.mode=o.mode||(slot()==='nuit'?'nuit':'ecoute');
   if(brMain.on)brMain.stop(false);SND.duck(true);$('#rate').classList.remove('on');
   $('#conv').classList.add('on');document.body.style.overflow='hidden';
-  if(!CV.face)CV.face=ElyraFace($('#cvFace'),{label:'Le visage d’ELYRA',photo:faceSrc(),mascot:isMascot()});CV.face.expr('doux');
+  if(!CV.face)CV.face=ElyraFace($('#cvFace'),{label:'Le visage d’ELYRA',photo:faceSrc(),perso:isPerso(),mascot:isMascot()});CV.face.expr('doux');
   cvRenderModes();cvSubs();$('#cvYou').textContent='';$('#cvEly').textContent='';cvExtra('');$('#cvClaude').href=chatHref(CV.mode);
   $('#cvForm').hidden=!CV.textMode;$('#cvMicW').hidden=CV.textMode;
   if(!VOIX_URL()){cvSet('idle');CV.face.expr('sourire');$('#cvMic').disabled=true;
@@ -1536,5 +1545,5 @@ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}ca
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!isNative){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&cur()==='accueil')renderHome()});
 /* Passerelle pour les modules ajoutés (instant.js). */
-window.ElyraApp={$,$$,esc,G,st:()=>ST,setP,addItem,wakeOn,wakeOff,SND,doEx,speak,stopVoice,jouerAuto,voixUrl:VOIX_URL,toast,applyRappels,prepare,render:renderHome};
+window.ElyraApp={$,$$,esc,G,st:()=>ST,setP,compagnon,addItem,wakeOn,wakeOff,SND,doEx,speak,stopVoice,jouerAuto,voixUrl:VOIX_URL,toast,applyRappels,prepare,render:renderHome};
 }
