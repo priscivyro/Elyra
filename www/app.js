@@ -67,7 +67,9 @@ function merge(base,o){const r=Object.assign(base,o);r.kit=Object.assign(defP().
   r.routine=Object.assign({items:C.routine.slice(),checks:{}},o.routine||{});for(const k of ['favs','goals','up'])if(!Array.isArray(r[k]))r[k]=[];
   if(!r.sndVol||typeof r.sndVol!=='object')r.sndVol={};if(!r.tag||typeof r.tag!=='object'||!r.tag.m)r.tag={cur:null,m:{}};if(!Array.isArray(r.soucis))r.soucis=[];
   if(!r.expo||!Array.isArray(r.expo.steps))r.expo={but:'',steps:[]};if(!r.lock||typeof r.lock!=='object')r.lock={on:false,h:'',s:''};if(!r.rem||typeof r.rem!=='object')r.rem={};return r}
-function load(){try{const raw=localStorage.getItem(KEY);if(!raw)return;const o=JSON.parse(raw);ST.items=Array.isArray(o.items)?o.items.filter(x=>x&&x.t&&x.kind):[];ST.prof=merge(defP(),o.prof||{})}catch(e){storageOK=false}}
+function load(){try{const raw=localStorage.getItem(KEY);if(!raw)return;const o=JSON.parse(raw);ST.items=Array.isArray(o.items)?o.items.filter(x=>x&&x.t&&x.kind):[];ST.prof=merge(defP(),o.prof||{});
+  /* Une fois : l'ancien visage dessiné (ou la lumière par défaut) laisse place au personnage de Priscilla */
+  if(!ST.prof.persoMig){if(ST.prof.portrait==='dessin'||ST.prof.portrait==='mascotte')ST.prof.portrait=null;ST.prof.persoMig=1}}catch(e){storageOK=false}}
 let saveT;function save(){clearTimeout(saveT);saveT=setTimeout(saveNow,250)}
 function saveNow(){try{localStorage.setItem(KEY,JSON.stringify({v:1,prof:ST.prof,items:ST.items.slice(0,6000)}));storageOK=true}catch(e){storageOK=false;toast("Impossible d'enregistrer sur ce téléphone.")}}
 function addItem(e){e.id='e'+uid();e.t=e.t||Date.now();ST.items.unshift(e);ST.items.sort((a,b)=>b.t-a.t);save();renderAll();return e}
