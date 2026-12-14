@@ -42,7 +42,7 @@ def remplir(src, body, hole, bord=None, cote=None):
         hole = ok
     for y in np.where(hole.any(1))[0]:
         xs = np.where(hole[y])[0]; left = np.where(body[y, :xs.min()])[0]; right = np.where(body[y, xs.max() + 1:])[0]
-        if cote == 'droite' and len(right): c = src[y, xs.max() + 1 + right[1:5]].mean(0)
+        if cote == 'droite' and len(right) > 1: c = src[y, xs.max() + 1 + right[1:5]].mean(0)
         elif len(left) >= 3: c = src[y, left[-5:-1]].mean(0) if len(left) > 5 else src[y, left[-1]]
         elif len(right): c = src[y, xs.max() + 1 + right[:4]].mean(0)
         else: continue
@@ -120,7 +120,7 @@ def decouper(fichier, pieces, chaise=None, tapis=None, bois=None, peau_v=140):
     res = {}
     def ecrire(n, pm, src, piv):
         if n in pieces and not pieces[n].get('peau'):
-            pm = pm | ((cv2.dilate(pm.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0) & corps)
+            pm = pm | ((cv2.dilate(pm.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0) & corps & ~brut_peau)
         a = cv2.GaussianBlur((pm * 255).astype(np.uint8), (3, 3), 0)
         ys, xs = np.where(a > 8); x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
         cv2.imwrite(os.path.join(OUT, n + '.webp'), np.dstack([src[y0:y1, x0:x1], a[y0:y1, x0:x1]]), [cv2.IMWRITE_WEBP_QUALITY, 92])
@@ -128,7 +128,7 @@ def decouper(fichier, pieces, chaise=None, tapis=None, bois=None, peau_v=140):
     def rondir(n, pm, src):
         """Remplit le disque de chaque articulation (coude, genou, cheville) avec la couleur du membre, contour compris."""
         src = src.copy(); yy, xx = np.mgrid[0:H, 0:W]
-        silh = cv2.dilate(corps.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
+        silh = corps
         for (px, py), _, R in pieces[n].get('art', []):
             dt = cv2.distanceTransform(pm.astype(np.uint8), cv2.DIST_L2, 5)
             r = R  # rayon = demi-épaisseur du membre (mesurée au recentrage)
@@ -139,8 +139,6 @@ def decouper(fichier, pieces, chaise=None, tapis=None, bois=None, peau_v=140):
             c = np.median(src[coeur if coeur.sum() > 10 else dedans], axis=0)
             neuf = disque & ~pm & silh
             src[neuf] = c
-            bord = neuf & (((xx - px) ** 2 + (yy - py) ** 2) >= (r - 1.8) ** 2)
-            src[bord] = (52, 46, 46)
             pm = pm | (disque & silh)
         return pm, src
     def boucher(n, pm, src):
@@ -152,6 +150,11 @@ def decouper(fichier, pieces, chaise=None, tapis=None, bois=None, peau_v=140):
             ref = disque & brut_peau
             col = np.median(im[ref], axis=0) if ref.sum() > 10 else np.array([160, 190, 235])
             neuf = disque & ~pm; src[neuf] = col; pm = pm | disque
+            # arrondi de l'épaule : les pixels du bras d'origine que le bras a cédés (au-dessus de la coupe) restent sur le buste
+            for n2, d2 in (pieces.items() if n.startswith(('f_', 'fa_')) else []):  # de face seulement : de profil, le bras passe devant le buste
+                if d2.get('peau') and any(C(p0) == c0 for p0, _, _ in d2.get('art', [])):
+                    cap = brut[n2] & ~masks[n2] & (((xx - c0[0]) ** 2 + (yy - c0[1]) ** 2) <= (2.4 * r) ** 2)
+                    src[cap] = im[cap]; pm = pm | cap
         return pm, src
     for n, d in pieces.items():
         pm = masks[n]; src = im
@@ -186,7 +189,7 @@ DEBOUT = {
  's_tete': dict(p=[(772,35),(935,35),(935,242),(882,242),(870,203),(772,203)], piv=(842,190)),
  's_bras': dict(p=[(834,198),(886,198),(882,342),(832,342)], piv=(857,226), peau=1, art=[((854,332),(857,224),19),((857,226),(854,332),20)]),
  's_avbras': dict(p=[(806,312),(872,312),(868,482),(806,482)], piv=(854,332), peau=1, art=[((854,332),(834,426),19)]),
- 's_buste': dict(p=[(776,180),(884,180),(888,250),(898,400),(892,432),(786,432)], piv=(845,405), trous=['s_bras','s_avbras'], bouchons=[(857,226)],
+ 's_buste': dict(p=[(776,180),(884,180),(888,250),(898,400),(892,432),(786,432)], piv=(845,405), trous=['s_bras','s_avbras'], cote='droite',
                  dos=[(876,180),(879,240),(875,300),(869,345),(873,380),(886,420),(890,440)]),
  's_cuisse': dict(plein=1, p=[(772,378),(896,378),(892,590),(790,590)], piv=(845,398), trous=['s_avbras'], art=[((842,566),(845,398),30)]),
  's_jambe': dict(p=[(800,536),(886,536),(888,694),(846,694),(841,640),(812,600)], piv=(842,566), art=[((842,566),(846,684),30),((846,684),(842,566),16)]),
@@ -200,7 +203,7 @@ POSTURES = {
  'a_tete': dict(p=[(98,168),(218,168),(218,258),(180,262),(176,284),(142,284),(134,302),(98,302)], piv=(160,268)),
  'a_bras': dict(p=[(138,276),(184,276),(182,372),(140,372)], piv=(155,294), peau=1, art=[((160,362),(155,292),17),((155,294),(160,362),18)]),
  'a_avbras': dict(p=[(142,346),(280,346),(280,412),(142,412)], piv=(160,362), peau=1, art=[((160,362),(267,400),17)]),
- 'a_buste': dict(plein=1, p=[(128,260),(186,256),(202,290),(208,330),(208,385),(205,412),(118,414),(116,380),(126,300)], piv=(150,405), trous=['a_bras','a_avbras'], bouchons=[(155,294)]),
+ 'a_buste': dict(plein=1, p=[(128,260),(186,256),(202,290),(208,330),(208,385),(205,412),(118,414),(116,380),(126,300)], piv=(150,405), trous=['a_bras','a_avbras']),
  'a_bassin': dict(plein=1, p=[(114,392),(206,386),(208,446),(114,454)], piv=(152,418), trous=['a_avbras']),
  'a_cuisse': dict(plein=1, p=[(124,392),(300,382),(304,446),(124,452)], piv=(152,418), trous=['a_avbras'], art=[((275,418),(152,418),24)]),
  'a_jambe': dict(p=[(236,394),(306,394),(302,530),(242,530)], piv=(275,418), art=[((275,418),(270,520),24),((270,520),(275,418),14)]),
