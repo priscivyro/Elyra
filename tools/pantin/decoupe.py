@@ -140,7 +140,7 @@ def decouper(fichier, pieces, chaise=None, tapis=None, bois=None, peau_v=140):
             zone = poly(pieces[n]['p'], H, W) & corps & ~brut_peau & (v < 80) & (s < 120) & ((hsv[..., 0] < 70) | (hsv[..., 0] > 130))
             if pieces[n].get('art'): zone &= articulation(H, W, [(p0, t0, 0) for p0, t0, _ in pieces[n]['art']])  # pas de trait au bout du membre
             pm = pm & ~((hsv[..., 0] >= 70) & (hsv[..., 0] <= 130) & (s >= 40))  # pas de bout de débardeur collé au bras
-            pm = pm | ((cv2.dilate(pm.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0) & zone)
+            pm = pm | ((cv2.dilate(pm.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0) & zone)
         a = cv2.GaussianBlur((pm * 255).astype(np.uint8), (3, 3), 0)
         ys, xs = np.where(a > 8); x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
         cv2.imwrite(os.path.join(OUT, n + '.webp'), np.dstack([src[y0:y1, x0:x1], a[y0:y1, x0:x1]]), [cv2.IMWRITE_WEBP_QUALITY, 92])
@@ -177,7 +177,7 @@ def decouper(fichier, pieces, chaise=None, tapis=None, bois=None, peau_v=140):
             ref = disque & brut_peau
             col = np.median(im[ref], axis=0) if ref.sum() > 10 else np.array([160, 190, 235])
             neuf = disque & ~pm; src[neuf] = col; pm = pm | disque
-            if n.startswith(('f_', 'fa_')):
+            if n.startswith('f_') and not n.startswith('fa_'):
                 # aisselle : du bord du bras levé jusqu'au flanc, une courbe douce (et pas un coin carré)
                 g = -1 if c0[0] < pieces[n]['piv'][0] else 1
                 yb = int(c0[1] + min(3.2 * r, 48)); row = np.where(masks[n][yb])[0]
@@ -200,6 +200,7 @@ def decouper(fichier, pieces, chaise=None, tapis=None, bois=None, peau_v=140):
         for zr in d.get('retire', []):  # zones à ôter (ex. bouts de dossier entre le bras et le buste), sauf le débardeur
             pm = pm & ~(poly(zr, H, W) & ~((hsv[..., 0] >= 70) & (hsv[..., 0] <= 130) & (s >= 30)))
         if d.get('sansblanc'): pm = pm & ~((v > 228) & (s < 22))  # pas de fond blanc pris dans la pièce
+        if d.get('halo'): pm = pm & ~(poly(d['halo'], H, W) & (v > 170) & (s < 35))  # liseré clair autour des mèches
         if d.get('art'): pm, src = rondir(n, pm, src)
         if d.get('bouchons'): pm, src = boucher(n, pm, src)
         if d.get('trous'):
@@ -215,7 +216,10 @@ def decouper(fichier, pieces, chaise=None, tapis=None, bois=None, peau_v=140):
             body = pm & ~hole
             if d.get('plein'):
                 if bord is not None: hole = hole & (np.arange(W)[None, :] < bord[:, None])
-                src, hole = reconstruire(src, body, hole)
+                bleu_ = (hsv[..., 0] >= 70) & (hsv[..., 0] <= 112) & (s >= 40)
+                if d.get('plein_bleu'):  # sous les cheveux : la couleur du débardeur, unie
+                    src = src.copy(); src[hole] = np.median(src[body & bleu_], axis=0)
+                else: src, hole = reconstruire(src, body, hole)
             elif d.get('plein_y'):  # en bas (main sur la cuisse) : reconstruction ; plus haut : prolongement depuis le dos
                 bas = hole & (np.arange(H)[:, None] >= d['plein_y'])
                 src, bas = reconstruire(src, body, bas)
@@ -276,9 +280,9 @@ POSTURES = {
  'o_jambe': dict(p=[(706,503),(733,505),(822,518),(842,518),(842,548),(706,548)], piv=(730,515), art=[((730,515),(830,525),22),((832,522),(730,515),15)]),
  'o_pied': dict(propre=1, p=[(816,519),(828,518),(846,509),(862,494),(870,482),(892,476),(892,505),(879,519),(868,530),(856,548),(816,548)], piv=(832,522), art=[((832,522),(875,495),15)]),
  # à quatre pattes (regarde à gauche)
- 'q_tete': dict(sansblanc=1, cheveux=[(1012,350),(1080,350),(1080,394),(1012,394)], p=[(912,298),(1062,298),(1062,360),(1030,362),(1012,372),(998,382),(985,398),(930,398),(912,360)], piv=(990,380)),
+ 'q_tete': dict(sansblanc=1, halo=[(1000,330),(1085,330),(1085,398),(1000,398)], cheveux=[(1012,350),(1080,350),(1080,394),(1012,394)], p=[(912,298),(1062,298),(1062,360),(1030,362),(1012,372),(998,382),(985,398),(930,398),(912,360)], piv=(990,380)),
  'q_bras': dict(p=[(950,398),(985,398),(994,378),(1004,364),(1048,364),(1048,388),(1036,566),(950,566)], piv=(995,545), peau=1),
- 'q_haut': dict(sansblanc=1, plein=1, p=[(1014,362),(1100,362),(1104,448),(1046,448),(1036,420),(1016,384)], piv=(1095,405), trous=['q_bras', 'q_tete'], moins=['q_tete'], haut=[(1000,369),(1050,372),(1092,388),(1112,393)]),
+ 'q_haut': dict(sansblanc=1, plein=1, plein_bleu=1, p=[(1008,372),(1100,362),(1104,448),(1046,448),(1036,420),(1016,392)], piv=(1095,405), trous=['q_bras', 'q_tete'], moins=['q_tete'], haut=[(1000,376),(1020,372),(1050,372),(1092,388),(1112,393)]),
  'q_bas': dict(p=[(1092,360),(1192,372),(1192,445),(1092,452)], piv=(1150,430)),
  'q_cuisse': dict(p=[(1098,428),(1188,428),(1186,548),(1100,548)], piv=(1150,432)),
  'q_jambe': dict(p=[(1100,498),(1312,498),(1312,566),(1100,566)], piv=(1135,540)),
