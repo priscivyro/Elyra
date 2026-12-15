@@ -2,7 +2,7 @@
    v : vue (front, side, assis, sol, quatre) ; base : pose de départ ; k : images clés {p: pose, t: transition, h: maintien}.
    Angles en degrés, sens des aiguilles d'une montre. De face, « _g » est le côté gauche de l'écran. */
 window.ELYRA_POSES=(function(){
-const GP={o_cuisse:-34,o_jambe:96,o_pied:-92,o_cuisse_loin:-34,o_jambe_loin:96,o_pied_loin:-92};/* allongée, genoux pliés */
+const GP={o_cuisse:-34,o_jambe:96,o_pied:-35,o_cuisse_loin:-34,o_jambe_loin:96,o_pied_loin:-35};/* allongée, genoux pliés */
 const P={
  nuque_incl:{v:'face_assise',k:[{p:{}},{p:{fa_tete:17},t:2.6,h:1.6},{p:{},t:2.4},{p:{fa_tete:-17},t:2.6,h:1.6}]},
  nuque_rot:{v:'face_assise',k:[{p:{}},{p:{'fa_tete.sx':.86,'fa_tete.d':[-8,0],fa_tete:-2},t:2.6,h:1.6},{p:{},t:2.4},{p:{'fa_tete.sx':.86,'fa_tete.d':[8,0],fa_tete:2},t:2.6,h:1.6}]},
