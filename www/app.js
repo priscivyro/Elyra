@@ -264,13 +264,33 @@ const durs=m=>m.audio?[m.dur]:m.s.map(s=>{const r=+ST.prof.rate||1;const lf=lenF
 function itemHTML(m,story){const key=(story?'story:':'med:')+m.k;const f=ST.prof.favs.includes(key);
   return `<div class="item"><button class="go" data-ex="${key}">${covHTML(story?'histoire':m.c,'',m.k)}<span><h3>${esc(G(m.t))}</h3><p>${esc(G(m.d))}</p><span class="meta">${sessMin(m.k)} min</span></span></button><button class="star" data-fav="${key}" aria-pressed="${f}" aria-label="Favori : ${esc(G(m.t))}">${f?'★':'☆'}</button></div>`}
 /* Mes méditations (enregistrées) : un onglet par thème, bien visible en haut de Méditer et sur l'accueil. */
-const RECG=[['urgence','Urgence','#E9A79B'],['hyper','Hypervigilance','#B9A6E8'],['tcc','TCC','#8FB8A8'],['travail','Travail','#E5C38E'],['soir','Soir','#8E9BD6'],['reco','Reconnexion','#C9A9C9']];
-function recGroups(){return RECG.filter(([g])=>MEDS.some(m=>m.audio&&m.g===g))}
+const RECG=[['perso','Podcasts','#7FA7C9'],['urgence','Urgence','#E9A79B'],['hyper','Hypervigilance','#B9A6E8'],['tcc','TCC','#8FB8A8'],['travail','Travail','#E5C38E'],['soir','Soir','#8E9BD6'],['reco','Reconnexion','#C9A9C9']];
+function recGroups(){return RECG.filter(([g])=>g==='perso'||MEDS.some(m=>m.audio&&m.g===g))}
 function renderRec(){const gb=$('#medRecG'),box=$('#medRec');if(!gb||!box)return;const L=recGroups();if(!L.length){gb.innerHTML='';box.innerHTML='';return}
   let cur=ST.prof.recG;if(!L.some(x=>x[0]===cur))cur=L[0][0];
   gb.innerHTML=L.map(([g,n,c])=>`<button role="tab" data-recg="${g}" aria-selected="${g===cur}" style="--rc:${c}"><b>${esc(n)}</b><small>${MEDS.filter(m=>m.audio&&m.g===g).length}</small></button>`).join('');
   const ORD=['trainrec','bureau','apresrec'],o=m=>{const i=ORD.indexOf(m.k);return i<0?99:i};
+  if(cur==='perso'){const P=MEDS.filter(m=>m.perso);
+    box.innerHTML=`<p class="note">${esc(G("Tes podcasts et audios personnels. Ils restent uniquement sur ce téléphone : jamais envoyés en ligne, et pas dans les sauvegardes."))}</p>`
+     +P.map(m=>itemHTML(m,false).replace(/<\/div>$/,`<button class="ghost small" data-persodel="${esc(m.pid)}" aria-label="Retirer ${esc(m.t)}">Retirer</button></div>`)).join('')
+     +`<label class="btn main mt" style="display:inline-flex;cursor:pointer">＋ Ajouter un podcast depuis mon téléphone<input type="file" id="persoAdd" accept="audio/*" hidden></label>`;return}
   box.innerHTML=MEDS.filter(m=>m.audio&&m.g===cur).sort((a,b)=>o(a)-o(b)).map(m=>itemHTML(m,false)).join('')}
+/* Audios personnels : gardés dans le téléphone (IndexedDB), jamais en ligne. */
+const PERSO={db:null};
+function persoDb(){return PERSO.db||(PERSO.db=new Promise((ok,ko)=>{try{const r=indexedDB.open('elyra-perso',1);r.onupgradeneeded=()=>r.result.createObjectStore('audios',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)}catch(e){ko(e)}}))}
+function persoTx(mode,f){return persoDb().then(db=>new Promise((ok,ko)=>{const t=db.transaction('audios',mode);const st=t.objectStore('audios');const r=f(st);t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>ko(t.error)}))}
+function persoMed(a){return {k:'perso_'+a.id,pid:a.id,g:'perso',perso:1,c:'stress',t:a.t,d:'Gardé sur ce téléphone',audio:URL.createObjectURL(a.blob),dur:Math.max(1,Math.round(a.dur||60)),s:[["Écoute, à ton rythme.",Math.max(1,Math.round(a.dur||60))]]}}
+function persoCharger(){if(!window.indexedDB)return;persoTx('readonly',st=>st.getAll()).then(L=>{for(let i=MEDS.length-1;i>=0;i--)if(MEDS[i].perso){try{URL.revokeObjectURL(MEDS[i].audio)}catch(e){}MEDS.splice(i,1)}
+  (L||[]).sort((a,b)=>a.date-b.date).forEach(a=>{const m=persoMed(a);MEDS.push(m);EX['med:'+m.k]=m.t});renderRec()}).catch(()=>{})}
+document.addEventListener('change',e=>{if(e.target.id!=='persoAdd')return;const f=e.target.files&&e.target.files[0];if(!f)return;
+  const nom=(f.name||'Mon audio').replace(/\.[a-z0-9]+$/i,'').replace(/[-_]+/g,' ').replace(/\s+/g,' ').trim().slice(0,70)||'Mon audio';
+  const t=(prompt('Comment veux-tu appeler cet audio ?',nom)||nom).trim().slice(0,70)||nom;
+  const u=URL.createObjectURL(f),au=new Audio();au.preload='metadata';
+  const fin=dur=>{URL.revokeObjectURL(u);persoTx('readwrite',st=>st.put({id:uid(),t,blob:f,dur:isFinite(dur)?dur:60,date:Date.now()})).then(()=>{toast('Podcast ajouté. Il reste sur ce téléphone.');ST.prof.recG='perso';save();persoCharger()}).catch(()=>toast("Impossible d'enregistrer cet audio sur le téléphone."))};
+  au.onloadedmetadata=()=>fin(au.duration);au.onerror=()=>fin(60);au.src=u});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-persodel]');if(!b)return;e.stopPropagation();if(!confirm('Retirer cet audio de ce téléphone ?'))return;
+  const id=b.dataset.persodel;persoTx('readwrite',st=>st.delete(id)).then(()=>{setP(p=>{p.favs=p.favs.filter(x=>x!=='med:perso_'+id)});persoCharger();toast('Audio retiré.')})});
+setTimeout(persoCharger,0);
 function ouvrirMesMeds(g){if(g)ST.prof.recG=g;save();location.hash='calme';setTimeout(()=>{calTab('mediter');renderRec();const e=$('#medRecG');if(e)window.scrollTo({top:e.getBoundingClientRect().top+window.scrollY-140,behavior:'smooth'})},60)}
 window.ElyraMesMeds={groupes:()=>recGroups().map(([g,n,c])=>[g,n,c,MEDS.filter(m=>m.audio&&m.g===g).length]),ouvrir:ouvrirMesMeds};
 document.addEventListener('click',e=>{const b=e.target.closest('#medRecG [data-recg]');if(b){ST.prof.recG=b.dataset.recg;save();renderRec();haptic()}});
@@ -282,7 +302,7 @@ function renderMeds(){const cat=ST.prof.medCat||'tout';renderRec();const sit=(C.
   // Recherche : quand un mot est tapé, on cherche dans toutes les séances (titre, description, catégorie), sans tenir compte du filtre.
   const nq=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();const q=nq(($('#medQ')||{}).value).trim();
   const catN=k=>(C.cats.find(c=>c[0]===k)||['',''])[1];
-  const L=q?MEDS.filter(m=>q.split(/\s+/).every(w=>nq(G(m.t)+' '+G(m.d)+' '+catN(m.c)).includes(w))):(sit?sit[2].map(findSess).filter(Boolean):MEDS.filter(m=>cat==='tout'||m.c===cat));
+  const L=q?MEDS.filter(m=>q.split(/\s+/).every(w=>nq(G(m.t)+' '+G(m.d)+' '+catN(m.c)).includes(w))):(sit?sit[2].map(findSess).filter(Boolean):MEDS.filter(m=>!m.perso&&(cat==='tout'||m.c===cat)));
   $('#meds').innerHTML=L.length?L.map(m=>itemHTML(m,isStory(m.k))).join(''):`<p class="note">${esc(G('Aucune séance ne correspond. Essaie un autre mot, ou touche « Tout ».'))}</p>`;renderLibre();
   const r=ST.prof.resume;const rm=r&&findSess(r.k);
   $('#resume').innerHTML=rm?`<div class="card row between">${covHTML(isStory(rm.k)?'histoire':rm.c,'',rm.k)}<div style="flex:1"><span class="tag lav">À reprendre</span><h3 class="mt">${esc(G(rm.t))}</h3></div><button class="main" id="resGo">Reprendre</button></div>`:'';
