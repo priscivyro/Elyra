@@ -68,8 +68,16 @@ meds: [
   ["Tu n'as pas besoin que tout soit parfait. Tu as juste besoin d'y aller.",25],["Encore une longue expiration. Tu es prêt{e} à faire le premier pas.",20]]},
  {k:'hypervigilance',c:'stress',t:"Sortir de l'hypervigilance",d:"Quand ton corps reste en alerte : redescendre et revenir vers ta vie.",audio:'meditations/hypervigilance.mp3',dur:471,s:[
   ["Installe-toi comme tu es, et laisse-toi guider par la voix.",471]]},
- {k:'tcc',c:'stress',t:'Méditation TCC',d:"Regarder tes pensées avec un peu de recul, en douceur.",audio:'meditations/tcc.mp3',dur:186,s:[
+ {k:'tcc',c:'stress',t:'Méditation TCC 1',d:"Regarder tes pensées avec un peu de recul, en douceur.",audio:'meditations/tcc.mp3',dur:186,s:[
   ["Laisse-toi guider par la voix, à ton rythme.",186]]},
+ {k:'soirrec',c:'sommeil',t:'Méditation du soir',d:"Déposer la journée et préparer la nuit, tout en douceur.",audio:'meditations/soir.mp3',dur:164,s:[
+  ["Installe-toi pour la nuit, et laisse-toi guider par la voix.",164]]},
+ {k:'tcc2',c:'stress',t:'Méditation TCC 2',d:"Encore un moment pour observer tes pensées sans les croire.",audio:'meditations/tcc2.mp3',dur:152,s:[
+  ["Laisse-toi guider par la voix, à ton rythme.",152]]},
+ {k:'trainrec',c:'quotidien',t:'Dans le train, en allant travailler',d:"Profiter du trajet pour arriver plus calme au travail.",audio:'meditations/train.mp3',dur:296,s:[
+  ["Installe-toi sur ton siège, et laisse-toi guider par la voix.",296]]},
+ {k:'apresrec',c:'quotidien',t:'Relâcher après le travail',d:"Laisser la journée derrière toi et retrouver ton calme.",audio:'meditations/apres-travail.mp3',dur:269,s:[
+  ["Pose ce que tu portes, et laisse-toi guider par la voix.",269]]},
  {k:'reconnexion',c:'stress',t:'Reconnexion',d:"Une méditation guidée pour revenir à toi, tout en douceur.",audio:'meditations/reconnexion.mp3',dur:630,s:[
   ["Installe-toi confortablement, et laisse-toi guider par la voix.",630]]},
  {k:'scan',c:'corps',t:'Scan corporel',d:"Relâcher les tensions, de la tête aux pieds.",s:[

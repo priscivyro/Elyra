@@ -547,7 +547,7 @@ C.tcc = [
  ['Comprendre ma peur',"Pourquoi ton cerveau croit au danger, et comment la peur s'entretient.",[
   ['outil:cercle',"Dessine la boucle qui entretient ta peur."],['fiche:cercle',"Le cercle de l'anxiété expliqué simplement."],['fiche:panique',"Ce qui se passe dans le corps pendant une crise."],['fiche:evitement',"Pourquoi éviter soulage… et fait grandir la peur."],['programme',"8 modules inspirés des TCC, à ton rythme."]]],
  ['Examiner mes pensées',"Identifier la pensée qui déclenche la peur et la regarder avec du recul.",[
-  ['med:tcc',"Une méditation guidée pour prendre du recul sur tes pensées."],  ['pensee',"Un outil pas à pas : situation, pensée, pièges, pensée plus juste."],['tcc:dialogue',"ELYRA te guide en conversation, question après question."],['outil:defusion',"Prendre du recul quand une pensée colle."],['outil:reporter',"Donner rendez-vous à tes inquiétudes."]]],
+  ['med:tcc',"Une méditation guidée pour prendre du recul sur tes pensées."],['med:tcc2',"Une deuxième méditation pour observer tes pensées."],  ['pensee',"Un outil pas à pas : situation, pensée, pièges, pensée plus juste."],['tcc:dialogue',"ELYRA te guide en conversation, question après question."],['outil:defusion',"Prendre du recul quand une pensée colle."],['outil:reporter',"Donner rendez-vous à tes inquiétudes."]]],
  ['Affronter mes peurs',"S'entraîner, progressivement, à ne plus alimenter le cercle.",[
   ['expo',"Ton échelle de situations, de la plus facile à la plus difficile."],['outil:securite',"Repérer et lâcher les habitudes qui entretiennent la peur."],['outil:intero',"Apprendre que les sensations sont désagréables, pas dangereuses."]]],
  ['Pendant une crise',"Être {accompagné|accompagnée} quand ça monte.",[
