@@ -22,6 +22,8 @@ meds: [
  {k:'minute',c:'quotidien',t:'Une minute pour souffler',d:"Quand tu n'as presque pas de temps.",s:[
   ["Arrête-toi juste une minute. Tout le reste peut attendre.",8],["Sens tes pieds sur le sol.",8],["Laisse l'air sortir, un peu plus lentement que d'habitude.",12],
   ["Encore une fois. Les épaules descendent.",12],["Remarque un son autour de toi.",10],["Merci de t'être offert cette minute. Tu peux reprendre, un peu plus posé{e}.",10]]},
+ {k:'bureau',c:'quotidien',t:'Au bureau',d:"Une courte pause guidée, sans quitter ta chaise.",audio:'meditations/bureau.mp3',dur:140,s:[
+  ["Reste assis{e} comme tu es, et laisse-toi guider par la voix.",140]]},
  {k:'pause',c:'quotidien',t:'Pause de 3 minutes',d:"Entre deux tâches, sans quitter ta chaise.",s:[
   ["Installe-toi comme tu es. Pose les deux pieds au sol.",14],["Ferme les yeux, ou baisse simplement le regard.",12],["Remarque ce qui est là : pensées, émotions, sensations. Sans rien changer.",30],
   ["Amène ton attention sur ta respiration. Le ventre qui se soulève… et qui redescend.",40],["Si une pensée t'embarque, c'est normal. Reviens au souffle, gentiment.",30],
@@ -64,6 +66,8 @@ meds: [
   ["Rappelle-toi une fois où tu as traversé un moment difficile, et où tu t'en es sorti{e}.",35],
   ["Choisis une seule intention pour ce moment. Par exemple : je vais faire de mon mieux, à mon rythme.",30],
   ["Tu n'as pas besoin que tout soit parfait. Tu as juste besoin d'y aller.",25],["Encore une longue expiration. Tu es prêt{e} à faire le premier pas.",20]]},
+ {k:'reconnexion',c:'stress',t:'Reconnexion',d:"Une méditation guidée pour revenir à toi, tout en douceur.",audio:'meditations/reconnexion.mp3',dur:630,s:[
+  ["Installe-toi confortablement, et laisse-toi guider par la voix.",630]]},
  {k:'scan',c:'corps',t:'Scan corporel',d:"Relâcher les tensions, de la tête aux pieds.",s:[
   ["Installe-toi confortablement, assis{e} ou allongé{e}. Laisse le corps être lourd.",20],["Porte ton attention sur le sommet de ta tête, puis ton front. Laisse-le se lisser.",35],
   ["Les yeux, les joues, la mâchoire. Desserre les dents, laisse la langue se poser.",40],["La nuque et les épaules. À chaque expiration, elles descendent un peu.",45],
@@ -183,6 +187,8 @@ meds: [
   ["Le sommeil s'est interrompu. C'est fréquent, et ce n'est pas grave.",20],["Pas besoin de regarder l'heure. Elle ne t'aiderait pas à te rendormir.",20],
   ["Laisse ton corps lourd sur le matelas. Tu n'as rien à faire de plus.",35],["Expire lentement par la bouche, comme pour souffler sur une bougie sans l'éteindre.",40],
   ["Si des pensées tournent, dis-leur : demain. Ce n'est pas l'heure.",40],["Même sans dormir, se reposer les yeux fermés repose déjà le corps.",45],["Laisse le sommeil revenir quand il veut. Tu n'as pas à le chercher.",60]]},
+ {k:'urgence',c:'sos',sos:1,t:"Méditation d'urgence",d:"Quand ça déborde : une voix pour t'accompagner, tout de suite.",audio:'meditations/urgence.mp3',dur:151,s:[
+  ["Tu n'es pas seul{e}. Écoute simplement la voix, à ton rythme.",151]]},
  {k:'sosvoix',c:'sos',sos:1,t:'Une voix calme',d:"Quelques minutes pour traverser un moment difficile.",s:[
   ["Je suis là avec toi. Tu n'as rien à réussir, juste à écouter.",10],["Ce que tu ressens est très désagréable. C'est une vague : elle monte, puis elle redescend.",14],
   ["Si tu peux, sens tes pieds. Le sol est là, il te porte.",14],["Pas besoin de respirer profondément. Laisse simplement l'air sortir, un peu plus lentement.",16],

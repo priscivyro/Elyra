@@ -28,6 +28,7 @@ self.addEventListener('fetch', e => {
   // Vidéos : lues directement (lecture par morceaux), sans passer par le cache.
   if (url.pathname.includes('/videos/') && url.pathname.endsWith('.mp4')) return;
   if (url.pathname.includes('/musique/') && url.pathname.endsWith('.mp3')) return;
+  if (url.pathname.includes('/meditations/') && url.pathname.endsWith('.mp3')) return;
 
   // Audios de la voix : copie gardée d'abord (ils ne changent jamais : le nom dépend du texte).
   if (url.pathname.includes('/voix/') && url.pathname.endsWith('.mp3')) {
