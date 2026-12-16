@@ -87,9 +87,13 @@ function pratiques(){return PRA.map(([h,L])=>`<h2 class="hg-h">${esc(h)}</h2><di
  ${on?`<div class="pr-items">${it.map(([go,t,d])=>`<button class="pr-it" data-ego="${esc(go)}"><b>${esc(G(t))}</b><small>${esc(G(d))}</small></button>`).join('')}</div>`:''}</div>`}).join('')}</div>`).join('')}
 const PH=k=>`photos/${k}.webp`;
 let cur=null;
+function mesMeds(){const M=window.ElyraMesMeds;const L=M?M.groupes():[];if(!L.length)return '';
+ return `<h2 class="hg-h">Mes méditations</h2><div class="recg hg-recg">${L.map(([g,n,c,k])=>`<button data-mesmed="${g}" style="--rc:${c}"><b>${esc(n)}</b><small>${k}</small></button>`).join('')}</div>`}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mesmed]');if(b&&window.ElyraMesMeds)window.ElyraMesMeds.ouvrir(b.dataset.mesmed)});
 function home(){const b=$('#homeTop');if(!b)return;moi();
  b.innerHTML=`<label class="hg-search">${ic('loupe')}<input id="hgQ" type="search" placeholder="Que cherches-tu ? (bureau, sommeil, angoisse…)" aria-label="Chercher dans ELYRA" autocomplete="off"></label>
   <div id="hgRes" class="hg-res" hidden></div>
+  ${mesMeds()}
   <a class="hg-guide" href="#guide"><span class="hg-orb" aria-hidden="true"></span><span class="hg-t"><b>Comment te sens-tu maintenant ?</b><small>ELYRA te guide vers ce qui peut t'aider</small></span>${ic('fleche','hg-ch')}</a>
   <button class="hg-hyper" data-hyper="1">Je sens que je repars dans l'hypervigilance${ic('fleche','hg-ch')}</button>
   <h2 class="hg-h">Mes espaces</h2>

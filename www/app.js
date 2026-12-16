@@ -263,7 +263,18 @@ const lenF=m=>ST.prof.long&&!m.sos?1.9:1;
 const durs=m=>m.audio?[m.dur]:m.s.map(s=>{const r=+ST.prof.rate||1;const lf=lenF(m);const c=ST.prof.vmode==='elyra'?clip(G(s[0])):null;const v=c?c[1]/r:(ST.prof.vmode==='off'?0:est(s[0])/r);return Math.max(Math.round(s[1]*lf),Math.ceil(v+3))});
 function itemHTML(m,story){const key=(story?'story:':'med:')+m.k;const f=ST.prof.favs.includes(key);
   return `<div class="item"><button class="go" data-ex="${key}">${covHTML(story?'histoire':m.c,'',m.k)}<span><h3>${esc(G(m.t))}</h3><p>${esc(G(m.d))}</p><span class="meta">${sessMin(m.k)} min</span></span></button><button class="star" data-fav="${key}" aria-pressed="${f}" aria-label="Favori : ${esc(G(m.t))}">${f?'★':'☆'}</button></div>`}
-function renderMeds(){const cat=ST.prof.medCat||'tout';const rec=$('#medRec');if(rec)rec.innerHTML=MEDS.filter(m=>m.audio).map(m=>itemHTML(m,false)).join('');const sit=(C.situations||[]).find(x=>x[0]===ST.prof.medSit);
+/* Mes méditations (enregistrées) : un onglet par thème, bien visible en haut de Méditer et sur l'accueil. */
+const RECG=[['urgence','Urgence','#E9A79B'],['hyper','Hypervigilance','#B9A6E8'],['tcc','TCC','#8FB8A8'],['travail','Travail','#E5C38E'],['soir','Soir','#8E9BD6'],['reco','Reconnexion','#C9A9C9']];
+function recGroups(){return RECG.filter(([g])=>MEDS.some(m=>m.audio&&m.g===g))}
+function renderRec(){const gb=$('#medRecG'),box=$('#medRec');if(!gb||!box)return;const L=recGroups();if(!L.length){gb.innerHTML='';box.innerHTML='';return}
+  let cur=ST.prof.recG;if(!L.some(x=>x[0]===cur))cur=L[0][0];
+  gb.innerHTML=L.map(([g,n,c])=>`<button role="tab" data-recg="${g}" aria-selected="${g===cur}" style="--rc:${c}"><b>${esc(n)}</b><small>${MEDS.filter(m=>m.audio&&m.g===g).length}</small></button>`).join('');
+  const ORD=['trainrec','bureau','apresrec'],o=m=>{const i=ORD.indexOf(m.k);return i<0?99:i};
+  box.innerHTML=MEDS.filter(m=>m.audio&&m.g===cur).sort((a,b)=>o(a)-o(b)).map(m=>itemHTML(m,false)).join('')}
+function ouvrirMesMeds(g){if(g)ST.prof.recG=g;save();location.hash='calme';setTimeout(()=>{calTab('mediter');renderRec();const e=$('#medRecG');if(e)window.scrollTo({top:e.getBoundingClientRect().top+window.scrollY-140,behavior:'smooth'})},60)}
+window.ElyraMesMeds={groupes:()=>recGroups().map(([g,n,c])=>[g,n,c,MEDS.filter(m=>m.audio&&m.g===g).length]),ouvrir:ouvrirMesMeds};
+document.addEventListener('click',e=>{const b=e.target.closest('#medRecG [data-recg]');if(b){ST.prof.recG=b.dataset.recg;save();renderRec();haptic()}});
+function renderMeds(){const cat=ST.prof.medCat||'tout';renderRec();const sit=(C.situations||[]).find(x=>x[0]===ST.prof.medSit);
   $('#medSits').innerHTML=(C.situations||[]).map(([k,n,l])=>{const m0=findSess(l[0]);return `<button class="sitc" data-sit="${k}" aria-pressed="${!!sit&&sit[0]===k}">${covHTML(m0?m0.c:'stress','',k==='eft'?'eft':l[0])}<b>${esc(G(n))}</b><small>${l.length} séances</small></button>`}).join('');
   const showE=(sit&&sit[0]==='eft')||(!sit&&cat==='eft');$('#eftBox').hidden=!showE;if(showE)renderEftBox();
   $('#medCats').innerHTML=C.cats.map(([k,n])=>`<button data-cat="${k}" aria-pressed="${!sit&&k===cat}">${esc(n)}</button>`).join('');

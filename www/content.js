@@ -22,7 +22,7 @@ meds: [
  {k:'minute',c:'quotidien',t:'Une minute pour souffler',d:"Quand tu n'as presque pas de temps.",s:[
   ["Arrête-toi juste une minute. Tout le reste peut attendre.",8],["Sens tes pieds sur le sol.",8],["Laisse l'air sortir, un peu plus lentement que d'habitude.",12],
   ["Encore une fois. Les épaules descendent.",12],["Remarque un son autour de toi.",10],["Merci de t'être offert cette minute. Tu peux reprendre, un peu plus posé{e}.",10]]},
- {k:'bureau',c:'quotidien',t:'Au bureau',d:"Une courte pause guidée, sans quitter ta chaise.",audio:'meditations/bureau.mp3',dur:140,s:[
+ {k:'bureau',g:'travail',c:'quotidien',t:'Au bureau',d:"Une courte pause guidée, sans quitter ta chaise.",audio:'meditations/bureau.mp3',dur:140,s:[
   ["Reste assis{e} comme tu es, et laisse-toi guider par la voix.",140]]},
  {k:'pause',c:'quotidien',t:'Pause de 3 minutes',d:"Entre deux tâches, sans quitter ta chaise.",s:[
   ["Installe-toi comme tu es. Pose les deux pieds au sol.",14],["Ferme les yeux, ou baisse simplement le regard.",12],["Remarque ce qui est là : pensées, émotions, sensations. Sans rien changer.",30],
@@ -66,19 +66,19 @@ meds: [
   ["Rappelle-toi une fois où tu as traversé un moment difficile, et où tu t'en es sorti{e}.",35],
   ["Choisis une seule intention pour ce moment. Par exemple : je vais faire de mon mieux, à mon rythme.",30],
   ["Tu n'as pas besoin que tout soit parfait. Tu as juste besoin d'y aller.",25],["Encore une longue expiration. Tu es prêt{e} à faire le premier pas.",20]]},
- {k:'hypervigilance',c:'stress',t:"Sortir de l'hypervigilance",d:"Quand ton corps reste en alerte : redescendre et revenir vers ta vie.",audio:'meditations/hypervigilance.mp3',dur:471,s:[
+ {k:'hypervigilance',g:'hyper',c:'stress',t:"Sortir de l'hypervigilance",d:"Quand ton corps reste en alerte : redescendre et revenir vers ta vie.",audio:'meditations/hypervigilance.mp3',dur:471,s:[
   ["Installe-toi comme tu es, et laisse-toi guider par la voix.",471]]},
- {k:'tcc',c:'stress',t:'Méditation TCC 1',d:"Regarder tes pensées avec un peu de recul, en douceur.",audio:'meditations/tcc.mp3',dur:186,s:[
+ {k:'tcc',g:'tcc',c:'stress',t:'Méditation TCC 1',d:"Regarder tes pensées avec un peu de recul, en douceur.",audio:'meditations/tcc.mp3',dur:186,s:[
   ["Laisse-toi guider par la voix, à ton rythme.",186]]},
- {k:'soirrec',c:'sommeil',t:'Méditation du soir',d:"Déposer la journée et préparer la nuit, tout en douceur.",audio:'meditations/soir.mp3',dur:164,s:[
+ {k:'soirrec',g:'soir',c:'sommeil',t:'Méditation du soir',d:"Déposer la journée et préparer la nuit, tout en douceur.",audio:'meditations/soir.mp3',dur:164,s:[
   ["Installe-toi pour la nuit, et laisse-toi guider par la voix.",164]]},
- {k:'tcc2',c:'stress',t:'Méditation TCC 2',d:"Encore un moment pour observer tes pensées sans les croire.",audio:'meditations/tcc2.mp3',dur:152,s:[
+ {k:'tcc2',g:'tcc',c:'stress',t:'Méditation TCC 2',d:"Encore un moment pour observer tes pensées sans les croire.",audio:'meditations/tcc2.mp3',dur:152,s:[
   ["Laisse-toi guider par la voix, à ton rythme.",152]]},
- {k:'trainrec',c:'quotidien',t:'Dans le train, en allant travailler',d:"Profiter du trajet pour arriver plus calme au travail.",audio:'meditations/train.mp3',dur:296,s:[
+ {k:'trainrec',g:'travail',c:'quotidien',t:'Dans le train',d:"En allant travailler : profiter du trajet pour arriver plus calme.",audio:'meditations/train.mp3',dur:296,s:[
   ["Installe-toi sur ton siège, et laisse-toi guider par la voix.",296]]},
- {k:'apresrec',c:'quotidien',t:'Relâcher après le travail',d:"Laisser la journée derrière toi et retrouver ton calme.",audio:'meditations/apres-travail.mp3',dur:269,s:[
+ {k:'apresrec',g:'travail',c:'quotidien',t:'Relâcher après le travail',d:"Laisser la journée derrière toi et retrouver ton calme.",audio:'meditations/apres-travail.mp3',dur:269,s:[
   ["Pose ce que tu portes, et laisse-toi guider par la voix.",269]]},
- {k:'reconnexion',c:'stress',t:'Reconnexion',d:"Une méditation guidée pour revenir à toi, tout en douceur.",audio:'meditations/reconnexion.mp3',dur:630,s:[
+ {k:'reconnexion',g:'reco',c:'stress',t:'Reconnexion',d:"Une méditation guidée pour revenir à toi, tout en douceur.",audio:'meditations/reconnexion.mp3',dur:630,s:[
   ["Installe-toi confortablement, et laisse-toi guider par la voix.",630]]},
  {k:'scan',c:'corps',t:'Scan corporel',d:"Relâcher les tensions, de la tête aux pieds.",s:[
   ["Installe-toi confortablement, assis{e} ou allongé{e}. Laisse le corps être lourd.",20],["Porte ton attention sur le sommet de ta tête, puis ton front. Laisse-le se lisser.",35],
@@ -199,7 +199,7 @@ meds: [
   ["Le sommeil s'est interrompu. C'est fréquent, et ce n'est pas grave.",20],["Pas besoin de regarder l'heure. Elle ne t'aiderait pas à te rendormir.",20],
   ["Laisse ton corps lourd sur le matelas. Tu n'as rien à faire de plus.",35],["Expire lentement par la bouche, comme pour souffler sur une bougie sans l'éteindre.",40],
   ["Si des pensées tournent, dis-leur : demain. Ce n'est pas l'heure.",40],["Même sans dormir, se reposer les yeux fermés repose déjà le corps.",45],["Laisse le sommeil revenir quand il veut. Tu n'as pas à le chercher.",60]]},
- {k:'urgence',c:'sos',sos:1,t:"Méditation d'urgence",d:"Quand ça déborde : une voix pour t'accompagner, tout de suite.",audio:'meditations/urgence.mp3',dur:151,s:[
+ {k:'urgence',g:'urgence',c:'sos',sos:1,t:"Méditation d'urgence",d:"Quand ça déborde : une voix pour t'accompagner, tout de suite.",audio:'meditations/urgence.mp3',dur:151,s:[
   ["Tu n'es pas seul{e}. Écoute simplement la voix, à ton rythme.",151]]},
  {k:'sosvoix',c:'sos',sos:1,t:'Une voix calme',d:"Quelques minutes pour traverser un moment difficile.",s:[
   ["Je suis là avec toi. Tu n'as rien à réussir, juste à écouter.",10],["Ce que tu ressens est très désagréable. C'est une vague : elle monte, puis elle redescend.",14],
