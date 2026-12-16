@@ -399,7 +399,7 @@ w.addEventListener('load',async()=>{try{
     go('#accueil');await wait(300);w.ElyraEspaces.home();ok(/repars dans l'hypervigilance/.test($('#homeTop .hg-hyper').textContent),'liberté : bouton sur l\'accueil');
     click('#homeTop .hg-hyper');await wait(30);ok(w.location.hash==='#liberte'&&d.querySelectorAll('#liBox [data-li="momgo"]').length===3,'liberté : moment difficile en 2, 5 ou 10 minutes');
     ok(!$('#liBox input[type=range]')&&!/note ton anxiété|sur 10/i.test($('#liBox').textContent),'liberté : pas de questions sur les symptômes');
-    ok(/112/.test($('#liBox .li-alerte').textContent)&&/médecin/.test($('#liBox .li-alerte').textContent),'liberté : repères médicaux visibles');
+    ok(/médecin/.test($('#liBox .li-alerte').textContent),'liberté : repères médicaux visibles');
     click('#liBox [data-li="momgo"][data-n="5"]');await wait(40);ok($('#player').classList.contains('on')&&/hypervigilance/.test($('#player').textContent),'liberté : la séance de 5 minutes se lance');click('#plClose');await wait(20);ok(lS().moments.length===1&&lS().moments[0].d===5,'liberté : moment noté, sans symptôme');
     for(const m of [2,5,10]){const s=C.meds.find(x=>x.k==='li_moment'+m);const sec=s.s.reduce((a,x)=>a+x[1],0);ok(Math.abs(sec/60-m)<=1.6,'liberté : séance '+m+' min ('+Math.round(sec)+' s)')}
     ok(['li_reveil','li_monde','li_chanson'].every(k=>C.meds.some(x=>x.k===k&&x.c==='liberte')),'liberté : séances avec la voix');
@@ -545,13 +545,13 @@ w.addEventListener('load',async()=>{try{
   // Calme
   go('calme');click($('#presets [data-k="vague"]'));click('#brBtn');ok($('#brBtn').textContent==='Arrêter','respiration démarre');click('#brBtn');
   click('#brFav');ok(/Vague/.test($('#favBox').textContent),'favori affiché');
-  click($('#calTabs [data-t="mediter"]'));ok(d.querySelectorAll('#meds .item').length===162,'162 séances');
+  click($('#calTabs [data-t="mediter"]'));ok(d.querySelectorAll('#meds .item').length===164,'164 séances');
   ok(d.querySelectorAll('#medSits .sitc .cov.art').length===14,'situations illustrées');ok(!!$('#meds .cov.art'),'couvertures illustrées');
   click($('#medCats [data-cat="eft"]'));ok(!$('#eftBox').hidden&&d.querySelectorAll('#meds .item').length===6,'catégorie EFT');click($('#eftChips [data-pt="CO"]'));ok(/Coin de l/.test($('#eftView').textContent)&&!!$('#eftView .ep.on[data-pt="CO"]'),'point EFT affiché');
   click($('#meds [data-ex="med:eftstress"]'));await wait(400);ok(!$('#plEft').hidden&&!!$('#plEft .ep.on[data-pt="MK"]'),'ronde EFT : point dans le lecteur');click('#plNext');click('#plNext');click('#plNext');click('#plNext');click('#plNext');click('#plNext');click('#plNext');click('#plNext');await wait(350);ok(!!$('#plEft .ep.on[data-pt="ST"]'),'ronde EFT : point suivant');click('#plClose');
   click($('#medCats [data-cat="tout"]'));
   click($('#medSits [data-sit="avant"]'));ok(d.querySelectorAll('#meds .item').length===5&&/examen/.test($('#meds').textContent),'séances par situation');
-  click($('#medSits [data-sit="avant"]'));ok(d.querySelectorAll('#meds .item').length===162,'situation désélectionnée');
+  click($('#medSits [data-sit="avant"]'));ok(d.querySelectorAll('#meds .item').length===164,'situation désélectionnée');
   click($('#lbMin [data-m="5"]'));click('#lbGo');ok(/En cours/.test($('#libre').textContent),'méditation libre démarre');click('#lbStop');ok(!!$('#lbGo'),'méditation libre arrêtée');
   click($('#medCats [data-cat="sommeil"]'));ok(d.querySelectorAll('#meds .item').length===5,'filtre sommeil');
   click($('#meds [data-ex="med:scandodo"]'));ok($('#player').classList.contains('on'),'lecteur ouvert');

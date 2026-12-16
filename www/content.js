@@ -66,6 +66,10 @@ meds: [
   ["Rappelle-toi une fois où tu as traversé un moment difficile, et où tu t'en es sorti{e}.",35],
   ["Choisis une seule intention pour ce moment. Par exemple : je vais faire de mon mieux, à mon rythme.",30],
   ["Tu n'as pas besoin que tout soit parfait. Tu as juste besoin d'y aller.",25],["Encore une longue expiration. Tu es prêt{e} à faire le premier pas.",20]]},
+ {k:'hypervigilance',c:'stress',t:"Sortir de l'hypervigilance",d:"Quand ton corps reste en alerte : redescendre et revenir vers ta vie.",audio:'meditations/hypervigilance.mp3',dur:471,s:[
+  ["Installe-toi comme tu es, et laisse-toi guider par la voix.",471]]},
+ {k:'tcc',c:'stress',t:'Méditation TCC',d:"Regarder tes pensées avec un peu de recul, en douceur.",audio:'meditations/tcc.mp3',dur:186,s:[
+  ["Laisse-toi guider par la voix, à ton rythme.",186]]},
  {k:'reconnexion',c:'stress',t:'Reconnexion',d:"Une méditation guidée pour revenir à toi, tout en douceur.",audio:'meditations/reconnexion.mp3',dur:630,s:[
   ["Installe-toi confortablement, et laisse-toi guider par la voix.",630]]},
  {k:'scan',c:'corps',t:'Scan corporel',d:"Relâcher les tensions, de la tête aux pieds.",s:[

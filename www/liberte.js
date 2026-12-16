@@ -18,7 +18,7 @@ const PROMESSE="Tu n'as pas besoin de contrôler chaque sensation pour retrouver
 
 /* Titre d'un lien (séance, exercice, fiche, page) */
 function titre(go){const [k,v]=go.split(':');
-  if(k==='med'){const m=((window.ELYRA_CONTENT||{}).meds||[]).find(x=>x.k===v);if(m){const mn=Math.max(1,Math.round((m.s||[]).reduce((a,x)=>a+(+x[1]||0),0)/60));return [m.t,'Séance avec la voix d\'ELYRA · '+mn+' min','ecoute']}}
+  if(k==='med'){const m=((window.ELYRA_CONTENT||{}).meds||[]).find(x=>x.k===v);if(m){const mn=Math.max(1,Math.round((m.s||[]).reduce((a,x)=>a+(+x[1]||0),0)/60));return [m.t,(m.audio?'Méditation enregistrée · ':'Séance avec la voix d\'ELYRA · ')+(m.audio?Math.max(1,Math.round(m.dur/60)):mn)+' min','ecoute']}}
   if(k==='ex'){const e=GD().EX.find(x=>x[0]===v);if(e)return [e[2],'Exercice · '+e[4]+' min','exo']}
   if(k==='fiche'){const f=GD().FICHES.find(x=>x[0]===v);if(f)return [f[2],'Comprendre','lire']}
   if(go==='li:defis')return ['Mes défis doux','De petits pas pour retrouver la vie','defi'];
@@ -115,9 +115,10 @@ function regard(){entete('Mon regard sur la semaine','Facultatif. Pas de note su
 /* ---------- Je repars dans l'hypervigilance ---------- */
 function moment(){entete("Je repars dans l'hypervigilance","Tu as bien fait de venir. On revient vers ta vie, sans analyser.");
   return `${back()}<p class="gr-aide">${H("Combien de temps as-tu ? ELYRA t'accompagne avec sa voix : accueillir, prendre du recul sur les pensées, tourner l'attention vers l'extérieur, puis reprendre ce que tu faisais.")}</p>
+  <div class="gr-list">${ligne('med:hypervigilance')}</div>
   <div class="li-durees">${[[2,'2 minutes','Revenir vite à ce que je faisais'],[5,'5 minutes','Accueillir, prendre du recul, revenir'],[10,'10 minutes','Prendre le temps de sortir de la spirale']].map(([m,t,d])=>`<button class="li-duree" data-li="momgo" data-n="${m}"><b>${t}</b><small>${H(d)}</small></button>`).join('')}</div>
   <h2 class="hg-h">Ou, sans écouter</h2><div class="gr-list">${ligne('ex:li_spirale')}${ligne('med:li_monde')}</div>
-  <div class="card li-alerte"><p>${H("Si un symptôme est nouveau, différent ou inquiétant, ce n'est pas le moment de l'ignorer : appelle ton médecin, le 1733 la nuit et le week-end, ou le 112 en cas de signe d'alerte (douleur dans la poitrine, faiblesse d'un côté, difficulté à parler, perte de connaissance).")}</p>${ligne('fiche:li-medecin')}</div>`}
+  <div class="card li-alerte"><p>${H("Si un symptôme est nouveau, différent ou inquiétant, ce n'est pas le moment de l'ignorer : fais-le vérifier par ton médecin.")}</p>${ligne('fiche:li-medecin')}</div>`}
 
 /* ---------- Rendu ---------- */
 function render(){const box=$('#liBox');if(!box)return;P();let h='';
