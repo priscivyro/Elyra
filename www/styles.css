@@ -1260,3 +1260,8 @@ canvas.cf-pantin{display:block;width:100%;height:100%}
 .fl-bouche{position:absolute;border-radius:45% 45% 50% 50%;background:radial-gradient(ellipse at 50% 35%,#6B2C33 0 55%,#9B4A50 70%,#C9787A);transform:scale(.55,0);opacity:0;transition:opacity .08s}
 .masc-perso{width:100%;height:100%;border-radius:50%;cursor:pointer}.masc-perso .fl-ring{inset:-5px}
 .eftd .ep circle{stroke:#fff;stroke-width:1.4;opacity:.92}.eftd .box{stroke:#fff;stroke-width:2}
+
+.opt.sosaud{width:100%;background:linear-gradient(135deg,#EDE7F8,#F4EFE6);border-color:#CFC3EC}.opt.sosaud b{color:#5B4A9A}
+.sosq{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sosq .opt{margin:0;min-height:86px;display:flex;flex-direction:column;justify-content:center}.sosq .opt.sosaud{grid-column:1/-1;min-height:72px}
+.sosmore{border:1px solid var(--line);border-radius:18px;padding:12px 16px;background:var(--card)}.sosmore summary{cursor:pointer;font-weight:600;color:var(--soft);list-style:none}.sosmore summary::-webkit-details-marker{display:none}.sosmore summary::after{content:' ▾'}.sosmore[open] summary::after{content:' ▴'}
+.sosq .opt:last-child{grid-column:1/-1;min-height:64px}

@@ -88,10 +88,10 @@ function pratiques(){return PRA.map(([h,L])=>`<h2 class="hg-h">${esc(h)}</h2><di
 const PH=k=>`photos/${k}.webp`;
 let cur=null;
 function home(){const b=$('#homeTop');if(!b)return;moi();
- b.innerHTML=`<a class="hg-guide" href="#guide"><span class="hg-orb" aria-hidden="true"></span><span class="hg-t"><b>Comment te sens-tu maintenant ?</b><small>ELYRA te guide vers ce qui peut t'aider</small></span>${ic('fleche','hg-ch')}</a>
-  <button class="hg-hyper" data-hyper="1">Je sens que je repars dans l'hypervigilance${ic('fleche','hg-ch')}</button>
-  <label class="hg-search">${ic('loupe')}<input id="hgQ" type="search" placeholder="Chercher : nerf vague, sommeil, acupression…" aria-label="Chercher dans ELYRA" autocomplete="off"></label>
+ b.innerHTML=`<label class="hg-search">${ic('loupe')}<input id="hgQ" type="search" placeholder="Que cherches-tu ? (bureau, sommeil, angoisse…)" aria-label="Chercher dans ELYRA" autocomplete="off"></label>
   <div id="hgRes" class="hg-res" hidden></div>
+  <a class="hg-guide" href="#guide"><span class="hg-orb" aria-hidden="true"></span><span class="hg-t"><b>Comment te sens-tu maintenant ?</b><small>ELYRA te guide vers ce qui peut t'aider</small></span>${ic('fleche','hg-ch')}</a>
+  <button class="hg-hyper" data-hyper="1">Je sens que je repars dans l'hypervigilance${ic('fleche','hg-ch')}</button>
   <h2 class="hg-h">Mes espaces</h2>
   <div class="hg-grid">${ES.map(([k,t,s,ph,i,c])=>`<a class="hg-tile${k==='pratiques'?' hg-wide':''}" href="#esp" data-esp="${k}" style="--ph:url(${PH(ph)});--c:${c}"><span class="hg-ti">${ic(i)}</span><span class="hg-tt"><b>${esc(t)}</b><small>${esc(s)}</small></span></a>`).join('')}<a class="hg-tile hg-wide gr-tuile" href="#grandir" style="--ph:url(photos/montgolfiere.webp);--c:#B5A36A"><span class="hg-ti">${ic('etoile')}</span><span class="hg-tt"><b>Grandir</b><small>Se comprendre, s'épanouir : émotions, valeurs, forces, journal</small></span></a></div>`}
 function moi(){const m=$('#homeMoi');if(m)m.innerHTML=`<a class="hg-moi" href="#moi"><span class="hg-ti">${ic('moi')}</span><span><b>Moi</b><small>Journal, progrès, kit de secours, réglages</small></span>${ic('fleche','hg-ch')}</a>`}

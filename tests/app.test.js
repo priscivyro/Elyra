@@ -533,7 +533,7 @@ w.addEventListener('load',async()=>{try{
   click('#sosOpen');ok(d.querySelectorAll('#sosBody [data-sit]').length===8,'SOS : 8 situations');ok(!!$('#sosBody [data-noir]'),'SOS : accès « pensées très sombres »');
   click($('#sosBody [data-noir]'));ok(/0800 32 123/.test($('#sosBody').textContent)&&/24 h sur 24/.test($('#sosBody').textContent),'SOS : pensées sombres → Centre de Prévention du Suicide');click('#sosBack');
   ok(/dépassée/.test($('#sosBody').textContent),'SOS : accord au féminin');
-  ok(d.querySelectorAll('#sos .urg a').length===4,'SOS : 4 numéros d\'urgence');
+  ok(d.querySelectorAll('#sos .urg a').length===0&&!!$('#sosBody .sosq [data-ex="med:urgence"]')&&d.querySelectorAll('#sosBody .sosq .opt').length===4,'SOS : 4 actions directes, sans bloc de numéros');
   click($('#sosBody [data-sit="physique"]'));ok(/112/.test($('#sosBody').textContent),'SOS : alerte 112 pour sensations physiques');
   click($('#sosBody [data-opt="ground"]'));for(let i=0;i<6;i++)click('#fNext');ok(/Prendre du recul/.test($('#sosBody').textContent),'SOS : ancrage puis « prendre du recul »');
   click($('#sosBody [data-rec="0"]'));ok(!!$('#recKit'),'SOS : garder la phrase dans le kit');click('#recKit');
@@ -658,7 +658,7 @@ w.addEventListener('load',async()=>{try{
   ok(!$('#lock').classList.contains('on')&&JSON.parse(w.localStorage.getItem('elyra.v1')).prof.lock.on,'verrou activé (code enregistré, pas en clair)');
   ok(!/1234/.test(JSON.stringify(JSON.parse(w.localStorage.getItem('elyra.v1')).prof.lock)),'code non stocké en clair');
   click('#lkOff');for(const k of '9999')click($(`#lockPad [data-d="${k}"]`));await wait(400);ok(/pas le bon/.test($('#lockMsg').textContent),'mauvais code refusé');
-  ok(!!$('#lockSos')&&d.querySelectorAll('#lock .urg a').length===4,'SOS et urgences accessibles sur l\'écran verrouillé');
+  ok(!!$('#lockSos'),'SOS accessible sur l\'écran verrouillé');
   for(const k of '1234')click($(`#lockPad [data-d="${k}"]`));await wait(400);ok(!JSON.parse(w.localStorage.getItem('elyra.v1')).prof.lock.on,'code retiré');
   const rc=$('#remBox [data-rem="humeur"]');rc.checked=true;rc.dispatchEvent(new w.Event('change',{bubbles:true}));await wait(300);ok(JSON.parse(w.localStorage.getItem('elyra.v1')).prof.rem.humeur.on&&!!$('#remIcs'),'rappels : calendrier sur iPhone');
   const cx=$('#pCtx');cx.checked=true;cx.dispatchEvent(new w.Event('change',{bubbles:true}));ok(/&c=/.test($('#talkHome').href)&&/Programme%20TAG|aide/.test($('#talkHome').href),'contexte partagé avec ELYRA (si accepté)');

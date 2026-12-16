@@ -263,17 +263,22 @@ const lenF=m=>ST.prof.long&&!m.sos?1.9:1;
 const durs=m=>m.audio?[m.dur]:m.s.map(s=>{const r=+ST.prof.rate||1;const lf=lenF(m);const c=ST.prof.vmode==='elyra'?clip(G(s[0])):null;const v=c?c[1]/r:(ST.prof.vmode==='off'?0:est(s[0])/r);return Math.max(Math.round(s[1]*lf),Math.ceil(v+3))});
 function itemHTML(m,story){const key=(story?'story:':'med:')+m.k;const f=ST.prof.favs.includes(key);
   return `<div class="item"><button class="go" data-ex="${key}">${covHTML(story?'histoire':m.c,'',m.k)}<span><h3>${esc(G(m.t))}</h3><p>${esc(G(m.d))}</p><span class="meta">${sessMin(m.k)} min</span></span></button><button class="star" data-fav="${key}" aria-pressed="${f}" aria-label="Favori : ${esc(G(m.t))}">${f?'★':'☆'}</button></div>`}
-function renderMeds(){const cat=ST.prof.medCat||'tout';const sit=(C.situations||[]).find(x=>x[0]===ST.prof.medSit);
+function renderMeds(){const cat=ST.prof.medCat||'tout';const rec=$('#medRec');if(rec)rec.innerHTML=MEDS.filter(m=>m.audio).map(m=>itemHTML(m,false)).join('');const sit=(C.situations||[]).find(x=>x[0]===ST.prof.medSit);
   $('#medSits').innerHTML=(C.situations||[]).map(([k,n,l])=>{const m0=findSess(l[0]);return `<button class="sitc" data-sit="${k}" aria-pressed="${!!sit&&sit[0]===k}">${covHTML(m0?m0.c:'stress','',k==='eft'?'eft':l[0])}<b>${esc(G(n))}</b><small>${l.length} séances</small></button>`}).join('');
   const showE=(sit&&sit[0]==='eft')||(!sit&&cat==='eft');$('#eftBox').hidden=!showE;if(showE)renderEftBox();
   $('#medCats').innerHTML=C.cats.map(([k,n])=>`<button data-cat="${k}" aria-pressed="${!sit&&k===cat}">${esc(n)}</button>`).join('');
   $('#medSitT').textContent=sit?G(sit[1]):'';$('#medSitT').hidden=!sit;
-  $('#meds').innerHTML=(sit?sit[2].map(findSess).filter(Boolean):MEDS.filter(m=>cat==='tout'||m.c===cat)).map(m=>itemHTML(m,isStory(m.k))).join('');renderLibre();
+  // Recherche : quand un mot est tapé, on cherche dans toutes les séances (titre, description, catégorie), sans tenir compte du filtre.
+  const nq=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();const q=nq(($('#medQ')||{}).value).trim();
+  const catN=k=>(C.cats.find(c=>c[0]===k)||['',''])[1];
+  const L=q?MEDS.filter(m=>q.split(/\s+/).every(w=>nq(G(m.t)+' '+G(m.d)+' '+catN(m.c)).includes(w))):(sit?sit[2].map(findSess).filter(Boolean):MEDS.filter(m=>cat==='tout'||m.c===cat));
+  $('#meds').innerHTML=L.length?L.map(m=>itemHTML(m,isStory(m.k))).join(''):`<p class="note">${esc(G('Aucune séance ne correspond. Essaie un autre mot, ou touche « Tout ».'))}</p>`;renderLibre();
   const r=ST.prof.resume;const rm=r&&findSess(r.k);
   $('#resume').innerHTML=rm?`<div class="card row between">${covHTML(isStory(rm.k)?'histoire':rm.c,'',rm.k)}<div style="flex:1"><span class="tag lav">À reprendre</span><h3 class="mt">${esc(G(rm.t))}</h3></div><button class="main" id="resGo">Reprendre</button></div>`:'';
   if(rm)$('#resGo').onclick=()=>openPlayer(rm.k,r.i)}
-$('#medCats').onclick=e=>{const b=e.target.closest('[data-cat]');if(b)setP(p=>{p.medCat=b.dataset.cat;p.medSit=null})};
-$('#medSits').onclick=e=>{const b=e.target.closest('[data-sit]');if(!b)return;const k=b.dataset.sit;setP(p=>p.medSit=p.medSit===k?null:k);haptic()};
+$('#medCats').onclick=e=>{const b=e.target.closest('[data-cat]');if(b){$('#medQ').value='';setP(p=>{p.medCat=b.dataset.cat;p.medSit=null})}};
+$('#medQ').oninput=()=>renderMeds();
+$('#medSits').onclick=e=>{const b=e.target.closest('[data-sit]');if(!b)return;$('#medQ').value='';const k=b.dataset.sit;setP(p=>p.medSit=p.medSit===k?null:k);haptic()};
 
 /* ============ LA MASCOTTE PARLE (bulle sur l'accueil) ============ */
 function greet(){const h=new Date().getHours(),nm=ST.prof.name?', '+ST.prof.name:'',last=ST.items.length?ST.items[0].t:0,gap=last?(Date.now()-last)/DAY:0;
@@ -458,9 +463,15 @@ const sosBr={b:null};let sosSit=null;
 function sosRender(html,back){$('#sosBody').innerHTML=html;$('#sosBack').hidden=!back;const h=$('#sosBody h2');if(h){h.setAttribute('tabindex','-1');h.focus()}}
 function openSOS(){$('#rate').classList.remove('on');if(brMain.on)brMain.stop(false);$('#sos').classList.add('on');document.body.style.overflow='hidden';sosStart();haptic(30)}
 function closeSOS(){$('#sos').classList.remove('overlock');toolStop();if(sosBr.b&&sosBr.b.on)sosBr.b.stop(false);stopVoice();$('#sos').classList.remove('on');document.body.style.overflow=''}
-function sosStart(){sosSit=null;sosUsed=[];sosRender(`<div class="sosm" id="sosMasc"></div><h2 id="sosT">Je suis là.</h2><p class="quote mt">Tu as bien fait d'ouvrir ELYRA. On va y aller doucement, une chose à la fois.</p>
-  <p class="mt" style="font-weight:600">Qu'est-ce qui se passe pour toi ?</p><div class="sitg">${Object.entries(SOSIT).map(([k,s])=>`<button class="opt" data-sit="${k}"><b>${esc(G(s.n))}</b></button>`).join('')}</div>
-  <button class="opt noir" data-noir="1"><b>J'ai des pensées très sombres</b><span>Des personnes sont là pour t'écouter, 24 h sur 24</span></button>`,false);if($('#sosMasc'))compagnon($('#sosMasc'),'reconfort')}
+function sosStart(){sosSit=null;sosUsed=[];sosRender(`<div class="sosm" id="sosMasc"></div><h2 id="sosT">Je suis là.</h2><p class="quote mt">Choisis ce qui te semble le plus simple, tout de suite.</p>
+  <div class="sosq mt">
+   <button class="opt sosaud" data-ex="med:urgence"><b>▶ Méditation d'urgence</b><span>${esc(G("Une voix pour t'accompagner · 2 min 30"))}</span></button>
+   <button class="opt" data-opt="souffle"><b>Respirer</b><span>Le soupir qui apaise</span></button>
+   <button class="opt" data-opt="ground"><b>Ancrage 5-4-3-2-1</b><span>${esc("Revenir à ce qui t'entoure")}</span></button>
+   <button class="opt" data-opt="parler"><b>Parler à ELYRA</b><span>Une conversation pour t’apaiser</span></button>
+  </div>
+  <details class="sosmore mt"><summary>Autre chose ? Dis-moi ce qui se passe</summary><div class="sitg mt">${Object.entries(SOSIT).map(([k,s])=>`<button class="opt" data-sit="${k}"><b>${esc(G(s.n))}</b></button>`).join('')}</div>
+  <button class="opt noir" data-noir="1"><b>J'ai des pensées très sombres</b><span>Des personnes sont là pour t'écouter, 24 h sur 24</span></button></details>`,false);if($('#sosMasc'))compagnon($('#sosMasc'),'reconfort')}
 function sosNoir(){const N=O.noir;sosRender(`<h2 id="sosT">${esc(G(N.t))}</h2><p class="quote mt">${esc(G(N.m))}</p>
   <div class="urg big">${N.l.map(([n,a,b])=>`<a href="tel:${n.replace(/\s/g,'')}"><b>${esc(n)}</b><span><b>${esc(a)}</b><br>${esc(b)}</span></a>`).join('')}</div>
   <p class="mt">${esc(G(N.apres))}</p>${ST.prof.kit.con.length?`<p class="mt" style="font-weight:600">Tes contacts</p>${ST.prof.kit.con.map(c=>`<a class="btn ghost" style="justify-content:space-between;width:100%;margin-top:8px" href="tel:${esc(c.p.replace(/[^\d+]/g,''))}"><span>${esc(c.n)}</span><b>${esc(c.p)}</b></a>`).join('')}`:''}

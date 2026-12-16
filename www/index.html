@@ -97,7 +97,7 @@
   </div>
 
   <div id="homeMoi"></div>
-  <p class="note">ELYRA ne pose pas de diagnostic et ne remplace pas un professionnel de santé. En cas d'urgence : <b>112</b>.</p>
+  <p class="note">ELYRA ne pose pas de diagnostic et ne remplace pas un professionnel de santé.</p>
 </section>
 
 <!-- ELYRA -->
@@ -147,9 +147,12 @@
     <p class="note">Rien ne doit forcer. Si la tête tourne ou si c'est inconfortable, arrête et reprends ta respiration normale.</p>
   </div>
   <div class="pane" id="p-mediter" role="tabpanel">
+    <div class="sect"><h2>Tes méditations enregistrées</h2></div>
+    <div class="list" id="medRec"></div>
     <div class="sect"><h2>J'ai besoin d'une séance pour…</h2></div>
     <div class="scrollx sits mt" id="medSits"></div>
     <div class="sect"><h2>Toutes les séances</h2></div>
+    <label class="moi-q"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="medQ" type="search" placeholder="Chercher une séance (ex. reconnexion, bureau…)" aria-label="Chercher une séance" autocomplete="off"></label>
     <div class="scrollx chips mt" id="medCats"></div>
     <div id="resume"></div>
     <p class="note" id="medSitT" hidden></p>
@@ -506,7 +509,6 @@
   <div class="w">
     <div class="row between"><button class="back" id="sosBack" hidden>‹ Retour</button><span></span><button class="ghost" id="sosX">Fermer</button></div>
     <div id="sosBody"></div>
-    <div class="card" style="margin-top:22px"><h3>Si c'est trop lourd ou dangereux</h3><div class="urg" data-urg></div></div>
   </div>
 </div>
 
@@ -544,7 +546,7 @@
       <button class="sosb" id="cvSos">SOS</button></div>
     <form class="talkbar cv-text" id="cvForm" hidden autocomplete="off"><input type="text" id="cvIn" maxlength="1500" placeholder="Écris à ELYRA…" aria-label="Message à ELYRA"><button class="round" aria-label="Envoyer"><svg class="icon"><use href="#i-send"/></svg></button></form>
     <a class="cv-claude" id="cvClaude" target="_blank" rel="noopener">Continuer dans Claude, pour une conversation plus longue</a>
-    <p class="note center">ELYRA est une intelligence artificielle. Elle ne remplace pas un professionnel. Urgence : 112.</p>
+    <p class="note center">ELYRA est une intelligence artificielle. Elle ne remplace pas un professionnel.</p>
     <div class="cv-hist" id="cvHistBox" hidden></div>
   </div>
 </div>
@@ -558,7 +560,7 @@
 <!-- NUIT -->
 <div class="nuit" id="nuit" role="dialog" aria-modal="true" aria-labelledby="nuitT">
   <div class="w"><div class="row between"><span></span><button class="ghost" id="nuitX">Fermer</button></div><div id="nuitBody"></div>
-  <div class="urg mt2" data-urg></div></div>
+  </div>
 </div>
 
 <!-- VERROU -->
@@ -571,7 +573,6 @@
     <div class="pad" id="lockPad"><button data-d="1">1</button><button data-d="2">2</button><button data-d="3">3</button><button data-d="4">4</button><button data-d="5">5</button><button data-d="6">6</button><button data-d="7">7</button><button data-d="8">8</button><button data-d="9">9</button><span></span><button data-d="0">0</button><button data-k="del" aria-label="Effacer">⌫</button></div>
     <div class="row center mt"><button class="ghost" id="lockCancel">Annuler</button><button class="ghost" id="lockForgot">Code oublié ?</button></div>
     <button class="sosb big" id="lockSos">SOS, j'ai besoin d'aide</button>
-    <div class="urg mt" data-urg></div>
   </div>
 </div>
 
@@ -586,7 +587,7 @@
     <p class="mt" style="font-weight:600">ELYRA s'adresse à toi</p><div class="row chips" id="onbGenre"></div>
     <div class="card">
       <p><b>ELYRA t'accompagne</b> contre le stress, l'angoisse et les ruminations : respiration, méditations, SOS, journal, sommeil.</p>
-      <p><b>ELYRA ne remplace pas un professionnel</b> et ne pose pas de diagnostic. En cas de danger : 112.</p>
+      <p><b>ELYRA ne remplace pas un professionnel</b> et ne pose pas de diagnostic.</p>
       <p><b>Tes données restent sur ton téléphone.</b> Personne d'autre ne les voit.</p>
     </div>
     <button class="main mt2" id="onbGo" style="width:100%">Commencer</button>
