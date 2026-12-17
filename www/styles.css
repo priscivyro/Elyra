@@ -1271,3 +1271,7 @@ canvas.cf-pantin{display:block;width:100%;height:100%}
 .recg button b{font-weight:700}.recg button small{min-width:20px;height:20px;border-radius:10px;background:var(--rc);color:#fff;font-size:12px;display:inline-flex;align-items:center;justify-content:center;padding:0 6px}
 .recg button[aria-selected="true"]{background:var(--rc);color:#fff;box-shadow:0 4px 14px color-mix(in srgb,var(--rc) 45%,transparent)}.recg button[aria-selected="true"] small{background:#fff;color:var(--ink)}
 .hg-recg{margin-top:6px}
+.acu-v{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:12px 0}
+.acu-c{margin:0;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.acu-c video{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;background:#E9E4EE}
+.acu-c figcaption{padding:8px 10px 10px;display:flex;flex-direction:column;gap:2px}.acu-c figcaption span{font-size:13px;color:var(--soft)}

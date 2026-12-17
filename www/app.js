@@ -264,12 +264,27 @@ const durs=m=>m.audio?[m.dur]:m.s.map(s=>{const r=+ST.prof.rate||1;const lf=lenF
 function itemHTML(m,story){const key=(story?'story:':'med:')+m.k;const f=ST.prof.favs.includes(key);
   return `<div class="item"><button class="go" data-ex="${key}">${covHTML(story?'histoire':m.c,'',m.k)}<span><h3>${esc(G(m.t))}</h3><p>${esc(G(m.d))}</p><span class="meta">${sessMin(m.k)} min</span></span></button><button class="star" data-fav="${key}" aria-pressed="${f}" aria-label="Favori : ${esc(G(m.t))}">${f?'★':'☆'}</button></div>`}
 /* Mes méditations (enregistrées) : un onglet par thème, bien visible en haut de Méditer et sur l'accueil. */
-const RECG=[['perso','Podcasts','#7FA7C9'],['urgence','Urgence','#E9A79B'],['hyper','Hypervigilance','#B9A6E8'],['tcc','TCC','#8FB8A8'],['travail','Travail','#E5C38E'],['soir','Soir','#8E9BD6'],['reco','Reconnexion','#C9A9C9']];
-function recGroups(){return RECG.filter(([g])=>g==='perso'||MEDS.some(m=>m.audio&&m.g===g))}
+const RECG=[['perso','Podcasts','#7FA7C9'],['acu','Acupression','#D49BB0'],['urgence','Urgence','#E9A79B'],['hyper','Hypervigilance','#B9A6E8'],['tcc','TCC','#8FB8A8'],['travail','Travail','#E5C38E'],['soir','Soir','#8E9BD6'],['reco','Reconnexion','#C9A9C9']];
+/* Acupression en vidéo (vidéos créées par Priscilla) : un thème = une démonstration et/ou un guide des points. */
+const ACU=[['anxiete','Anxiété',[['anxiete-demo','Démonstration','Points PC6 (poignet) et Yintang (entre les sourcils)']]],
+ ['stress','Stress et angoisse',[['stress-demo','Démonstration','Les points du stress et de l’angoisse'],['stress-guide','Guide du point','Yintang, entre les sourcils'],['angoisse-guide','Guide du point','Centre du sternum (CV17)']]],
+ ['cervicales','Cervicales',[['cervicales-demo','Démonstration','Points GB20, à la base du crâne'],['cervicales-guide','Guide des points','GB20 · Fengchi']]],
+ ['trapezes','Trapèzes',[['trapezes-demo','Démonstration','Le sommet des épaules'],['trapezes-guide','Guide des points','GB21 · Jianjing']]],
+ ['dos','Bas du dos',[['dos-demo','Démonstration','De chaque côté de la colonne'],['dos-guide','Guide des points','BL23, au niveau de la taille']]],
+ ['machoire','Mâchoire',[['machoire-demo','Démonstration','Détendre la mâchoire serrée'],['machoire-guide','Guide du point','ST6 · Jiache, angle de la mâchoire']]]];
+function recGroups(){return RECG.filter(([g])=>g==='perso'||g==='acu'||MEDS.some(m=>m.audio&&m.g===g))}
+function renderAcu(box){let t=ST.prof.acuT;if(!ACU.some(a=>a[0]===t))t=ACU[0][0];const th=ACU.find(a=>a[0]===t);
+  box.innerHTML=`<div class="scrollx chips" id="acuT">${ACU.map(([k,n])=>`<button class="chip${k===t?' on':''}" data-acut="${k}" aria-pressed="${k===t}">${esc(n)}</button>`).join('')}</div>
+  <div class="acu-v">${th[2].map(([f,n,d])=>`<figure class="acu-c"><video controls playsinline preload="none" poster="videos/acu/${f}.jpg" src="videos/acu/${f}.mp4"></video><figcaption><b>${esc(n)}</b><span>${esc(d)}</span></figcaption></figure>`).join('')}</div>
+  <p class="note">${esc(G('Appuie doucement, jamais fort. Si ça fait mal, arrête.'))}</p>`;
+  $$('#medRec video').forEach(v=>v.addEventListener('play',()=>{$$('#medRec video').forEach(o=>{if(o!==v)o.pause()})}))}
+function ouvrirAcu(t){if(t)ST.prof.acuT=t;ouvrirMesMeds('acu')}
+document.addEventListener('click',e=>{const b=e.target.closest('#acuT [data-acut]');if(b){$$('#medRec video').forEach(v=>v.pause());ST.prof.acuT=b.dataset.acut;save();renderRec()}});
 function renderRec(){const gb=$('#medRecG'),box=$('#medRec');if(!gb||!box)return;const L=recGroups();if(!L.length){gb.innerHTML='';box.innerHTML='';return}
   let cur=ST.prof.recG;if(!L.some(x=>x[0]===cur))cur=L[0][0];
-  gb.innerHTML=L.map(([g,n,c])=>`<button role="tab" data-recg="${g}" aria-selected="${g===cur}" style="--rc:${c}"><b>${esc(n)}</b><small>${MEDS.filter(m=>m.audio&&m.g===g).length}</small></button>`).join('');
+  gb.innerHTML=L.map(([g,n,c])=>`<button role="tab" data-recg="${g}" aria-selected="${g===cur}" style="--rc:${c}"><b>${esc(n)}</b><small>${g==='acu'?ACU.length:MEDS.filter(m=>m.audio&&m.g===g).length}</small></button>`).join('');
   const ORD=['urgence','hyperexp','hypervigilance','hyperlong','tcc','tcc2','tcc3','tcclong','trainrec','bureauexp','bureau','bureaulong','apresrec','soirrec','soir2','soirlong'],o=m=>{const i=ORD.indexOf(m.k);return i<0?99:i};
+  if(cur==='acu'){renderAcu(box);return}
   if(cur==='perso'){const P=MEDS.filter(m=>m.perso);
     box.innerHTML=`<p class="note">${esc(G("Tes podcasts et audios personnels. Ils restent uniquement sur ce téléphone : jamais envoyés en ligne, et pas dans les sauvegardes."))}</p>`
      +P.map(m=>itemHTML(m,false).replace(/<\/div>$/,`<button class="ghost small" data-persodel="${esc(m.pid)}" aria-label="Retirer ${esc(m.t)}">Retirer</button></div>`)).join('')
@@ -292,7 +307,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-persodel]'
   const id=b.dataset.persodel;persoTx('readwrite',st=>st.delete(id)).then(()=>{setP(p=>{p.favs=p.favs.filter(x=>x!=='med:perso_'+id)});persoCharger();toast('Audio retiré.')})});
 setTimeout(persoCharger,0);
 function ouvrirMesMeds(g){if(g)ST.prof.recG=g;save();location.hash='calme';setTimeout(()=>{calTab('mediter');renderRec();const e=$('#medRecG');if(e)window.scrollTo({top:e.getBoundingClientRect().top+window.scrollY-140,behavior:'smooth'})},60)}
-window.ElyraMesMeds={groupes:()=>recGroups().map(([g,n,c])=>[g,n,c,MEDS.filter(m=>m.audio&&m.g===g).length]),ouvrir:ouvrirMesMeds};
+window.ElyraMesMeds={groupes:()=>recGroups().map(([g,n,c])=>[g,n,c,g==='acu'?ACU.length:MEDS.filter(m=>m.audio&&m.g===g).length]),ouvrir:ouvrirMesMeds,acu:()=>ACU.map(a=>[a[0],a[1]]),ouvrirAcu};
 document.addEventListener('click',e=>{const b=e.target.closest('#medRecG [data-recg]');if(b){ST.prof.recG=b.dataset.recg;save();renderRec();haptic()}});
 function renderMeds(){const cat=ST.prof.medCat||'tout';renderRec();const sit=(C.situations||[]).find(x=>x[0]===ST.prof.medSit);
   $('#medSits').innerHTML=(C.situations||[]).map(([k,n,l])=>{const m0=findSess(l[0]);return `<button class="sitc" data-sit="${k}" aria-pressed="${!!sit&&sit[0]===k}">${covHTML(m0?m0.c:'stress','',k==='eft'?'eft':l[0])}<b>${esc(G(n))}</b><small>${l.length} séances</small></button>`}).join('');
