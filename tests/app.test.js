@@ -545,16 +545,16 @@ w.addEventListener('load',async()=>{try{
   // Calme
   go('calme');click($('#presets [data-k="vague"]'));click('#brBtn');ok($('#brBtn').textContent==='Arrêter','respiration démarre');click('#brBtn');
   click('#brFav');ok(/Vague/.test($('#favBox').textContent),'favori affiché');
-  click($('#calTabs [data-t="mediter"]'));ok(d.querySelectorAll('#meds .item').length===168,'168 séances');
+  click($('#calTabs [data-t="mediter"]'));ok(d.querySelectorAll('#meds .item').length===176,'176 séances');
   ok(d.querySelectorAll('#medSits .sitc .cov.art').length===14,'situations illustrées');ok(!!$('#meds .cov.art'),'couvertures illustrées');
   click($('#medCats [data-cat="eft"]'));ok(!$('#eftBox').hidden&&d.querySelectorAll('#meds .item').length===6,'catégorie EFT');click($('#eftChips [data-pt="CO"]'));ok(/Coin de l/.test($('#eftView').textContent)&&!!$('#eftView .ep.on[data-pt="CO"]'),'point EFT affiché');
   click($('#meds [data-ex="med:eftstress"]'));await wait(400);ok(!$('#plEft').hidden&&!!$('#plEft .ep.on[data-pt="MK"]'),'ronde EFT : point dans le lecteur');click('#plNext');click('#plNext');click('#plNext');click('#plNext');click('#plNext');click('#plNext');click('#plNext');click('#plNext');await wait(350);ok(!!$('#plEft .ep.on[data-pt="ST"]'),'ronde EFT : point suivant');click('#plClose');
   click($('#medCats [data-cat="tout"]'));
-  ok(d.querySelectorAll('#medRecG [data-recg]').length===7&&!!$('#medRecG [data-recg="tcc"]')&&!!$('#medRecG [data-recg="perso"]'),'mes méditations : 7 onglets, dont Personnel');click($('#medRecG [data-recg="travail"]'));ok(d.querySelectorAll('#medRec .item').length===3&&/train/i.test($('#medRec').textContent),'mes méditations : onglet Travail');
+  ok(d.querySelectorAll('#medRecG [data-recg]').length===7&&!!$('#medRecG [data-recg="tcc"]')&&!!$('#medRecG [data-recg="perso"]'),'mes méditations : 7 onglets, dont Personnel');click($('#medRecG [data-recg="travail"]'));ok(d.querySelectorAll('#medRec .item').length===5&&/train/i.test($('#medRec').textContent),'mes méditations : onglet Travail');
   click($('#medSits [data-sit="avant"]'));ok(d.querySelectorAll('#meds .item').length===5&&/examen/.test($('#meds').textContent),'séances par situation');
-  click($('#medSits [data-sit="avant"]'));ok(d.querySelectorAll('#meds .item').length===168,'situation désélectionnée');
+  click($('#medSits [data-sit="avant"]'));ok(d.querySelectorAll('#meds .item').length===176,'situation désélectionnée');
   click($('#lbMin [data-m="5"]'));click('#lbGo');ok(/En cours/.test($('#libre').textContent),'méditation libre démarre');click('#lbStop');ok(!!$('#lbGo'),'méditation libre arrêtée');
-  click($('#medCats [data-cat="sommeil"]'));ok(d.querySelectorAll('#meds .item').length===6,'filtre sommeil');
+  click($('#medCats [data-cat="sommeil"]'));ok(d.querySelectorAll('#meds .item').length===8,'filtre sommeil');
   click($('#meds [data-ex="med:scandodo"]'));ok($('#player').classList.contains('on'),'lecteur ouvert');
   await wait(600);ok($('#plSay').textContent.length>5,'texte de la séance affiché');
   click('#plNext');click('#plNext');await wait(400);click('#plPlay');ok(/Lecture/.test($('#plPlay').getAttribute('aria-label')),'pause');click('#plPlay');

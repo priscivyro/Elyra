@@ -269,7 +269,7 @@ function recGroups(){return RECG.filter(([g])=>g==='perso'||MEDS.some(m=>m.audio
 function renderRec(){const gb=$('#medRecG'),box=$('#medRec');if(!gb||!box)return;const L=recGroups();if(!L.length){gb.innerHTML='';box.innerHTML='';return}
   let cur=ST.prof.recG;if(!L.some(x=>x[0]===cur))cur=L[0][0];
   gb.innerHTML=L.map(([g,n,c])=>`<button role="tab" data-recg="${g}" aria-selected="${g===cur}" style="--rc:${c}"><b>${esc(n)}</b><small>${MEDS.filter(m=>m.audio&&m.g===g).length}</small></button>`).join('');
-  const ORD=['trainrec','bureau','apresrec'],o=m=>{const i=ORD.indexOf(m.k);return i<0?99:i};
+  const ORD=['urgence','hyperexp','hypervigilance','hyperlong','tcc','tcc2','tcc3','tcclong','trainrec','bureauexp','bureau','bureaulong','apresrec','soirrec','soir2','soirlong'],o=m=>{const i=ORD.indexOf(m.k);return i<0?99:i};
   if(cur==='perso'){const P=MEDS.filter(m=>m.perso);
     box.innerHTML=`<p class="note">${esc(G("Tes podcasts et audios personnels. Ils restent uniquement sur ce téléphone : jamais envoyés en ligne, et pas dans les sauvegardes."))}</p>`
      +P.map(m=>itemHTML(m,false).replace(/<\/div>$/,`<button class="ghost small" data-persodel="${esc(m.pid)}" aria-label="Retirer ${esc(m.t)}">Retirer</button></div>`)).join('')

@@ -78,6 +78,22 @@ meds: [
   ["Installe-toi sur ton siège, et laisse-toi guider par la voix.",296]]},
  {k:'apresrec',g:'travail',c:'quotidien',t:'Relâcher après le travail',d:"Laisser la journée derrière toi et retrouver ton calme.",audio:'meditations/apres-travail.mp3',dur:269,s:[
   ["Pose ce que tu portes, et laisse-toi guider par la voix.",269]]},
+ {k:'bureaulong',g:'travail',c:'quotidien',t:'Au bureau · version longue',d:"Dix minutes pour souffler au travail, sans quitter ta chaise.",audio:'meditations/bureau-long.mp3',dur:559,s:[
+  ["Reste assis{e} comme tu es, et laisse-toi guider par la voix.",559]]},
+ {k:'bureauexp',g:'travail',c:'quotidien',t:'Au bureau · express',d:"Deux minutes pour te poser entre deux tâches.",audio:'meditations/bureau-express.mp3',dur:120,s:[
+  ["Reste assis{e} comme tu es, et laisse-toi guider par la voix.",120]]},
+ {k:'tcclong',g:'tcc',c:'stress',t:'Méditation TCC · version longue',d:"Dix minutes pour regarder tes pensées avec du recul.",audio:'meditations/tcc-long.mp3',dur:581,s:[
+  ["Laisse-toi guider par la voix, à ton rythme.",581]]},
+ {k:'tcc3',g:'tcc',c:'stress',t:'Méditation TCC 3',d:"Un court moment pour remettre une pensée à sa juste place.",audio:'meditations/tcc3.mp3',dur:136,s:[
+  ["Laisse-toi guider par la voix, à ton rythme.",136]]},
+ {k:'soirlong',g:'soir',c:'sommeil',t:'Méditation du soir · version longue',d:"Dix minutes pour déposer la journée et glisser vers la nuit.",audio:'meditations/soir-long.mp3',dur:603,s:[
+  ["Installe-toi pour la nuit, et laisse-toi guider par la voix.",603]]},
+ {k:'soir2',g:'soir',c:'sommeil',t:'Méditation du soir 2',d:"Quelques minutes pour te préparer au sommeil.",audio:'meditations/soir2.mp3',dur:134,s:[
+  ["Installe-toi pour la nuit, et laisse-toi guider par la voix.",134]]},
+ {k:'hyperlong',g:'hyper',c:'stress',t:'Hypervigilance · version longue',d:"Dix minutes pour que ton corps sorte du mode alerte.",audio:'meditations/hyper-long.mp3',dur:611,s:[
+  ["Installe-toi comme tu es, et laisse-toi guider par la voix.",611]]},
+ {k:'hyperexp',g:'hyper',c:'stress',t:'Hypervigilance · express',d:"Trois minutes pour redescendre quand l'alerte monte.",audio:'meditations/hyper-express.mp3',dur:172,s:[
+  ["Installe-toi comme tu es, et laisse-toi guider par la voix.",172]]},
  {k:'reconnexion',g:'reco',c:'stress',t:'Reconnexion',d:"Une méditation guidée pour revenir à toi, tout en douceur.",audio:'meditations/reconnexion.mp3',dur:630,s:[
   ["Installe-toi confortablement, et laisse-toi guider par la voix.",630]]},
  {k:'scan',c:'corps',t:'Scan corporel',d:"Relâcher les tensions, de la tête aux pieds.",s:[
