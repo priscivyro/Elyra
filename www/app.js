@@ -264,7 +264,7 @@ const durs=m=>m.audio?[m.dur]:m.s.map(s=>{const r=+ST.prof.rate||1;const lf=lenF
 function itemHTML(m,story){const key=(story?'story:':'med:')+m.k;const f=ST.prof.favs.includes(key);
   return `<div class="item"><button class="go" data-ex="${key}">${covHTML(story?'histoire':m.c,'',m.k)}<span><h3>${esc(G(m.t))}</h3><p>${esc(G(m.d))}</p><span class="meta">${sessMin(m.k)} min</span></span></button><button class="star" data-fav="${key}" aria-pressed="${f}" aria-label="Favori : ${esc(G(m.t))}">${f?'★':'☆'}</button></div>`}
 /* Mes méditations (enregistrées) : un onglet par thème, bien visible en haut de Méditer et sur l'accueil. */
-const RECG=[['perso','Podcasts','#7FA7C9'],['acu','Acupression','#D49BB0'],['urgence','Urgence','#E9A79B'],['hyper','Hypervigilance','#B9A6E8'],['tcc','TCC','#8FB8A8'],['travail','Travail','#E5C38E'],['soir','Soir','#8E9BD6'],['reco','Reconnexion','#C9A9C9']];
+const RECG=[['perso','Podcasts','#7FA7C9'],['hypnose','Hypnose','#A492D8'],['nidra','Yoga Nidra','#86B5BE'],['acu','Acupression','#D49BB0'],['urgence','Urgence','#E9A79B'],['hyper','Hypervigilance','#B9A6E8'],['tcc','TCC','#8FB8A8'],['travail','Travail','#E5C38E'],['soir','Soir','#8E9BD6'],['reco','Reconnexion','#C9A9C9']];
 /* Acupression en vidéo (vidéos créées par Priscilla) : un thème = une démonstration et/ou un guide des points. */
 const ACU=[['anxiete','Anxiété',[['anxiete-demo','Démonstration','Points PC6 (poignet) et Yintang (entre les sourcils)']]],
  ['stress','Stress et angoisse',[['stress-demo','Démonstration','Les points du stress et de l’angoisse'],['stress-guide','Guide du point','Yintang, entre les sourcils'],['angoisse-guide','Guide du point','Centre du sternum (CV17)']]],
@@ -272,7 +272,9 @@ const ACU=[['anxiete','Anxiété',[['anxiete-demo','Démonstration','Points PC6 
  ['trapezes','Trapèzes',[['trapezes-demo','Démonstration','Le sommet des épaules'],['trapezes-guide','Guide des points','GB21 · Jianjing']]],
  ['dos','Bas du dos',[['dos-demo','Démonstration','De chaque côté de la colonne'],['dos-guide','Guide des points','BL23, au niveau de la taille']]],
  ['machoire','Mâchoire',[['machoire-demo','Démonstration','Détendre la mâchoire serrée'],['machoire-guide','Guide du point','ST6 · Jiache, angle de la mâchoire']]]];
-function recGroups(){return RECG.filter(([g])=>g==='perso'||g==='acu'||MEDS.some(m=>m.audio&&m.g===g))}
+/* Onglets que Priscilla remplit elle-même (fichiers gardés sur le téléphone) : libellés de chacun. */
+const PERSOG={perso:['podcast','Tes podcasts et audios personnels.','Podcast ajouté.'],hypnose:['séance d’hypnose','Tes séances d’hypnose.','Séance d’hypnose ajoutée.'],nidra:['séance de yoga nidra','Tes séances de yoga nidra.','Séance de yoga nidra ajoutée.']};
+function recGroups(){return RECG.filter(([g])=>PERSOG[g]||g==='acu'||MEDS.some(m=>m.audio&&m.g===g))}
 function renderAcu(box){let t=ST.prof.acuT;if(!ACU.some(a=>a[0]===t))t=ACU[0][0];const th=ACU.find(a=>a[0]===t);
   box.innerHTML=`<div class="scrollx chips" id="acuT">${ACU.map(([k,n])=>`<button class="chip${k===t?' on':''}" data-acut="${k}" aria-pressed="${k===t}">${esc(n)}</button>`).join('')}</div>
   <div class="acu-v">${th[2].map(([f,n,d])=>`<figure class="acu-c"><video controls playsinline preload="none" poster="videos/acu/${f}.jpg" src="videos/acu/${f}.mp4"></video><figcaption><b>${esc(n)}</b><span>${esc(d)}</span></figcaption></figure>`).join('')}</div>
@@ -285,23 +287,23 @@ function renderRec(){const gb=$('#medRecG'),box=$('#medRec');if(!gb||!box)return
   gb.innerHTML=L.map(([g,n,c])=>`<button role="tab" data-recg="${g}" aria-selected="${g===cur}" style="--rc:${c}"><b>${esc(n)}</b><small>${g==='acu'?ACU.length:MEDS.filter(m=>m.audio&&m.g===g).length}</small></button>`).join('');
   const ORD=['urgence','hyperexp','hypervigilance','hyperlong','tcc','tcc2','tcc3','tcclong','trainrec','bureauexp','bureau','bureaulong','apresrec','soirrec','soir2','soirlong'],o=m=>{const i=ORD.indexOf(m.k);return i<0?99:i};
   if(cur==='acu'){renderAcu(box);return}
-  if(cur==='perso'){const P=MEDS.filter(m=>m.perso);
-    box.innerHTML=`<p class="note">${esc(G("Tes podcasts et audios personnels. Ils restent uniquement sur ce téléphone : jamais envoyés en ligne, et pas dans les sauvegardes."))}</p>`
+  if(PERSOG[cur]){const P=MEDS.filter(m=>m.perso&&m.g===cur),L=PERSOG[cur];
+    box.innerHTML=`<p class="note">${esc(G(L[1]+" Elles restent uniquement sur ce téléphone : jamais envoyées en ligne, et pas dans les sauvegardes."))}</p>`
      +P.map(m=>itemHTML(m,false).replace(/<\/div>$/,`<button class="ghost small" data-persodel="${esc(m.pid)}" aria-label="Retirer ${esc(m.t)}">Retirer</button></div>`)).join('')
-     +`<label class="btn main mt" style="display:inline-flex;cursor:pointer">＋ Ajouter un podcast depuis mon téléphone<input type="file" id="persoAdd" accept="audio/*" hidden></label>`;return}
+     +`<label class="btn main mt" style="display:inline-flex;cursor:pointer">＋ Ajouter une ${esc(L[0])} depuis mon téléphone<input type="file" id="persoAdd" data-g="${cur}" accept="audio/*,video/mp4" hidden></label>`.replace('une podcast','un podcast');return}
   box.innerHTML=MEDS.filter(m=>m.audio&&m.g===cur).sort((a,b)=>o(a)-o(b)).map(m=>itemHTML(m,false)).join('')}
 /* Audios personnels : gardés dans le téléphone (IndexedDB), jamais en ligne. */
 const PERSO={db:null};
 function persoDb(){return PERSO.db||(PERSO.db=new Promise((ok,ko)=>{try{const r=indexedDB.open('elyra-perso',1);r.onupgradeneeded=()=>r.result.createObjectStore('audios',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)}catch(e){ko(e)}}))}
 function persoTx(mode,f){return persoDb().then(db=>new Promise((ok,ko)=>{const t=db.transaction('audios',mode);const st=t.objectStore('audios');const r=f(st);t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>ko(t.error)}))}
-function persoMed(a){return {k:'perso_'+a.id,pid:a.id,g:'perso',perso:1,c:'stress',t:a.t,d:'Gardé sur ce téléphone',audio:URL.createObjectURL(a.blob),dur:Math.max(1,Math.round(a.dur||60)),s:[["Écoute, à ton rythme.",Math.max(1,Math.round(a.dur||60))]]}}
+function persoMed(a){return {k:'perso_'+a.id,pid:a.id,g:PERSOG[a.g]?a.g:'perso',perso:1,c:'stress',t:a.t,d:'Gardé sur ce téléphone',audio:URL.createObjectURL(a.blob),dur:Math.max(1,Math.round(a.dur||60)),s:[["Écoute, à ton rythme.",Math.max(1,Math.round(a.dur||60))]]}}
 function persoCharger(){if(!window.indexedDB)return;persoTx('readonly',st=>st.getAll()).then(L=>{for(let i=MEDS.length-1;i>=0;i--)if(MEDS[i].perso){try{URL.revokeObjectURL(MEDS[i].audio)}catch(e){}MEDS.splice(i,1)}
   (L||[]).sort((a,b)=>a.date-b.date).forEach(a=>{const m=persoMed(a);MEDS.push(m);EX['med:'+m.k]=m.t});renderRec()}).catch(()=>{})}
-document.addEventListener('change',e=>{if(e.target.id!=='persoAdd')return;const f=e.target.files&&e.target.files[0];if(!f)return;
+document.addEventListener('change',e=>{if(e.target.id!=='persoAdd')return;const f=e.target.files&&e.target.files[0];if(!f)return;const g=PERSOG[e.target.dataset.g]?e.target.dataset.g:'perso';
   const nom=(f.name||'Mon audio').replace(/\.[a-z0-9]+$/i,'').replace(/[-_]+/g,' ').replace(/\s+/g,' ').trim().slice(0,70)||'Mon audio';
   const t=(prompt('Comment veux-tu appeler cet audio ?',nom)||nom).trim().slice(0,70)||nom;
   const u=URL.createObjectURL(f),au=new Audio();au.preload='metadata';
-  const fin=dur=>{URL.revokeObjectURL(u);persoTx('readwrite',st=>st.put({id:uid(),t,blob:f,dur:isFinite(dur)?dur:60,date:Date.now()})).then(()=>{toast('Podcast ajouté. Il reste sur ce téléphone.');ST.prof.recG='perso';save();persoCharger()}).catch(()=>toast("Impossible d'enregistrer cet audio sur le téléphone."))};
+  const fin=dur=>{URL.revokeObjectURL(u);persoTx('readwrite',st=>st.put({id:uid(),g,t,blob:f,dur:isFinite(dur)?dur:60,date:Date.now()})).then(()=>{toast(PERSOG[g][2]+' Elle reste sur ce téléphone.'.replace('Elle',g==='perso'?'Il':'Elle'));ST.prof.recG=g;save();persoCharger()}).catch(()=>toast("Impossible d'enregistrer cet audio sur le téléphone."))};
   au.onloadedmetadata=()=>fin(au.duration);au.onerror=()=>fin(60);au.src=u});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-persodel]');if(!b)return;e.stopPropagation();if(!confirm('Retirer cet audio de ce téléphone ?'))return;
   const id=b.dataset.persodel;persoTx('readwrite',st=>st.delete(id)).then(()=>{setP(p=>{p.favs=p.favs.filter(x=>x!=='med:perso_'+id)});persoCharger();toast('Audio retiré.')})});
