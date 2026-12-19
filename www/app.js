@@ -261,8 +261,12 @@ selP('coh');selD(5);
 /* ============ SÉANCES ============ */
 const lenF=m=>ST.prof.long&&!m.sos?1.9:1;
 const durs=m=>m.audio?[m.dur]:m.s.map(s=>{const r=+ST.prof.rate||1;const lf=lenF(m);const c=ST.prof.vmode==='elyra'?clip(G(s[0])):null;const v=c?c[1]/r:(ST.prof.vmode==='off'?0:est(s[0])/r);return Math.max(Math.round(s[1]*lf),Math.ceil(v+3))});
+/* Image choisie par Priscilla pour les séances de deuil et celles qui parlent de sa maman : gardée sur le téléphone, jamais en ligne. */
+const DEUIL={url:null};
+const estDeuil=m=>!!m&&(m.k==='deuil'||/deuil|maman|m[eè]re\b/i.test(String(m.t||'')));
+const deuilCov=(cls='')=>`<span class="cov rcart deuilimg ${cls}" aria-hidden="true"><img src="${DEUIL.url}" alt=""></span>`;
 function itemHTML(m,story){const key=(story?'story:':'med:')+m.k;const f=ST.prof.favs.includes(key);
-  return `<div class="item"><button class="go" data-ex="${key}">${covHTML(story?'histoire':m.c,'',m.k)}<span><h3>${esc(G(m.t))}</h3><p>${esc(G(m.d))}</p><span class="meta">${sessMin(m.k)} min</span></span></button><button class="star" data-fav="${key}" aria-pressed="${f}" aria-label="Favori : ${esc(G(m.t))}">${f?'★':'☆'}</button></div>`}
+  return `<div class="item"><button class="go" data-ex="${key}">${DEUIL.url&&estDeuil(m)?deuilCov('small'):covHTML(story?'histoire':m.c,'',m.k)}<span><h3>${esc(G(m.t))}</h3><p>${esc(G(m.d))}</p><span class="meta">${sessMin(m.k)} min</span></span></button><button class="star" data-fav="${key}" aria-pressed="${f}" aria-label="Favori : ${esc(G(m.t))}">${f?'★':'☆'}</button></div>`}
 /* Illustrations douces et animées des onglets enregistrés (podcasts, hypnose, yoga nidra, méditations). */
 const RCP={perso:['#BFD6EA','#5F8DB8','#7FA7C9'],hypnose:['#D6CBF5','#6E5BC2','#A492D8'],nidra:['#C8E4E7','#3E7F8F','#86B5BE'],urgence:['#F8D3CB','#D9786A','#E9A79B'],hyper:['#E0D6F7','#8A74D6','#B9A6E8'],tcc:['#CFE6DC','#5E9883','#8FB8A8'],travail:['#F7E4C1','#C9974E','#E5C38E'],soir:['#BCC4EE','#39407A','#8E9BD6'],reco:['#ECD8EC','#9A6E9A','#C9A9C9']};
 const W='rgb(255 255 255/.94)',W2='rgb(255 255 255/.55)';
@@ -279,7 +283,7 @@ const RCART={
 const RCV=[['25%','25%',''],['75%','20%','translate(6 -4) scale(.88)'],['30%','80%','translate(-4 5) scale(1.06)']];
 function recArt(g,cls='',v=0){const c=RCP[g]||RCP.reco,V=RCV[v%3];return `<span class="cov rcart ${cls}" style="--c1:${c[0]};--c2:${c[1]};--c3:${c[2]};--px:${V[0]};--py:${V[1]}" aria-hidden="true"><svg class="rcsvg" viewBox="0 0 100 100"><g transform="${V[2]}" style="transform-origin:50px 50px">${RCART[g]||RCART.reco}</g></svg></span>`}
 function rcCard(m,i=0){const key='med:'+m.k,f=ST.prof.favs.includes(key),c=RCP[m.g]||RCP.reco;
-  return `<div class="rc" style="--rc:${c[2]};--rcd:${c[1]}"><button class="rc-go" data-ex="${key}" aria-label="Écouter : ${esc(G(m.t))}">${recArt(m.g,'',i)}<span class="rc-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span></button>
+  return `<div class="rc" style="--rc:${c[2]};--rcd:${c[1]}"><button class="rc-go" data-ex="${key}" aria-label="Écouter : ${esc(G(m.t))}">${DEUIL.url&&estDeuil(m)?deuilCov():recArt(m.g,'',i)}<span class="rc-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span></button>
   <div class="rc-tx"><b>${esc(G(m.t))}</b><small>${esc(G(m.d))}</small><span class="rc-dur">${sessMin(m.k)} min</span></div>
   <button class="star rc-star" data-fav="${key}" aria-pressed="${f}" aria-label="Favori : ${esc(G(m.t))}">${f?'★':'☆'}</button>${m.perso?`<button class="rc-del" data-persodel="${esc(m.pid)}" aria-label="Retirer ${esc(m.t)}">✕</button>`:''}</div>`}
 /* Mes méditations (enregistrées) : un onglet par thème, bien visible en haut de Méditer et sur l'accueil. */
@@ -309,6 +313,7 @@ function renderRec(){const gb=$('#medRecG'),box=$('#medRec');if(!gb||!box)return
   if(PERSOG[cur]){const P=MEDS.filter(m=>m.perso&&m.g===cur),L=PERSOG[cur];
     box.innerHTML=`<p class="note">${esc(G(L[1]+" Elles restent uniquement sur ce téléphone : jamais envoyées en ligne, et pas dans les sauvegardes."))}</p>`
      +(P.length?`<div class="rcg">${P.map(rcCard).join('')}</div>`:'')
+     +`<div class="deuil-ch">${DEUIL.url?`<img src="${DEUIL.url}" alt="">`:''}<div><b>Image des séances deuil et maman</b><small>${DEUIL.url?'Elle s’affiche sur ces séances.':'Choisis une image : elle s’affichera sur les séances dont le titre parle de deuil ou de maman.'}</small><span><label class="ghost small" style="cursor:pointer">${DEUIL.url?'Changer':'Choisir l’image'}<input type="file" id="deuilImg" accept="image/*" hidden></label>${DEUIL.url?'<button class="ghost small" data-deuildel="1">Retirer</button>':''}</span></div></div>`
      +`<label class="btn main mt" style="display:inline-flex;cursor:pointer">＋ Ajouter une ${esc(L[0])} depuis mon téléphone<input type="file" id="persoAdd" data-g="${cur}" accept="audio/*,video/mp4" hidden></label>`.replace('une podcast','un podcast');return}
   box.innerHTML=`<div class="rcg">${MEDS.filter(m=>m.audio&&m.g===cur).sort((a,b)=>o(a)-o(b)).map(rcCard).join('')}</div>`}
 /* Audios personnels : gardés dans le téléphone (IndexedDB), jamais en ligne. */
@@ -316,8 +321,8 @@ const PERSO={db:null};
 function persoDb(){return PERSO.db||(PERSO.db=new Promise((ok,ko)=>{try{const r=indexedDB.open('elyra-perso',1);r.onupgradeneeded=()=>r.result.createObjectStore('audios',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)}catch(e){ko(e)}}))}
 function persoTx(mode,f){return persoDb().then(db=>new Promise((ok,ko)=>{const t=db.transaction('audios',mode);const st=t.objectStore('audios');const r=f(st);t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>ko(t.error)}))}
 function persoMed(a){return {k:'perso_'+a.id,pid:a.id,g:PERSOG[a.g]?a.g:'perso',perso:1,c:'stress',t:a.t,d:({perso:'Ton podcast',hypnose:'Ta séance d’hypnose',nidra:'Ta séance de yoga nidra'})[PERSOG[a.g]?a.g:'perso'],audio:URL.createObjectURL(a.blob),dur:Math.max(1,Math.round(a.dur||60)),s:[["Écoute, à ton rythme.",Math.max(1,Math.round(a.dur||60))]]}}
-function persoCharger(){if(!window.indexedDB)return;persoTx('readonly',st=>st.getAll()).then(L=>{for(let i=MEDS.length-1;i>=0;i--)if(MEDS[i].perso){try{URL.revokeObjectURL(MEDS[i].audio)}catch(e){}MEDS.splice(i,1)}
-  (L||[]).sort((a,b)=>a.date-b.date).forEach(a=>{const m=persoMed(a);MEDS.push(m);EX['med:'+m.k]=m.t});renderRec()}).catch(()=>{})}
+function persoCharger(){if(!window.indexedDB)return;persoTx('readonly',st=>st.getAll()).then(L=>{const im=(L||[]).find(a=>a.id==='img_deuil');if(DEUIL.url){try{URL.revokeObjectURL(DEUIL.url)}catch(e){}}DEUIL.url=im&&im.blob?URL.createObjectURL(im.blob):null;L=(L||[]).filter(a=>a.id!=='img_deuil');for(let i=MEDS.length-1;i>=0;i--)if(MEDS[i].perso){try{URL.revokeObjectURL(MEDS[i].audio)}catch(e){}MEDS.splice(i,1)}
+  (L||[]).sort((a,b)=>a.date-b.date).forEach(a=>{const m=persoMed(a);MEDS.push(m);EX['med:'+m.k]=m.t});try{renderMeds()}catch(e){renderRec()}}).catch(()=>{})}
 document.addEventListener('change',e=>{if(e.target.id!=='persoAdd')return;const f=e.target.files&&e.target.files[0];if(!f)return;const g=PERSOG[e.target.dataset.g]?e.target.dataset.g:'perso';
   const nom=(f.name||'Mon audio').replace(/\.[a-z0-9]+$/i,'').replace(/[-_]+/g,' ').replace(/\s+/g,' ').trim().slice(0,70)||'Mon audio';
   const t=(prompt('Comment veux-tu appeler cet audio ?',nom)||nom).trim().slice(0,70)||nom;
@@ -326,6 +331,11 @@ document.addEventListener('change',e=>{if(e.target.id!=='persoAdd')return;const 
   au.onloadedmetadata=()=>fin(au.duration);au.onerror=()=>fin(60);au.src=u});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-persodel]');if(!b)return;e.stopPropagation();if(!confirm('Retirer cet audio de ce téléphone ?'))return;
   const id=b.dataset.persodel;persoTx('readwrite',st=>st.delete(id)).then(()=>{setP(p=>{p.favs=p.favs.filter(x=>x!=='med:perso_'+id)});persoCharger();toast('Audio retiré.')})});
+document.addEventListener('change',e=>{if(e.target.id!=='deuilImg')return;const f=e.target.files&&e.target.files[0];if(!f)return;
+  const img=new Image(),u=URL.createObjectURL(f);img.onload=()=>{const k=Math.min(1,900/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);
+    c.toBlob(b=>{if(!b)return toast("Impossible d'utiliser cette image.");persoTx('readwrite',st=>st.put({id:'img_deuil',blob:b,date:Date.now()})).then(()=>{toast('Image enregistrée sur ce téléphone.');persoCharger();try{renderMeds()}catch(e){}})},'image/jpeg',.88)};
+  img.onerror=()=>{URL.revokeObjectURL(u);toast("Impossible d'ouvrir cette image.")};img.src=u});
+document.addEventListener('click',e=>{if(!e.target.closest('[data-deuildel]'))return;persoTx('readwrite',st=>st.delete('img_deuil')).then(()=>{persoCharger();try{renderMeds()}catch(e){}})});
 setTimeout(persoCharger,0);
 function ouvrirMesMeds(g){if(g)ST.prof.recG=g;save();location.hash='calme';setTimeout(()=>{calTab('mediter');renderRec();const e=$('#medRecG');if(e)window.scrollTo({top:e.getBoundingClientRect().top+window.scrollY-140,behavior:'smooth'})},60)}
 window.ElyraMesMeds={groupes:()=>recGroups().map(([g,n,c])=>[g,n,c,g==='acu'?ACU.length:MEDS.filter(m=>m.audio&&m.g===g).length]),ouvrir:ouvrirMesMeds,acu:()=>ACU.map(a=>[a[0],a[1]]),ouvrirAcu};
@@ -434,7 +444,7 @@ function openPlayer(k,from){const m=findSess(k);if(!m)return;SND.ctx();if(brMain
   PL.done=false;PL.paused=false;const cat=story?'histoire':m.c;
   // Méditation enregistrée : un vrai fichier audio, lu du début à la fin (pas de voix de synthèse).
   if(PL.au){PL.au.pause();PL.au=null}if(m.audio){PL.au=new Audio(m.audio);PL.au.preload='auto';PL.au.onended=()=>{if(!PL.done)finish()};PL.au.onerror=()=>toast('Impossible de lire cet audio. Vérifie ta connexion, puis réessaie.');PL.au.play().catch(()=>{});try{SND.duck(true)}catch(e){}}
-  if(m.audio&&RCP[m.g])$('#plCov').outerHTML=recArt(m.g,'big').replace('class="cov rcart big"','class="cov rcart big" id="plCov"');else $('#plCov').outerHTML=covHTML(cat,'big',k).replace(/class="cov big art( photo)?"/,(m,p)=>`class="cov big art${p||''}" id="plCov"`);$('#plCov').hidden=!!m.eft;$('#plEft').hidden=!m.eft;
+  if(DEUIL.url&&estDeuil(m))$('#plCov').outerHTML=deuilCov('big').replace('class="cov rcart deuilimg big"','class="cov rcart deuilimg big" id="plCov"');else if(m.audio&&RCP[m.g])$('#plCov').outerHTML=recArt(m.g,'big').replace('class="cov rcart big"','class="cov rcart big" id="plCov"');else $('#plCov').outerHTML=covHTML(cat,'big',k).replace(/class="cov big art( photo)?"/,(m,p)=>`class="cov big art${p||''}" id="plCov"`);$('#plCov').hidden=!!m.eft;$('#plEft').hidden=!m.eft;
   const cs=getComputedStyle($('#plCov'));$('#plAura').style.setProperty('--c1',cs.getPropertyValue('--c1'));$('#plAura').style.setProperty('--c2',cs.getPropertyValue('--c2'));
   $('#plT').textContent=G(m.t);$('#plSub').textContent=G(m.d);syncPlLen();$('#plTag').textContent=story?'Histoire':(m.audio&&RCP[m.g]?(RECG.find(r=>r[0]===m.g)||['',''])[1]:(C.cats.find(c=>c[0]===m.c)||['',''])[1]);
   $('#plTot').textContent=mmss(PL.tot);setPlay(true);syncPlVoice();syncPlFav();
