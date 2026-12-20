@@ -1278,7 +1278,7 @@ canvas.cf-pantin{display:block;width:100%;height:100%}
 /* Cartes illustrées des onglets enregistrés */
 .rcg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:4px 0 8px}
 .rc{position:relative;display:flex;flex-direction:column;border-radius:24px;overflow:hidden;background:linear-gradient(180deg,color-mix(in srgb,var(--rc) 20%,var(--card)),var(--card) 70%);border:1px solid color-mix(in srgb,var(--rc) 40%,transparent);box-shadow:0 14px 30px -22px color-mix(in srgb,var(--rcd) 70%,transparent)}
-.rc-go{all:unset;cursor:pointer;display:block;position:relative;-webkit-tap-highlight-color:transparent}
+.rc-go{all:unset;cursor:pointer;display:block;width:100%;position:relative;-webkit-tap-highlight-color:transparent}
 .rc-go:focus-visible{outline:3px solid var(--rc);outline-offset:-3px}
 .cov.rcart{width:100%;height:auto;aspect-ratio:1/1;border-radius:0;display:block;background:radial-gradient(circle at var(--px,25%) var(--py,25%),var(--c1) 0,transparent 62%),radial-gradient(circle at 80% 85%,var(--c2) 0,transparent 65%),var(--c3)}
 .cov.rcart.big{width:min(62vw,250px);height:min(62vw,250px);aspect-ratio:auto;border-radius:44px}
@@ -1316,3 +1316,6 @@ canvas.cf-pantin{display:block;width:100%;height:100%}
 .deuil-ch img{width:56px;height:56px;border-radius:14px;object-fit:cover;object-position:50% 25%;flex:none}
 .deuil-ch div{display:flex;flex-direction:column;gap:4px}.deuil-ch small{color:var(--soft);font-size:12.5px}.deuil-ch span{display:flex;gap:8px;flex-wrap:wrap}
 .deuil-ch label{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:22px;border:1.5px solid var(--line);background:var(--card);font-weight:600;font-size:15px}
+.rc-cw{position:relative}.rc-imgs{position:absolute;left:10px;bottom:12px;z-index:3;display:flex;gap:6px}
+.rc-img{width:34px;height:34px;min-height:0;border-radius:50%;border:0;background:rgb(255 255 255/.8);display:grid;place-items:center;cursor:pointer;color:var(--soft);font-size:15px;padding:0}
+.rc-img svg{width:17px;height:17px;fill:none;stroke:var(--rcd,#6b5fa0);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
