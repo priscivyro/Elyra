@@ -154,6 +154,7 @@ function index(){const L=RUB.map(([t,d,k,go])=>({type:'Rubrique',t,d,k:norm(t+' 
   for(const b of BES)L.push({type:'Besoin',t:b[2],d:b[3],k:norm(b[2]+' '+b[3]+' '+b[4]),go:'bes:'+b[0]});
   const C=window.ELYRA_CONTENT||{},cats=Object.fromEntries(C.cats||[]);
   for(const m of C.meds||[])L.push({type:'Séance',t:G(m.t),d:G(m.d||''),k:norm(m.t+' '+(m.d||'')+' '+(cats[m.c]||'')),go:'med:'+m.k});
+  if(window.ElyraMesMeds&&window.ElyraMesMeds.p30)for(const [k,n] of window.ElyraMesMeds.p30())L.push({type:'Programme',t:n,d:'Programme de 30 jours',k:norm('programme 30 jours '+n),go:'p30:'+k});
   const MM=window.ElyraMesMeds;if(MM&&MM.acu)for(const [k,n] of MM.acu())L.push({type:'Vidéo',t:'Acupression · '+n,d:'Vidéo de démonstration et points à presser',k:norm('acupression video points presser massage '+n),go:'acu:'+k});
   const R=window.ElyraRecettes&&window.ElyraRecettes.R||[];for(const r of R)L.push({type:'Recette',t:r[1],d:(r[3]+r[4])+' min',k:norm(r[1]+' recette '+String(r[6]||'')+' '+(r[7]||[]).map(x=>x[0]).join(' ')),go:'rec:'+r[0]});
   return L}
@@ -166,6 +167,7 @@ function ouvrir(go){if(go.startsWith('bes:'))return besoin(go.slice(4));
   if(go==='sos'){const b=document.getElementById('sosOpen');if(b)b.click();return}
   if(go.startsWith('sgo:'))return sante(go.slice(4));
   if(go.startsWith('med:'))return A.doEx(go);
+  if(go.startsWith('p30:')){if(window.ElyraMesMeds)window.ElyraMesMeds.ouvrirP30(go.slice(4));return}
   if(go.startsWith('acu:')){if(window.ElyraMesMeds)window.ElyraMesMeds.ouvrirAcu(go.slice(4));return}
   if(go.startsWith('rec:'))return sante('rec',()=>window.ElyraRecettes&&window.ElyraRecettes.open(go.slice(4)));
   location.hash=go}

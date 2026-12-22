@@ -268,7 +268,7 @@ const deuilCov=(cls='',url)=>`<span class="cov rcart deuilimg ${cls}" aria-hidde
 function itemHTML(m,story){const key=(story?'story:':'med:')+m.k;const f=ST.prof.favs.includes(key);
   return `<div class="item"><button class="go" data-ex="${key}">${DEUIL.url&&estDeuil(m)?deuilCov('small'):covHTML(story?'histoire':m.c,'',m.k)}<span><h3>${esc(G(m.t))}</h3><p>${esc(G(m.d))}</p><span class="meta">${sessMin(m.k)} min</span></span></button><button class="star" data-fav="${key}" aria-pressed="${f}" aria-label="Favori : ${esc(G(m.t))}">${f?'★':'☆'}</button></div>`}
 /* Illustrations douces et animées des onglets enregistrés (podcasts, hypnose, yoga nidra, méditations). */
-const RCP={perso:['#BFD6EA','#5F8DB8','#7FA7C9'],hypnose:['#D6CBF5','#6E5BC2','#A492D8'],nidra:['#C8E4E7','#3E7F8F','#86B5BE'],contes:['#E3D3EE','#6A4E8C','#B79AC8'],medg:['#CFDDF3','#4C6AA8','#93ACD9'],exo:['#F6D6C2','#B9714C','#E4AE8C'],urgence:['#F8D3CB','#D9786A','#E9A79B'],hyper:['#E0D6F7','#8A74D6','#B9A6E8'],tcc:['#CFE6DC','#5E9883','#8FB8A8'],travail:['#F7E4C1','#C9974E','#E5C38E'],soir:['#BCC4EE','#39407A','#8E9BD6'],reco:['#ECD8EC','#9A6E9A','#C9A9C9']};
+const RCP={perso:['#BFD6EA','#5F8DB8','#7FA7C9'],hypnose:['#D6CBF5','#6E5BC2','#A492D8'],nidra:['#C8E4E7','#3E7F8F','#86B5BE'],contes:['#E3D3EE','#6A4E8C','#B79AC8'],p30:['#D3E6D8','#4E7F5E','#8FB39B'],medg:['#CFDDF3','#4C6AA8','#93ACD9'],exo:['#F6D6C2','#B9714C','#E4AE8C'],urgence:['#F8D3CB','#D9786A','#E9A79B'],hyper:['#E0D6F7','#8A74D6','#B9A6E8'],tcc:['#CFE6DC','#5E9883','#8FB8A8'],travail:['#F7E4C1','#C9974E','#E5C38E'],soir:['#BCC4EE','#39407A','#8E9BD6'],reco:['#ECD8EC','#9A6E9A','#C9A9C9']};
 const W='rgb(255 255 255/.94)',W2='rgb(255 255 255/.55)';
 const RCART={
  perso:`<g class="rc-ondes"><circle cx="50" cy="50" r="30" stroke="${W2}" stroke-width="1.5" fill="none"/><circle cx="50" cy="50" r="38" stroke="${W2}" stroke-width="1" fill="none"/></g><g class="rc-float"><path d="M30 60v-7a20 20 0 0 1 40 0v7" fill="none" stroke="${W}" stroke-width="5" stroke-linecap="round"/><rect x="24" y="55" width="12" height="19" rx="6" fill="${W}"/><rect x="64" y="55" width="12" height="19" rx="6" fill="${W}"/></g>`,
@@ -277,6 +277,7 @@ const RCART={
  contes:`<g class="rc-tw"><circle cx="22" cy="22" r="1.6" fill="${W}"/><circle cx="80" cy="28" r="1.3" fill="${W}"/><circle cx="30" cy="38" r="1" fill="${W}"/></g><path class="rc-float" d="M58 16a12 12 0 1 0 10 19a9 9 0 1 1-10-19z" fill="${W}"/><g class="rc-respire"><path d="M50 46c-9-6-20-7-30-5v34c10-2 21-1 30 5z" fill="${W}"/><path d="M50 46c9-6 20-7 30-5v34c-10-2-21-1-30 5z" fill="${W}" opacity=".82"/><path d="M50 46v34" stroke="rgb(120 90 150/.35)" stroke-width="1.2"/></g>`,
  medg:`<circle cx="50" cy="50" r="32" fill="${W2}" opacity=".3" class="rc-respire"/><g class="rc-float"><circle cx="50" cy="30" r="7" fill="${W}"/><path d="M50 40c-7 0-10 6-10 13v6h20v-6c0-7-3-13-10-13z" fill="${W}"/><path d="M26 66c8-6 16-7 24-7s16 1 24 7c-8 4-16 5-24 5s-16-1-24-5z" fill="${W}"/></g>`,
  exo:`<g class="rc-pousse"><path d="M50 50C38 30 20 30 20 44c0 12 16 16 30 6z" fill="${W}"/><path d="M50 50C62 30 80 30 80 44c0 12-16 16-30 6z" fill="${W}" opacity=".85"/><path d="M50 52C40 60 30 66 32 74c2 6 12 4 18-10z" fill="${W}" opacity=".9"/><path d="M50 52C60 60 70 66 68 74c-2 6-12 4-18-10z" fill="${W}" opacity=".75"/></g><path d="M50 40v34" stroke="${W}" stroke-width="2.5" stroke-linecap="round"/>`,
+ p30:`<g class="rc-float"><rect x="24" y="28" width="52" height="46" rx="8" fill="${W}"/><rect x="24" y="28" width="52" height="12" rx="6" fill="${W2}"/><path d="M36 22v10M64 22v10" stroke="${W}" stroke-width="4" stroke-linecap="round"/></g><g fill="rgb(78 127 94/.55)"><circle cx="36" cy="50" r="3"/><circle cx="50" cy="50" r="3"/><circle cx="64" cy="50" r="3"/><circle cx="36" cy="62" r="3"/></g><path class="rc-respire" d="M46 62l4 4 9-9" fill="none" stroke="rgb(78 127 94/.9)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>`,
  urgence:`<circle cx="50" cy="52" r="30" fill="${W2}" opacity=".3" class="rc-respire"/><path class="rc-pulse" d="M50 72C30 59 25 46 32 38c6-6 14-4 18 3c4-7 12-9 18-3c7 8 2 21-18 34z" fill="${W}"/>`,
  hyper:`<g class="rc-vague"><path d="M8 40q10-8 21 0t21 0t21 0t21 0" fill="none" stroke="${W2}" stroke-width="2.5" stroke-linecap="round"/><path d="M8 54q10-6 21 0t21 0t21 0t21 0" fill="none" stroke="${W}" stroke-width="3" stroke-linecap="round"/><path d="M8 68q10-4 21 0t21 0t21 0t21 0" fill="none" stroke="${W}" stroke-width="3.5" stroke-linecap="round"/></g><circle cx="72" cy="24" r="7" fill="${W}" class="rc-respire"/>`,
  tcc:`<g class="rc-float"><path d="M30 62a12 12 0 0 1 2-24a16 16 0 0 1 30-4a12 12 0 0 1 8 28z" fill="${W}"/></g><g class="rc-tw"><path d="M74 26l1.6 4 4 1.6-4 1.6-1.6 4-1.6-4-4-1.6 4-1.6z" fill="${W}"/><circle cx="26" cy="74" r="2.2" fill="${W2}"/><circle cx="34" cy="80" r="1.4" fill="${W2}"/></g>`,
@@ -291,7 +292,7 @@ function rcCard(m,i=0){const key='med:'+m.k,f=ST.prof.favs.includes(key),c=RCP[m
   <div class="rc-tx"><b>${esc(G(m.t))}</b><small>${esc(G(m.d))}</small><span class="rc-dur">${sessMin(m.k)} min</span></div>
   <button class="star rc-star" data-fav="${key}" aria-pressed="${f}" aria-label="Favori : ${esc(G(m.t))}">${f?'★':'☆'}</button>${m.perso?`<button class="rc-del" data-persodel="${esc(m.pid)}" aria-label="Retirer ${esc(m.t)}">✕</button>`:''}</div>`}
 /* Mes méditations (enregistrées) : un onglet par thème, bien visible en haut de Méditer et sur l'accueil. */
-const RECG=[['perso','Podcasts','#7FA7C9'],['medg','Méditation guidée','#93ACD9'],['hypnose','Hypnose','#A492D8'],['nidra','Yoga Nidra','#86B5BE'],['exo','Exercice guidé','#E4AE8C'],['contes','Histoires du soir','#B79AC8'],['acu','Acupression','#D49BB0'],['urgence','Urgence','#E9A79B'],['hyper','Hypervigilance','#B9A6E8'],['tcc','TCC','#8FB8A8'],['travail','Travail','#E5C38E'],['soir','Soir','#8E9BD6'],['reco','Reconnexion','#C9A9C9']];
+const RECG=[['p30','Programmes 30 jours','#8FB39B'],['perso','Podcasts','#7FA7C9'],['medg','Méditation guidée','#93ACD9'],['hypnose','Hypnose','#A492D8'],['nidra','Yoga Nidra','#86B5BE'],['exo','Exercice guidé','#E4AE8C'],['contes','Histoires du soir','#B79AC8'],['acu','Acupression','#D49BB0'],['urgence','Urgence','#E9A79B'],['hyper','Hypervigilance','#B9A6E8'],['tcc','TCC','#8FB8A8'],['travail','Travail','#E5C38E'],['soir','Soir','#8E9BD6'],['reco','Reconnexion','#C9A9C9']];
 /* Acupression en vidéo (vidéos créées par Priscilla) : un thème = une démonstration et/ou un guide des points. */
 const ACU=[['anxiete','Anxiété',[['anxiete-demo','Démonstration','Points PC6 (poignet) et Yintang (entre les sourcils)']]],
  ['stress','Stress et angoisse',[['stress-demo','Démonstration','Les points du stress et de l’angoisse'],['stress-guide','Guide du point','Yintang, entre les sourcils'],['angoisse-guide','Guide du point','Centre du sternum (CV17)']]],
@@ -301,7 +302,7 @@ const ACU=[['anxiete','Anxiété',[['anxiete-demo','Démonstration','Points PC6 
  ['machoire','Mâchoire',[['machoire-demo','Démonstration','Détendre la mâchoire serrée'],['machoire-guide','Guide du point','ST6 · Jiache, angle de la mâchoire']]]];
 /* Onglets que Priscilla remplit elle-même (fichiers gardés sur le téléphone) : libellés de chacun. */
 const PERSOG={perso:['podcast','Tes podcasts et audios personnels.','Podcast ajouté.'],hypnose:['séance d’hypnose','Tes séances d’hypnose.','Séance d’hypnose ajoutée.'],nidra:['séance de yoga nidra','Tes séances de yoga nidra.','Séance de yoga nidra ajoutée.'],contes:['histoire','Tes histoires du soir.','Histoire ajoutée.'],medg:['méditation guidée','Tes méditations guidées.','Méditation ajoutée.'],exo:['exercice guidé','Tes exercices guidés.','Exercice ajouté.']};
-function recGroups(){return RECG.filter(([g])=>PERSOG[g]||g==='acu'||MEDS.some(m=>m.audio&&m.g===g))}
+function recGroups(){return RECG.filter(([g])=>PERSOG[g]||g==='acu'||g==='p30'||MEDS.some(m=>m.audio&&m.g===g))}
 function renderAcu(box){let t=ST.prof.acuT;if(!ACU.some(a=>a[0]===t))t=ACU[0][0];const th=ACU.find(a=>a[0]===t);
   box.innerHTML=`<div class="scrollx chips" id="acuT">${ACU.map(([k,n])=>`<button class="chip${k===t?' on':''}" data-acut="${k}" aria-pressed="${k===t}">${esc(n)}</button>`).join('')}</div>
   <div class="acu-v">${th[2].map(([f,n,d])=>`<figure class="acu-c"><video controls playsinline preload="none" poster="videos/acu/${f}.jpg" src="videos/acu/${f}.mp4"></video><figcaption><b>${esc(n)}</b><span>${esc(d)}</span></figcaption></figure>`).join('')}</div>
@@ -311,10 +312,11 @@ function ouvrirAcu(t){if(t)ST.prof.acuT=t;ouvrirMesMeds('acu')}
 document.addEventListener('click',e=>{const b=e.target.closest('#acuT [data-acut]');if(b){$$('#medRec video').forEach(v=>v.pause());ST.prof.acuT=b.dataset.acut;save();renderRec()}});
 function renderRec(){const gb=$('#medRecG'),box=$('#medRec');if(!gb||!box)return;const L=recGroups();if(!L.length){gb.innerHTML='';box.innerHTML='';return}
   let cur=ST.prof.recG;if(!L.some(x=>x[0]===cur))cur=L[0][0];
-  gb.innerHTML=L.map(([g,n,c])=>`<button role="tab" data-recg="${g}" aria-selected="${g===cur}" style="--rc:${c}"><b>${esc(n)}</b><small>${g==='acu'?ACU.length:MEDS.filter(m=>m.audio&&m.g===g).length}</small></button>`).join('');
+  gb.innerHTML=L.map(([g,n,c])=>`<button role="tab" data-recg="${g}" aria-selected="${g===cur}" style="--rc:${c}"><b>${esc(n)}</b><small>${g==='acu'?ACU.length:g==='p30'?p30Liste().length:MEDS.filter(m=>m.audio&&m.g===g).length}</small></button>`).join('');
   const ORD=['urgence','hyperexp','hypervigilance','hyperlong','tcc','tcc2','tcc3','tcclong','trainrec','bureauexp','bureau','bureaulong','apresrec','soirrec','soir2','soirlong'],o=m=>{const i=ORD.indexOf(m.k);return i<0?99:i};
   if(cur==='acu'){renderAcu(box);return}
-  if(PERSOG[cur]){const P=MEDS.filter(m=>m.perso&&m.g===cur),L=PERSOG[cur];
+  if(cur==='p30'){renderP30(box);return}
+  if(PERSOG[cur]){const P=MEDS.filter(m=>m.perso&&m.g===cur&&!m.p30),L=PERSOG[cur];
     box.innerHTML=`<p class="note">${esc(G(L[1]+" Tout reste uniquement sur ce téléphone : rien n’est envoyé en ligne, ni mis dans les sauvegardes."))}</p>`
      +(P.length?`<div class="rcg">${P.map(rcCard).join('')}</div>`:'')
      +`<div class="deuil-ch">${DEUIL.url?`<img src="${DEUIL.url}" alt="">`:''}<div><b>Image des séances deuil et maman</b><small>${DEUIL.url?'Elle s’affiche sur ces séances.':'Choisis une image : elle s’affichera sur les séances dont le titre parle de deuil ou de maman.'}</small><span><label class="ghost small" style="cursor:pointer">${DEUIL.url?'Changer':'Choisir l’image'}<input type="file" id="deuilImg" accept="image/*" hidden></label>${DEUIL.url?'<button class="ghost small" data-deuildel="1">Retirer</button>':''}</span></div></div>`
@@ -324,9 +326,52 @@ function renderRec(){const gb=$('#medRecG'),box=$('#medRec');if(!gb||!box)return
 const PERSO={db:null};
 function persoDb(){return PERSO.db||(PERSO.db=new Promise((ok,ko)=>{try{const r=indexedDB.open('elyra-perso',1);r.onupgradeneeded=()=>r.result.createObjectStore('audios',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)}catch(e){ko(e)}}))}
 function persoTx(mode,f){return persoDb().then(db=>new Promise((ok,ko)=>{const t=db.transaction('audios',mode);const st=t.objectStore('audios');const r=f(st);t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>ko(t.error)}))}
-function persoMed(a){return {img:a.img?URL.createObjectURL(a.img):null,k:'perso_'+a.id,pid:a.id,g:PERSOG[a.g]?a.g:'perso',perso:1,c:'stress',t:a.t,d:({perso:'Ton podcast',hypnose:'Ta séance d’hypnose',nidra:'Ta séance de yoga nidra',contes:'Ton histoire du soir',medg:'Ta méditation guidée',exo:'Ton exercice guidé'})[PERSOG[a.g]?a.g:'perso'],audio:URL.createObjectURL(a.blob),dur:Math.max(1,Math.round(a.dur||60)),s:[["Écoute, à ton rythme.",Math.max(1,Math.round(a.dur||60))]]}}
+function persoMed(a){if(a.g==='p30'){const P=p30Liste().find(x=>x.id===a.prog),n=Math.max(1,Math.round(a.dur||60));return {k:'perso_'+a.id,pid:a.id,g:'p30',perso:1,p30:a.prog,day:a.day,c:'stress',t:(P?P.t:'Programme')+' · Jour '+a.day,d:a.t||('Jour '+a.day),audio:URL.createObjectURL(a.blob),dur:n,s:[["Écoute, à ton rythme.",n]]}}
+  return {img:a.img?URL.createObjectURL(a.img):null,k:'perso_'+a.id,pid:a.id,g:PERSOG[a.g]?a.g:'perso',perso:1,c:'stress',t:a.t,d:({perso:'Ton podcast',hypnose:'Ta séance d’hypnose',nidra:'Ta séance de yoga nidra',contes:'Ton histoire du soir',medg:'Ta méditation guidée',exo:'Ton exercice guidé'})[PERSOG[a.g]?a.g:'perso'],audio:URL.createObjectURL(a.blob),dur:Math.max(1,Math.round(a.dur||60)),s:[["Écoute, à ton rythme.",Math.max(1,Math.round(a.dur||60))]]}}
 function persoCharger(){if(!window.indexedDB)return;persoTx('readonly',st=>st.getAll()).then(L=>{const im=(L||[]).find(a=>a.id==='img_deuil');if(DEUIL.url){try{URL.revokeObjectURL(DEUIL.url)}catch(e){}}DEUIL.url=im&&im.blob?URL.createObjectURL(im.blob):null;L=(L||[]).filter(a=>a.id!=='img_deuil');for(let i=MEDS.length-1;i>=0;i--)if(MEDS[i].perso){try{URL.revokeObjectURL(MEDS[i].audio);if(MEDS[i].img)URL.revokeObjectURL(MEDS[i].img)}catch(e){}MEDS.splice(i,1)}
   (L||[]).sort((a,b)=>a.date-b.date).forEach(a=>{const m=persoMed(a);MEDS.push(m);EX['med:'+m.k]=m.t});try{renderMeds()}catch(e){renderRec()}}).catch(()=>{})}
+/* Programmes de 30 jours : Priscilla ajoute elle-même l'audio de chaque jour (gardé sur le téléphone).
+   Les jours écoutés jusqu'au bout sont cochés tout seuls ; on peut aussi cocher à la main. */
+const P30_DEF=['Retrouver sa paix intérieure','TCC','Contre l’anxiété et l’hypervigilance','Le trouble anxieux au quotidien'];
+function p30Liste(){if(!Array.isArray(ST.prof.p30)){ST.prof.p30=P30_DEF.map((t,i)=>({id:'p30_'+(i+1),t}));save()}return ST.prof.p30}
+function p30Faits(id){const D=ST.prof.p30done||{};return D[id]||[]}
+function p30Fait(id,day,oui){const D=ST.prof.p30done||(ST.prof.p30done={});const L=new Set(D[id]||[]);if(oui)L.add(day);else L.delete(day);D[id]=[...L].sort((a,b)=>a-b);save()}
+function p30Jours(id){return MEDS.filter(m=>m.p30===id)}
+function renderP30(box){const L=p30Liste();const ouvert=L.find(x=>x.id===ST.prof.p30open);
+  if(!ouvert){box.innerHTML=`<p class="note">${esc(G('Tes programmes de 30 jours. Ajoute l’audio de chaque jour toi-même : tout reste uniquement sur ce téléphone.'))}</p>
+    <div class="p30l">${L.map((P,i)=>{const f=p30Faits(P.id).length,a=p30Jours(P.id).length;return `<button class="p30c" data-p30open="${esc(P.id)}">${recArt('p30','',i)}<span class="p30i"><b>${esc(P.t)}</b><small>${f} / 30 jours faits · ${a} audio${a>1?'s':''} ajouté${a>1?'s':''}</small><span class="p30bar"><i style="width:${Math.round(f/30*100)}%"></i></span></span></button>`}).join('')}</div>
+    <button class="btn ghost mt" data-p30new="1">＋ Créer un programme</button>`;return}
+  const J=p30Jours(ouvert.id),F=new Set(p30Faits(ouvert.id)),edit=!!ST.prof.p30edit,suiv=[...Array(30)].map((_,i)=>i+1).find(d=>!F.has(d)&&J.some(m=>m.day===d));
+  box.innerHTML=`<button class="ghost small" data-p30back="1">‹ Tous les programmes</button>
+   <div class="p30h"><h3>${esc(ouvert.t)}</h3><small>${F.size} / 30 jours faits</small><span class="p30bar"><i style="width:${Math.round(F.size/30*100)}%"></i></span></div>
+   ${suiv?`<button class="btn main" data-ex="med:${esc(J.find(m=>m.day===suiv).k)}">▶ Écouter le jour ${suiv}</button>`:''}
+   <div class="p30g">${[...Array(30)].map((_,i)=>{const d=i+1,m=J.find(x=>x.day===d),f=F.has(d);
+     if(edit)return `<div class="p30d${m?' a':''}${f?' f':''}"><button data-p30tog="${d}" aria-label="Jour ${d} : ${f?'fait':'pas fait'}">${f?'✓':d}</button>${m?`<button class="p30x" data-p30del="${esc(m.pid)}" aria-label="Retirer l’audio du jour ${d}">✕</button>`:`<label class="p30add" aria-label="Ajouter l’audio du jour ${d}">＋<input type="file" accept="audio/*,video/mp4" data-p30day="${d}" hidden></label>`}</div>`;
+     return m?`<button class="p30d a${f?' f':''}" data-ex="med:${esc(m.k)}" aria-label="Jour ${d}${f?', fait':''} : écouter">${f?'✓':d}</button>`:`<label class="p30d${f?' f':''}" aria-label="Jour ${d} : ajouter l’audio">${f?'✓':d}<input type="file" accept="audio/*,video/mp4" data-p30day="${d}" hidden></label>`}).join('')}</div>
+   <label class="btn main mt" style="display:inline-flex;cursor:pointer">＋ Ajouter des jours (un ou plusieurs fichiers)<input type="file" accept="audio/*,video/mp4" multiple data-p30multi="1" hidden></label>
+   <p class="note">${esc(G('Plusieurs fichiers à la fois : ils remplissent les jours vides dans l’ordre (pense à les numéroter : jour 1, jour 2…). Touche un jour vide pour lui donner son audio.'))}</p>
+   <div class="row mt"><button class="ghost small" data-p30edit="1">${edit?'Terminé':'Modifier'}</button><button class="ghost small" data-p30ren="1">Renommer</button><button class="ghost small" data-p30sup="1">Supprimer le programme</button></div>`}
+function dureeAudio(f){return new Promise(ok=>{const u=URL.createObjectURL(f),au=new Audio();au.preload='metadata';const fin=d=>{URL.revokeObjectURL(u);ok(isFinite(d)?d:60)};au.onloadedmetadata=()=>fin(au.duration);au.onerror=()=>fin(60);au.src=u})}
+async function p30Ajouter(files,jour){const P=p30Liste().find(x=>x.id===ST.prof.p30open);if(!P||!files.length)return;
+  const pris=new Set(p30Jours(P.id).map(m=>m.day));const num=f=>{const m=String(f.name).match(/(\d+)/);return m?+m[1]:9999};
+  const fs=[...files].sort((a,b)=>num(a)-num(b)||String(a.name).localeCompare(String(b.name)));let ok=0;
+  for(const f of fs){let d=jour;if(!d){d=1;while(pris.has(d)&&d<=30)d++}if(d>30)break;
+    const anc=p30Jours(P.id).find(m=>m.day===d);if(anc)await persoTx('readwrite',st=>st.delete(anc.pid));
+    const dur=await dureeAudio(f);const t=(f.name||'').replace(/\.[a-z0-9]+$/i,'').replace(/[-_]+/g,' ').trim().slice(0,70);
+    await persoTx('readwrite',st=>st.put({id:uid(),g:'p30',prog:P.id,day:d,t,blob:f,dur,date:Date.now()}));pris.add(d);ok++;jour=0}
+  toast(ok>1?ok+' jours ajoutés. Ils restent sur ce téléphone.':ok?'Jour ajouté. Il reste sur ce téléphone.':'Les 30 jours sont déjà remplis.');persoCharger()}
+document.addEventListener('change',e=>{const t=e.target;if(!t.dataset)return;if(t.dataset.p30day)p30Ajouter(t.files||[],+t.dataset.p30day);else if(t.dataset.p30multi)p30Ajouter(t.files||[],0)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-p30open],[data-p30back],[data-p30new],[data-p30edit],[data-p30ren],[data-p30sup],[data-p30tog],[data-p30del]');if(!b||!b.closest('#medRec'))return;const d=b.dataset;
+  if(d.p30open){ST.prof.p30open=d.p30open;ST.prof.p30edit=false}
+  else if(d.p30back){ST.prof.p30open=null;ST.prof.p30edit=false}
+  else if(d.p30new){const t=(prompt('Nom du nouveau programme ?')||'').trim().slice(0,60);if(!t)return;const id='p30_'+uid();p30Liste().push({id,t});ST.prof.p30open=id}
+  else if(d.p30edit)ST.prof.p30edit=!ST.prof.p30edit;
+  else if(d.p30ren){const P=p30Liste().find(x=>x.id===ST.prof.p30open);const t=P&&(prompt('Nouveau nom du programme ?',P.t)||'').trim().slice(0,60);if(!t)return;P.t=t;save();persoCharger();return}
+  else if(d.p30sup){const P=p30Liste().find(x=>x.id===ST.prof.p30open);if(!P||!confirm('Supprimer « '+P.t+' » et ses audios de ce téléphone ?'))return;
+    const ids=p30Jours(P.id).map(m=>m.pid);Promise.all(ids.map(id=>persoTx('readwrite',st=>st.delete(id)))).then(()=>{ST.prof.p30=p30Liste().filter(x=>x.id!==P.id);if(ST.prof.p30done)delete ST.prof.p30done[P.id];ST.prof.p30open=null;save();persoCharger();toast('Programme supprimé.')});return}
+  else if(d.p30tog){const P=ST.prof.p30open;p30Fait(P,+d.p30tog,!p30Faits(P).includes(+d.p30tog))}
+  else if(d.p30del){e.stopPropagation();if(!confirm('Retirer l’audio de ce jour ?'))return;persoTx('readwrite',st=>st.delete(d.p30del)).then(()=>persoCharger());return}
+  save();haptic();renderRec()});
 document.addEventListener('change',e=>{if(e.target.id!=='persoAdd')return;const f=e.target.files&&e.target.files[0];if(!f)return;const g=PERSOG[e.target.dataset.g]?e.target.dataset.g:'perso';
   const nom=(f.name||'Mon audio').replace(/\.[a-z0-9]+$/i,'').replace(/[-_]+/g,' ').replace(/\s+/g,' ').trim().slice(0,70)||'Mon audio';
   const t=(prompt('Comment veux-tu appeler cet audio ?',nom)||nom).trim().slice(0,70)||nom;
@@ -348,7 +393,7 @@ document.addEventListener('change',e=>{if(e.target.id!=='deuilImg')return;const 
 document.addEventListener('click',e=>{if(!e.target.closest('[data-deuildel]'))return;persoTx('readwrite',st=>st.delete('img_deuil')).then(()=>{persoCharger();try{renderMeds()}catch(e){}})});
 setTimeout(persoCharger,0);
 function ouvrirMesMeds(g){if(g)ST.prof.recG=g;save();location.hash='calme';setTimeout(()=>{calTab('mediter');renderRec();const e=$('#medRecG');if(e)window.scrollTo({top:e.getBoundingClientRect().top+window.scrollY-140,behavior:'smooth'})},60)}
-window.ElyraMesMeds={groupes:()=>recGroups().map(([g,n,c])=>[g,n,c,g==='acu'?ACU.length:MEDS.filter(m=>m.audio&&m.g===g).length]),ouvrir:ouvrirMesMeds,acu:()=>ACU.map(a=>[a[0],a[1]]),ouvrirAcu};
+window.ElyraMesMeds={groupes:()=>recGroups().map(([g,n,c])=>[g,n,c,g==='acu'?ACU.length:g==='p30'?p30Liste().length:MEDS.filter(m=>m.audio&&m.g===g).length]),ouvrir:ouvrirMesMeds,acu:()=>ACU.map(a=>[a[0],a[1]]),ouvrirAcu,p30:()=>p30Liste().map(P=>[P.id,P.t]),ouvrirP30:id=>{ST.prof.p30open=id;ST.prof.p30edit=false;save();ouvrirMesMeds('p30')}};
 document.addEventListener('click',e=>{const b=e.target.closest('#medRecG [data-recg]');if(b){ST.prof.recG=b.dataset.recg;save();renderRec();haptic()}});
 function renderMeds(){const cat=ST.prof.medCat||'tout';renderRec();const sit=(C.situations||[]).find(x=>x[0]===ST.prof.medSit);
   $('#medSits').innerHTML=(C.situations||[]).map(([k,n,l])=>{const m0=findSess(l[0]);return `<button class="sitc" data-sit="${k}" aria-pressed="${!!sit&&sit[0]===k}">${covHTML(m0?m0.c:'stress','',k==='eft'?'eft':l[0])}<b>${esc(G(n))}</b><small>${l.length} séances</small></button>`}).join('');
@@ -470,7 +515,7 @@ function tick(){if(PL.paused||PL.done)return;if(PL.au){const d=PL.au.duration;if
 function advance(){if(PL.i+1>=PL.m.s.length)return finish();step(PL.i+1)}
 function updBar(){$('#plBar').style.width=Math.min(100,PL.el/PL.tot*100)+'%';$('#plEl').textContent=mmss(PL.el)}
 function setPlay(playing){$('#plPlay').innerHTML=`<svg class="icon"><use href="#i-${playing?'pause':'play'}"/></svg>`;$('#plPlay').setAttribute('aria-label',playing?'Pause':'Lecture')}
-function finish(){PL.done=true;clearInterval(PL.iv);stopVoice();if(PL.au){PL.au.pause();try{SND.duck(false)}catch(e){}}if(PL.m.att&&PL.autoAmb){try{SND.stopAll()}catch(e){}PL.autoAmb=false}SND.bell();sparkle(PL.m.eft?$('#plEft'):$('#plCov'),0,20);const t=isStory(PL.m.k)?'Bonne nuit.':"Merci de t'être offert ce moment.";
+function finish(){PL.done=true;if(PL.m&&PL.m.p30)p30Fait(PL.m.p30,PL.m.day,true);clearInterval(PL.iv);stopVoice();if(PL.au){PL.au.pause();try{SND.duck(false)}catch(e){}}if(PL.m.att&&PL.autoAmb){try{SND.stopAll()}catch(e){}PL.autoAmb=false}SND.bell();sparkle(PL.m.eft?$('#plEft'):$('#plCov'),0,20);const t=isStory(PL.m.k)?'Bonne nuit.':"Merci de t'être offert ce moment.";
   $('#plSay').textContent=t;PL.el=PL.tot;updBar();setPlay(false);
   setP(p=>{if(p.resume&&p.resume.k===PL.m.k)p.resume=null});askHelp(addItem({kind:'pratique',ex:PL.key,label:PL.m.t,min:Math.max(1,Math.round(PL.tot/60))}))}
 function closePlayer(){clearInterval(PL.iv);stopVoice();if(PL.au){PL.au.pause();PL.au=null;try{SND.duck(false)}catch(e){}}if(PL.autoAmb){try{SND.stopAll()}catch(e){}PL.autoAmb=false}$('#player').classList.remove('on');document.body.style.overflow=$('#sos').classList.contains('on')?'hidden':'';

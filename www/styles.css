@@ -1319,3 +1319,17 @@ canvas.cf-pantin{display:block;width:100%;height:100%}
 .rc-cw{position:relative}.rc-imgs{position:absolute;left:10px;bottom:12px;z-index:3;display:flex;gap:6px}
 .rc-img{width:34px;height:34px;min-height:0;border-radius:50%;border:0;background:rgb(255 255 255/.8);display:grid;place-items:center;cursor:pointer;color:var(--soft);font-size:15px;padding:0}
 .rc-img svg{width:17px;height:17px;fill:none;stroke:var(--rcd,#6b5fa0);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+/* Programmes de 30 jours */
+.p30l{display:flex;flex-direction:column;gap:10px;margin:8px 0}
+.p30c{all:unset;cursor:pointer;display:flex;gap:12px;align-items:center;padding:10px;border-radius:22px;background:linear-gradient(90deg,color-mix(in srgb,#8FB39B 18%,var(--card)),var(--card));border:1px solid color-mix(in srgb,#8FB39B 40%,transparent)}
+.p30c .cov.rcart{width:72px;height:72px;aspect-ratio:auto;border-radius:18px;flex:none}
+.p30i{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0}.p30i b{font-size:16px;line-height:1.25}.p30i small{color:var(--soft);font-size:12.5px}
+.p30bar{display:block;height:7px;border-radius:7px;background:color-mix(in srgb,#8FB39B 22%,transparent);overflow:hidden}.p30bar i{display:block;height:100%;background:#6E9E7C;border-radius:7px;transition:width .4s}
+.p30h{margin:12px 0}.p30h h3{margin:0 0 4px}.p30h small{color:var(--soft)}.p30h .p30bar{margin-top:6px}
+.p30g{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:14px 0}
+.p30d{position:relative;aspect-ratio:1/1;border-radius:14px;display:grid;place-items:center;font-weight:700;font-size:15px;border:1.5px dashed color-mix(in srgb,#8FB39B 55%,transparent);background:var(--card);color:var(--soft);cursor:pointer;font-family:inherit;padding:0}
+.p30d.a{border-style:solid;border-color:#8FB39B;background:color-mix(in srgb,#8FB39B 18%,var(--card));color:var(--ink)}
+.p30d.f{background:#6E9E7C;border-color:#6E9E7C;color:#fff}
+div.p30d > button[data-p30tog]{all:unset;cursor:pointer;width:100%;height:100%;display:grid;place-items:center}
+.p30x,.p30add{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;background:#fff;border:1px solid var(--line);font-size:11px;display:grid;place-items:center;cursor:pointer;color:var(--soft)}
+.p30add{color:#4E7F5E;font-weight:800}
